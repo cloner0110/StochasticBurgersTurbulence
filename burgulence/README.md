@@ -6,9 +6,7 @@ Direct and large-eddy simulation of the stochastically forced Burgers equation
 
 with fully conservative finite-difference schemes, a set of subgrid-scale (SGS)
 closures, and the tools for *a priori* and *a posteriori* assessments. The
-package is the code base of the manuscript in [`paper/`](paper/) and is a
-complete rewrite, in Python, of the MATLAB prototype kept at the root of this
-repository (see [`docs/legacy_matlab_notes.md`](docs/legacy_matlab_notes.md)).
+package is the code base of the manuscript in [`paper/`](paper/).
 
 The name follows the term "Burgulence" used by U. Frisch and J. Bec for
 Burgers turbulence.
@@ -201,7 +199,6 @@ burgulence/
   experiments/        campaign definition, post-processing, figures, tables
   results/processed/  statistics behind the figures and tables
   paper/              manuscript (LaTeX), figures, generated numbers, bibliography
-  docs/               notes on the differences with respect to the MATLAB prototype
 ```
 
 ## Background and acknowledgements
