@@ -9,8 +9,10 @@ of an isolated shock. The main findings are the following.
 \begin{enumerate}[leftmargin=*,itemsep=3pt,topsep=4pt]
 \item \emph{The subgrid problem of this flow is a shock-capturing problem.} In the filtered DNS one per
 cent of the grid points carry $\val{ap.box.diss1}\,\%$ of the energy transfer to the subgrid scales.
-At a filtered shock the exact stress scales as the Smagorinsky stress, which is why eddy-viscosity closures
-correlate with the exact stress and transfer at levels of $0.7$ to $0.96$, far above those known from
+At a filtered shock the exact stress scales as the Smagorinsky stress, which is why the Smagorinsky
+closure correlates with the exact stress at the level of $\val{ap.box_fd4.512.corr.stress.smag}$ and
+with the exact transfer at $\val{ap.box_fd4.512.corr.transfer.smag}$ to
+$\val{ap.cut_spec.512.corr.transfer.smag}$, far above the levels known for eddy-viscosity closures in
 three-dimensional turbulence.
 
 \item \emph{Constants calibrated for three-dimensional turbulence are too small.} The energy

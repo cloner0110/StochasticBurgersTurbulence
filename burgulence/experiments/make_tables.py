@@ -796,6 +796,10 @@ def numbers_sweep(les):
         put("sweep.cs2.min", cs2.min(), "{:.3f}")
         put("sweep.cs2.max", cs2.max(), "{:.3f}")
         put("sweep.cs2.spread", 100 * (cs2.max() - cs2.min()) / cs2.mean(), "{:.0f}")
+    mixed = series("les{n}_fd4rk4_dgrad", "coef_mean")
+    if np.isfinite(cs2).all() and np.isfinite(mixed).all():
+        put("sweep.mixdiff.min", (cs2 - mixed).min(), "{:.3f}")
+        put("sweep.mixdiff.max", (cs2 - mixed).max(), "{:.3f}")
     cwl, amp = series("les{n}_fd4rk4_dwl", "coef_mean"), series("les{n}_fd4rk4_dwl", "shock_amp")
     if np.isfinite(cwl).all() and np.isfinite(amp).all():
         put("sweep.cwl.growth", cwl[-1] / cwl[0], "{:.1f}")
