@@ -147,7 +147,7 @@ def third_order_structure_function(snapshots, separations):
     return out
 
 
-def khm_third_order(r, nu, s2, D, beta, kmax, length=2.0 * np.pi):
+def khm_third_order(r, nu, D, beta, kmax, spectrum=None, s2=None, length=2.0 * np.pi):
     """Exact third-order relation for the stochastically forced Burgers equation.
 
     In a statistically stationary, homogeneous state the Karman-Howarth-Monin
@@ -162,14 +162,19 @@ def khm_third_order(r, nu, s2, D, beta, kmax, length=2.0 * np.pi):
     Parameters
     ----------
     r : ndarray
-        Separations (uniformly spaced, starting at the grid spacing).
+        Separations.
     nu : float
-    s2 : ndarray
-        Second-order structure function ``<(delta u)^2>`` at ``r``.
     D, beta : float
         Forcing parameters.
     kmax : int
         Highest forced mode index.
+    spectrum : ndarray, optional
+        Mean energy spectrum ``E(k)`` as returned by :func:`energy_spectrum`.
+        If given, the viscous term is evaluated exactly from
+        ``dS_2/dr = 8 sum_k k E(k) sin(k r)``.
+    s2 : ndarray, optional
+        Second-order structure function at ``r``; used (with a numerical
+        derivative) when no spectrum is supplied.
 
     Returns ``(viscous_term, forcing_term)``; their sum is the prediction for
     ``S_3``.
@@ -177,8 +182,17 @@ def khm_third_order(r, nu, s2, D, beta, kmax, length=2.0 * np.pi):
     r = np.asarray(r, dtype=float)
     k = 2.0 * np.pi * np.arange(1, kmax + 1) / length
     forcing = -24.0 * D * np.sum(k[None, :] ** (beta - 1.0) * np.sin(np.multiply.outer(r, k)), axis=1)
-    viscous = 6.0 * nu * np.gradient(np.asarray(s2, dtype=float), r)
-    return viscous, forcing
+    if spectrum is not None:
+        e = np.asarray(spectrum, dtype=float)
+        kk = 2.0 * np.pi * np.arange(e.size) / length
+        w = np.ones(e.size)
+        w[-1] = 0.5  # the Nyquist mode has no conjugate partner
+        ds2 = 8.0 * np.sum((w * kk * e)[None, :] * np.sin(np.multiply.outer(r, kk)), axis=1)
+    elif s2 is not None:
+        ds2 = np.gradient(np.asarray(s2, dtype=float), r)
+    else:
+        raise ValueError("either spectrum or s2 is required")
+    return 6.0 * nu * ds2, forcing
 
 
 def increment_pdf(snapshots, separation, bins=201, span=12.0):
