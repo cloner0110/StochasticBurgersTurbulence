@@ -158,7 +158,7 @@ repository from the stored simulation results (see the statement on code and dat
 \subsection{Simulation campaign}
 \label{sec:campaign}
 
-Table~\ref{tab:campaign} lists the 161 simulations of this study. All use
+Table~\ref{tab:campaign} lists the \val{campaign.nruns} simulations of this study. All use
 $\Delta t=10^{-4}$ and run to $t=200$, i.e.\ $2\times10^6$ time steps. The baseline LES resolution is
 $N=512$, a sixteenth of the DNS resolution.
 
@@ -180,6 +180,7 @@ Baseline LES, $N=512$ & \{FC2+AB2, FC2+RK4, FC4+RK4, FC6+RK4\} $\times$ \{N, S, 
   Fourier with N, S, DS, DWL (cut-off test filter) and DS (trapezoidal) & 30 \\
 Convective form & FC4 stencils in divergence and advective form $\times$ \{N, DS\} & 4 \\
 Compact SGS stencil & \{FC2, FC4\} $\times$ \{S, DS, DWL, TKE, DM\} & 10 \\
+Transport of $k_s$ & FC4 $\times$ TKE with first-order upwind transport of $k_s$, wide and compact stencil & 2 \\
 Test filter & FC4 $\times$ \{DS, DWL, DM\} $\times$ \{Simpson with $\alpha=2$, trapezoidal with $\alpha=\sqrt6$\} & 6 \\
 Smagorinsky constant & FC4, $\Cs=0.1,\,0.2,\dots,0.6$ & 6 \\
 Resolution & $N=64,128,256,1024,2048$: FC4 $\times$ six closures; FC2 $\times$ \{N, DS\} & 40 \\
@@ -188,7 +189,7 @@ Forcing realisation & seeds 2--4: FC4 $\times$ six closures at $N=128$ and $512$
 Forcing exponent & $\beta=-\tfrac12,-1,-\tfrac32$: DNS ($N=8192$) and LES ($N=512$; N, DS, DWL) & 12 \\
 Synchronisation & random initial condition, forcing seed 1: DNS; LES with N and DS & 3 \\
 \midrule
-Total & & 161 \\
+Total & & \val{campaign.nruns} \\
 \bottomrule
 \end{tabular}
 \end{table}

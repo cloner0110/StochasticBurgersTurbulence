@@ -815,8 +815,8 @@ def fig_les_energy():
     hi = max(axes[1, 0].get_ylim()[1], axes[1, 1].get_ylim()[1])
     for ax in axes[1]:
         ax.set_ylim(lo, hi)
-    axes[0, 0].set_ylabel(r"$10^{4}\,k^{R}$")
-    axes[1, 0].set_ylabel(r"$(k^{R}-k^{R}_{\rm DNS})/\langle k^{R}_{\rm DNS}\rangle$  [%]")
+    axes[0, 0].set_ylabel(r"$10^{4}\,K^{R}$")
+    axes[1, 0].set_ylabel(r"$(K^{R}-K^{R}_{\rm DNS})/\langle K^{R}_{\rm DNS}\rangle$  [%]")
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, fontsize=7, columnspacing=1.2, handlelength=2.6, bbox_to_anchor=(0.5, -0.1), frameon=False)
     savefig(fig, "les_energy")
@@ -883,11 +883,15 @@ def fig_les_spectra():
 
 
 def fig_les_coefficients():
+    """Dynamic coefficients against time, and the Wong-Lilly coefficient against the shock amplitude."""
     shock = load_json("shock") or {}
-    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.35), gridspec_kw=dict(wspace=0.42))
-    spec = (("dsmag", "$C_s^2$", 1.0), ("dwl", r"$10^{2}\,C_{\rm WL}$", 100.0), ("dgrad", "$C$ (dynamic mixed)", 1.0))
+    les = load_json("les") or {}
+    fig, axes = plt.subplots(2, 2, figsize=(WIDTH, 4.3), gridspec_kw=dict(wspace=0.3, hspace=0.42))
+    spec = (("dsmag", "$C_s^2$", 1.0, axes[0, 0]), ("dgrad", "$C$ (dynamic mixed)", 1.0, axes[0, 1]),
+            ("dwl", r"$10^{2}\,C_{\rm WL}$", 100.0, axes[1, 0]))
     ok = False
-    for ax, (model, ylabel, fac), lab in zip(axes, spec, "abc"):
+    nblock = 50
+    for model, ylabel, fac, ax in spec:
         for tag, key in (("fd2ab2", "fd2"), ("fd4rk4", "fd4")):
             a = les_arrays(f"les{N_LES}_{tag}_{model}")
             if a is None:
@@ -895,9 +899,9 @@ def fig_les_coefficients():
             ok = True
             st = SCHEME[key]
             t, c = a["t"], a["coef"]
-            ax.plot(t[1:], c[1:] * fac, color=st["color"], lw=0.35, alpha=0.45)
-            nb = (t.size - 1) // 50
-            ax.plot(t[1:1 + 50 * nb].reshape(nb, 50).mean(axis=1), c[1:1 + 50 * nb].reshape(nb, 50).mean(axis=1) * fac,
+            ax.plot(t[1:], c[1:] * fac, color=st["color"], lw=0.35, alpha=0.4)
+            nb = (t.size - 1) // nblock
+            ax.plot(t[1:1 + nblock * nb].reshape(nb, nblock).mean(axis=1), c[1:1 + nblock * nb].reshape(nb, nblock).mean(axis=1) * fac,
                     color=st["color"], lw=1.3, label=NUMERICS[tag])
             fp = shock.get(f"{key}_trap", {}).get("cs2_fixed")
             if fp is not None and model in ("dsmag", "dgrad"):
@@ -907,14 +911,55 @@ def fig_les_coefficients():
         ax.set_ylabel(ylabel)
         ax.set_xlim(0, 200)
         ax.set_ylim(0, None)
-        panel_label(ax, f"({lab})")
     if not ok:
         plt.close(fig)
         return
-    h, l = axes[1].get_legend_handles_labels()
-    h.append(Line2D([], [], color=INK2, lw=0.9, ls=(0, (4, 3))))
-    l.append("single-shock fixed point")
-    fig.legend(h, l, loc="lower center", ncol=3, fontsize=7, columnspacing=1.4, bbox_to_anchor=(0.5, -0.1), frameon=False)
+
+    # Wong-Lilly coefficient and the effective shock amplitude of the same run
+    ax, ax2 = axes[1, 0], axes[1, 1]
+    h = 2.0 * np.pi / N_LES
+    name = f"les{N_LES}_fd4rk4_dwl"
+    a = les_arrays(name)
+    theta_fp = shock.get("fd4_trap", {}).get("theta_fixed")
+    if a is not None and name in les:
+        theta = les[name]["theta_ratio"]
+        ta, amp = a["amp_t"], a["amp"]
+        nb = (ta.size - 1) // nblock
+        tb = ta[1:1 + nblock * nb].reshape(nb, nblock).mean(axis=1)
+        ab = amp[1:1 + nblock * nb].reshape(nb, nblock).mean(axis=1)
+        (line,) = ax.plot(tb, 100.0 * theta * ab * h ** (-1.0 / 3.0), color=INK, lw=1.0, ls=(0, (1, 1)))
+        ax.legend([line], [rf"${theta:.3f}\,a_{{\rm eff}}(t)\,h^{{-1/3}}$ (4th order)"], loc="upper right", fontsize=6.5,
+                  handlelength=2.2)
+    for tag, key in (("fd2ab2", "fd2"), ("fd4rk4", "fd4")):
+        a = les_arrays(f"les{N_LES}_{tag}_dwl")
+        if a is None:
+            continue
+        st = SCHEME[key]
+        cs = np.interp(a["amp_t"], a["t"], a["coef"])
+        sel = a["amp_t"] >= 5.0
+        ax2.plot(100.0 * a["amp"][sel], 100.0 * cs[sel], ls="none", marker="o", ms=1.6, color=st["color"], alpha=0.35,
+                 mec="none", rasterized=True)
+    amax = 0.105
+    aa = np.array([0.0, amax])
+    hd, ld = [], []
+    if theta_fp is not None:
+        hd += ax2.plot(100.0 * aa, 100.0 * theta_fp * aa * h ** (-1.0 / 3.0), color=INK2, lw=0.9, ls=(0, (4, 3)))
+        ld.append(rf"$\theta^*={theta_fp:.3f}$ (single shock)")
+    if name in les:
+        hd += ax2.plot(100.0 * aa, 100.0 * les[name]["theta_ratio"] * aa * h ** (-1.0 / 3.0), color=INK, lw=1.0, ls=(0, (1, 1)))
+        ld.append(rf"$\theta={les[name]['theta_ratio']:.3f}$ (mean, 4th order)")
+    ax2.legend(hd, ld, loc="upper left", fontsize=6.5, handlelength=2.2, title=r"$C_{\rm WL}=\theta\,a_{\rm eff}\,h^{-1/3}$",
+               title_fontsize=6.5, bbox_to_anchor=(0.0, 0.93))
+    ax2.set_xlabel(r"$10^{2}\,a_{\rm eff}$")
+    ax2.set_ylabel(r"$10^{2}\,C_{\rm WL}$")
+    ax2.set_xlim(0, 100.0 * amax)
+    ax2.set_ylim(0, None)
+    for ax_, lab in zip(axes.ravel(), "abcd"):
+        panel_label(ax_, f"({lab})")
+    hh, ll = axes[0, 0].get_legend_handles_labels()
+    hh.append(Line2D([], [], color=INK2, lw=0.9, ls=(0, (4, 3))))
+    ll.append("single-shock fixed point")
+    fig.legend(hh, ll, loc="upper center", ncol=3, fontsize=7, columnspacing=1.6, bbox_to_anchor=(0.5, 1.0), frameon=False)
     savefig(fig, "les_coefficients")
 
 
@@ -925,7 +970,7 @@ def fig_les_errors():
     rows = list(MODELS)
     numerics = (("fd2rk4", "2nd order", SCHEME["fd2"]), ("fd4rk4", "4th order", SCHEME["fd4"]),
                 ("fd6rk4", "6th order", SCHEME["fd6"]), ("specrk4", "Fourier", SCHEME["spec"]))
-    metrics = (("err_l2", "pointwise error $e_u$"), ("spec_err", "spectral error $e_E$"), ("ke_ratio", r"$k^R/k^R_{\rm DNS}$"))
+    metrics = (("err_l2", "pointwise error $e_u$"), ("spec_err", "spectral error $e_E$"), ("ke_ratio", r"$K^R/K^R_{\rm DNS}$"))
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.7), sharey=True, gridspec_kw=dict(wspace=0.1))
     for ax, (key, title) in zip(axes, metrics):
         for j, model in enumerate(rows):
@@ -970,7 +1015,7 @@ def fig_sweep():
     if not les:
         return
     metrics = (("err_l2", "pointwise error $e_u$", True), ("spec_err", "spectral error $e_E$", True),
-               ("ke_ratio", r"$k^R/k^R_{\rm DNS}$", False))
+               ("ke_ratio", r"$K^R/K^R_{\rm DNS}$", False))
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.6), gridspec_kw=dict(wspace=0.36))
     for ax, (key, title, logy) in zip(axes, metrics):
         for model in MODELS + ("weno5",):
@@ -1083,7 +1128,7 @@ def fig_cs_sweep():
     dyn = les.get(f"les{N_LES}_fd4rk4_dsmag", {})
     none = les.get(f"les{N_LES}_fd4rk4_none", {})
     for ax, (key, title), lab in zip(axes, (("err_l2", "pointwise error $e_u$"), ("spec_err", "spectral error $e_E$"),
-                                              ("ke_ratio", r"$k^R/k^R_{\rm DNS}$")), "abc"):
+                                              ("ke_ratio", r"$K^R/K^R_{\rm DNS}$")), "abc"):
         ax.plot(xs, [r[key] for r in rows], color=STYLE["smag"]["color"], marker="s", **RING, label="Smagorinsky, fixed $C_s$")
         if key in none:
             ax.plot([0.0], [none[key]], color=STYLE["none"]["color"], marker="o", ls="none", **RING, label="no model")

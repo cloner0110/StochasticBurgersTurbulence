@@ -627,6 +627,11 @@ def les_statistics(name, refs: Reference):
         umax=float(res.umax[sel].max()),
     )
     scal["budget_ratio"] = (scal["eps_visc"] + scal["eps_sgs"] + scal["eps_conv"]) / res.eps_in
+    if cfg.model == "tke" and getattr(res, "snap_k", None) is not None and np.size(res.snap_k):
+        # how often the SGS energy sits at its lower limit (1e-14), and its typical magnitude
+        ks = res.snap_k[res.snap_t >= T0 - 1e-9]
+        scal.update(ksgs_floor_frac=float(np.mean(ks <= 1.01e-14)), ksgs_median=float(np.median(ks)),
+                    ksgs_snap_mean=float(np.mean(ks)), tke_advection=cfg.tke_advection)
     snaps = res.window(T0, T1)
     e, e_err = dg.mean_spectrum(snaps)
     arr.update(k=dg.wavenumbers(n), E=e, E_err=e_err)

@@ -142,6 +142,11 @@ def build_registry():
         add(f"dns_fd4_{tag}", n=N_DNS, order=4, scheme="rk4", beta=beta, snapshot_every=2)
         for model in ("none", "dsmag", "dwl"):
             add(f"les{N_LES}_fd4rk4_{model}_{tag}", n=N_LES, model=model, order=4, scheme="rk4", beta=beta)
+
+    # ---- Deardorff model with first-order upwind transport of the SGS energy -----------------------
+    for stencil, tag in (("collocated", ""), ("staggered", "_stag")):
+        add(f"les{N_LES}_fd4rk4_tke{tag}_upw", n=N_LES, model="tke", order=4, scheme="rk4", sgs_stencil=stencil,
+            tke_advection="upwind")
     return runs
 
 

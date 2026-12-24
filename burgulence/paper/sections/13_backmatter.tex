@@ -1,1 +1,20 @@
-% stub
+\section*{Acknowledgements}
+
+This study grew out of a course project on large-eddy simulation set by Ehsan Amani, whose problem
+statement defined the baseline case: the forcing and its parameters, the grid and the time step, the
+set of closures and the diagnostics. That statement follows \citet{Basu2009} and the
+open-source code PyBurgers \citep{Gibbs_pyBurgers}, which was distributed with it. The extensions
+reported here, and any errors, are the author's.
+
+An AI coding assistant was used extensively in this work: to port the author's original MATLAB
+programs to Python, to write the test suite and the analysis scripts, to run the simulation
+campaign, and to draft the text. The author directed the work, has checked the results, and takes
+responsibility for the content.
+
+\section*{Code and data availability}
+
+The solver \burg{}, its test suite, the definition of all \val{campaign.nruns} simulations, the
+processed results, and the scripts that generate every figure, table and quoted number of this paper
+are openly available \emph{(repository address to be added)}. The raw results can be regenerated
+with \code{experiments/campaign.py}; the complete campaign takes about \val{campaign.cpuhours} core
+hours on a workstation.

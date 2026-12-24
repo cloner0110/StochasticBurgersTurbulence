@@ -1,24 +1,36 @@
 \begin{tabular}{llccccc}
 \toprule
-Discretisation & SGS stencil / test filter & Closure & $e_u$ & $e_E$ & $k^R/k^R_{\rm DNS}$ & Coefficient \\
+Discretisation & SGS stencil / test filter & Closure & $e_u$ & $e_E$ & $K^R/K^R_{\rm DNS}$ & Coefficient \\
 \midrule
 4th order & -- & No model & 0.447 & 0.540 & 1.098 & -- \\
 \midrule
 2nd order & wide & Dynamic Smagorinsky & 0.295 & 0.285 & 1.027 & 0.193 \\
 2nd order & compact & Dynamic Smagorinsky & 0.226 & 0.111 & 0.996 & 0.154 \\
 4th order & wide & Dynamic Smagorinsky & 0.195 & 0.182 & 1.004 & 0.159 \\
+4th order & compact & Dynamic Smagorinsky & 0.151 & 0.130 & 0.988 & 0.135 \\
 6th order & wide & Dynamic Smagorinsky & 0.159 & 0.144 & 0.996 & 0.149 \\
+Fourier & spectral, cut-off & Dynamic Smagorinsky & 0.079 & 0.123 & 0.984 & 0.100 \\
 \midrule
 2nd order & wide & Dynamic Wong--Lilly & 0.287 & 0.301 & 1.004 & $1.74\times10^{-2}$ \\
 2nd order & compact & Dynamic Wong--Lilly & 0.209 & 0.133 & 0.976 & $1.60\times10^{-2}$ \\
 4th order & wide & Dynamic Wong--Lilly & 0.211 & 0.239 & 0.985 & $1.59\times10^{-2}$ \\
+4th order & compact & Dynamic Wong--Lilly & 0.162 & 0.165 & 0.969 & $1.48\times10^{-2}$ \\
 6th order & wide & Dynamic Wong--Lilly & 0.187 & 0.226 & 0.980 & $1.52\times10^{-2}$ \\
 \midrule
 2nd order & wide & Dynamic mixed & 0.309 & 0.299 & 1.035 & 0.153 \\
 2nd order & compact & Dynamic mixed & 0.241 & 0.086 & 1.005 & 0.115 \\
 4th order & wide & Dynamic mixed & 0.210 & 0.194 & 1.011 & 0.120 \\
+4th order & compact & Dynamic mixed & 0.166 & 0.086 & 0.995 & 0.097 \\
 6th order & wide & Dynamic mixed & 0.169 & 0.150 & 1.001 & 0.110 \\
 \midrule
+4th order & wide, Simpson ($\alpha=2$) & Dynamic Smagorinsky & 0.243 & 0.294 & 1.029 & 0.086 \\
+4th order & wide, trapezoid ($\alpha=\sqrt6$) & Dynamic Smagorinsky & 0.230 & 0.268 & 1.023 & 0.100 \\
+4th order & wide, Simpson ($\alpha=2$) & Dynamic Wong--Lilly & 0.233 & 0.292 & 1.008 & $1.03\times10^{-2}$ \\
+4th order & wide, trapezoid ($\alpha=\sqrt6$) & Dynamic Wong--Lilly & 0.228 & 0.285 & 1.005 & $1.09\times10^{-2}$ \\
+4th order & wide, Simpson ($\alpha=2$) & Dynamic mixed & 0.295 & 0.321 & 1.042 & 0.048 \\
+4th order & wide, trapezoid ($\alpha=\sqrt6$) & Dynamic mixed & 0.269 & 0.292 & 1.035 & 0.061 \\
 \midrule
+4th order & divergence form & Dynamic Smagorinsky & 1.069 & 0.161 & 1.180 & 0.126 \\
+4th order & advective form & Dynamic Smagorinsky & \multicolumn{4}{c}{diverges at $t=4.5$} \\
 \bottomrule
 \end{tabular}

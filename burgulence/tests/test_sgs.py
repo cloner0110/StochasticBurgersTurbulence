@@ -120,6 +120,32 @@ def test_deardorff_model_conserves_total_energy_budget(stencil):
     assert rate == pytest.approx(-eps_visc - eps_k, rel=1e-9)
 
 
+def test_deardorff_upwind_transport_is_conservative_and_positive():
+    """The donor-cell flux conserves the mean of k and cannot create negative values."""
+    opts = dict(n=128, model="tke", order=4, nu=0.0, forcing=False, ck=0.0, ceps=0.0)
+    cfg = bg.Config(tke_advection="upwind", **opts)
+    prm = cfg.params()
+    x = cfg.length * np.arange(cfg.n) / cfg.n
+    # velocity with one converging and one diverging jump, and a compact patch of subgrid energy
+    u = 0.3 * np.where(np.abs(x - np.pi) < 1.0, -1.0, 1.0) + 0.1 * np.sin(x)
+    k = np.where(np.abs(x - np.pi) < 0.5, 1.0e-3, 0.0)
+    zero = np.zeros_like(u)
+    dk = K.tke_rhs(u, k, zero, zero, prm)
+    assert np.mean(dk) == pytest.approx(0.0, abs=1e-15)
+    # one explicit Euler step within the CFL limit keeps k non-negative ...
+    dt = 0.5 * prm.h / np.abs(u).max()
+    assert np.all(k + dt * dk >= 0.0)
+    # ... which the central scheme does not
+    dk_central = K.tke_rhs(u, k, zero, zero, bg.Config(**opts).params())
+    assert np.mean(dk_central) == pytest.approx(0.0, abs=1e-15)
+    assert np.any(k + dt * dk_central < 0.0)
+
+
+def test_deardorff_upwind_option_is_validated():
+    with pytest.raises(ValueError):
+        bg.Config(model="tke", tke_advection="weno")
+
+
 def test_deardorff_energy_stays_positive_in_a_forced_run():
     res = bg.run(bg.Config(n=128, model="tke", t_end=3.0, sample_every=1000))
     assert not res.diverged
