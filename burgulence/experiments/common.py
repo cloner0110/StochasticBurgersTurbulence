@@ -87,107 +87,209 @@ def seed_tag(seed):
 # ---------------------------------------------------------------------------
 # plotting conventions
 # ---------------------------------------------------------------------------
-INK = "#191919"        # primary ink: text, reference (DNS) curves
-INK2 = "#666666"       # secondary ink: axis labels, reference lines
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
+# The figures follow the look of the plots in Batistic, Castrillo & Cardiff,
+# J. Comput. Phys. 563 (2026) 115056: 8 pt Helvetica-type lettering, a thin box
+# with inward ticks on all four sides, a dotted grid, saturated series colours
+# with filled and open markers, a frameless key with the sample after the text
+# (outside the plot where there is room), and a roman sub-caption under every
+# panel.  Line art is vector; raster parts are written at 300 dpi.
+BLACK, GREY = "#000000", "#808080"
+RED, BLUE, VIOLET, ORANGE = "#ff0000", "#0000ff", "#ee82ee", "#ffa500"   # the series colours of the reference
+TEAL, MAROON, NAVY, GREEN = "#008b8b", "#800000", "#000080", "#228b22"  # further series, separable from the first four
+FILL = "#e6e6e6"       # light grey of shaded regions
+INK = BLACK            # text, axes, reference curves
+INK2 = BLACK           # annotations and guide lines
+GRID = BLACK
 
-# One colour per closure, fixed throughout the paper (colour follows the
-# entity).  Marker and dash pattern repeat the identity for greyscale print.
+FONT = 8.0             # lettering of the plots (pt)
+CAPTION = 9.0          # sub-captions (pt)
+LW = 0.7               # data lines (pt)
+LW_REF = 0.9           # reference curves and guide lines
+MS = 3.2               # markers (pt)
+ROMAN = ["cmr10", "STIXGeneral"]   # sub-captions: Computer Modern, as in the text of the manuscript
+DASH = (0, (4.0, 3.0))
+DOT = (0, (1.0, 2.0))
+
+# One colour and one marker per closure, fixed throughout the paper.
 STYLE = {
-    "none":  dict(color="#257de0", marker="o", ls="-",              label="No model"),
-    "smag":  dict(color="#f47230", marker="s", ls=(0, (5, 1.5)),    label="Smagorinsky"),
-    "dsmag": dict(color="#00b894", marker="^", ls="-",              label="Dynamic Smagorinsky"),
-    "dwl":   dict(color="#f2a600", marker="D", ls=(0, (3, 1, 1, 1)), label="Dynamic Wong\u2013Lilly"),
-    "tke":   dict(color="#ee7fac", marker="v", ls=(0, (1, 1)),      label="Deardorff TKE"),
-    "dgrad": dict(color="#008a17", marker="P", ls=(0, (6, 1.5, 1, 1.5, 1, 1.5)), label="Dynamic mixed"),
-    "grad":  dict(color="#6a4ce2", marker="X", ls=(0, (2, 2)),      label="Gradient"),
-    "weno5": dict(color="#ec4647", marker="*", ls=(0, (4, 1, 1, 1, 1, 1)), label="WENO5 (implicit LES)"),
+    "none":  dict(color=RED,    marker="o", ms=MS,        ls="-", label="No model"),
+    "smag":  dict(color=BLUE,   marker="s", ms=MS - 0.3,  ls="-", label="Smagorinsky"),
+    "dsmag": dict(color=VIOLET, marker="^", ms=MS + 0.4,  ls="-", label="Dynamic Smagorinsky"),
+    "dwl":   dict(color=ORANGE, marker="v", ms=MS + 0.4,  ls="-", label="Dynamic Wong\u2013Lilly"),
+    "tke":   dict(color=TEAL,   marker="D", ms=MS - 0.5,  ls="-", label="Deardorff TKE"),
+    "dgrad": dict(color=MAROON, marker="p", ms=MS + 0.6,  ls="-", label="Dynamic mixed"),
+    "grad":  dict(color=GREEN,  marker="X", ms=MS + 0.6,  ls="-", label="Gradient"),
+    "weno5": dict(color=NAVY,   marker="*", ms=MS + 1.8,  ls=DASH, label="WENO5 (implicit LES)"),
 }
 SHORT = {"none": "None", "smag": "Smag", "dsmag": "DSmag", "dwl": "DWL", "tke": "TKE", "dgrad": "DMix",
          "grad": "Grad", "weno5": "WENO5"}
-# sequential (single-hue) ramp for ordered quantities such as resolution or time
-BLUES = ("#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0e3d7e")
-ORANGES = ("#f9b48f", "#f47230", "#b8501c")
+# ordered quantities (order of a moment, separation, ...) take the series colours in turn
+SEQUENCE = (RED, BLUE, VIOLET, ORANGE, TEAL, MAROON, NAVY, GREEN)
+
+# colour map of the reference's contour plots (sampled from its colour bars), low to high
+MAP = ("#d3e8fa", "#8ec1ea", "#53a0d9", "#287fc1", "#15548e", "#1d415c", "#135638", "#136926", "#2b7f25",
+       "#6ba049", "#9abb68", "#e3d897", "#e7c183", "#ce7655", "#b05037", "#8e2c1d", "#730200")
 
 
 def setup_matplotlib():
+    import logging
+
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    for noisy in ("matplotlib.font_manager", "fontTools"):  # font look-up and subsetting chatter
+        logging.getLogger(noisy).setLevel(logging.ERROR)
     plt.rcParams.update({
         "figure.dpi": 150,
         "savefig.dpi": 300,
-        "savefig.bbox": "tight",
-        "savefig.pad_inches": 0.03,
+        "savefig.bbox": "standard",
         "font.family": "sans-serif",
-        "font.sans-serif": ["DejaVu Sans"],
-        "mathtext.fontset": "dejavusans",
-        "font.size": 8.0,
-        "axes.labelsize": 8.5,
-        "axes.titlesize": 8.5,
+        # TrueType Helvetica look-alikes first, so that the fonts are embedded as such in the PDF files
+        "font.sans-serif": ["FreeSans", "Helvetica", "Arial", "Liberation Sans", "Nimbus Sans", "DejaVu Sans"],
+        "mathtext.fontset": "custom",
+        "mathtext.rm": "sans",
+        "mathtext.it": "sans:italic",
+        "mathtext.bf": "sans:bold",
+        "mathtext.sf": "sans",
+        "mathtext.fallback": "stixsans",
+        "font.size": FONT,
+        "axes.labelsize": FONT,
+        "axes.titlesize": FONT,
         "axes.titleweight": "normal",
-        "axes.titlelocation": "left",
-        "legend.fontsize": 7.5,
-        "xtick.labelsize": 7.5,
-        "ytick.labelsize": 7.5,
+        "axes.titlepad": 3.0,
+        "legend.fontsize": FONT,
+        "xtick.labelsize": FONT,
+        "ytick.labelsize": FONT,
         "text.color": INK,
         "axes.labelcolor": INK,
-        "axes.edgecolor": AXIS,
-        "axes.linewidth": 0.7,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
+        "axes.edgecolor": INK,
+        "axes.linewidth": 0.5,
+        "axes.labelpad": 3.0,
         "axes.grid": True,
         "axes.axisbelow": True,
         "grid.color": GRID,
-        "grid.linewidth": 0.5,
-        "grid.linestyle": "-",
-        "xtick.color": INK2,
-        "ytick.color": INK2,
-        "xtick.major.width": 0.6,
-        "ytick.major.width": 0.6,
+        "grid.linewidth": 0.3,
+        "grid.linestyle": (0, (0.6, 6.4)),
+        "xtick.color": INK,
+        "ytick.color": INK,
+        "xtick.direction": "in",
+        "ytick.direction": "in",
+        "xtick.top": True,
+        "ytick.right": True,
+        "xtick.major.width": 0.5,
+        "ytick.major.width": 0.5,
         "xtick.minor.width": 0.4,
         "ytick.minor.width": 0.4,
         "xtick.major.size": 3.0,
         "ytick.major.size": 3.0,
         "xtick.minor.size": 1.5,
         "ytick.minor.size": 1.5,
-        "lines.linewidth": 1.3,
-        "lines.markersize": 4.5,
-        "lines.solid_capstyle": "round",
-        "lines.solid_joinstyle": "round",
+        "xtick.major.pad": 3.0,
+        "ytick.major.pad": 3.0,
+        "lines.linewidth": LW,
+        "lines.markersize": MS,
+        "lines.markeredgewidth": 0.5,
+        "lines.dashed_pattern": (4.0, 3.0),
+        "lines.dotted_pattern": (1.0, 2.0),
         "legend.frameon": False,
-        "legend.handlelength": 2.6,
-        "legend.borderaxespad": 0.3,
-        "legend.labelspacing": 0.35,
+        "legend.handlelength": 2.4,
+        "legend.handletextpad": 0.6,
+        "legend.borderaxespad": 0.2,
+        "legend.borderpad": 0.2,
+        "legend.labelspacing": 0.28,
+        "legend.columnspacing": 1.2,
+        "hatch.linewidth": 0.4,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
     })
     return plt
 
 
-def savefig(fig, name):
-    """Write a figure as vector PDF (for LaTeX) and PNG (for quick inspection)."""
-    FIG.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIG / f"{name}.pdf")
-    fig.savefig(FIG / f"{name}.png", dpi=200)
+def figure(nrows=1, ncols=2, height=2.05, width=6.5, **kw):
+    """Figure at its final size: ``width`` is the text width of the manuscript in inches."""
     import matplotlib.pyplot as plt
 
+    fig, axes = plt.subplots(nrows, ncols, figsize=(width, height), layout="constrained", **kw)
+    fig.get_layout_engine().set(w_pad=0.025, h_pad=0.03, wspace=0.035, hspace=0.05)
+    return fig, axes
+
+
+def savefig(fig, name):
+    """Write a figure as PDF (vector, raster parts at 300 dpi) for LaTeX and as a 300 dpi PNG."""
+    import matplotlib.pyplot as plt
+
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / f"{name}.pdf")
+    fig.savefig(FIG / f"{name}.png", dpi=300)
     plt.close(fig)
 
 
-def panel_label(ax, text, x=0.0, y=1.03):
-    """Panel tag such as '(a)' above the top-left corner of an axes."""
-    ax.text(x, y, text, transform=ax.transAxes, ha="left", va="bottom", fontsize=8.5, fontweight="bold", color=INK)
+def subcaption(ax, text, x=0.5, pad=None, span=False):
+    """Roman sub-caption centred under a panel, as LaTeX sets it under a sub-figure.
+
+    The caption hangs below the label of the x-axis (which has to be set
+    first); without a label it hangs below the axes.  With ``span`` the
+    caption belongs to a row of panels: it is centred at ``x`` (in units of
+    the width of ``ax``) and takes no part in the horizontal layout.
+    """
+    label = ax.xaxis.label
+    if label.get_text() and label.get_visible():
+        coords, pad = ("axes fraction", label), (5.0 if pad is None else pad)
+    else:
+        coords, pad = "axes fraction", (6.0 if pad is None else pad)
+    opts = dict(xycoords=coords, textcoords="offset points", ha="center", va="top", fontsize=CAPTION, fontfamily=ROMAN,
+                math_fontfamily="cm", annotation_clip=False)
+    if span:  # an invisible stand-in keeps the height in the layout
+        ax.annotate("(a)", xy=(0.5, 0.0), xytext=(0.0, -pad), alpha=0.0, **opts)
+    note = ax.annotate(text, xy=(x, 0.0), xytext=(0.0, -pad), **opts)
+    note.set_in_layout(not span)
+    return note
+
+
+def key(ax, *args, outside=True, **kw):
+    """Key in the manner of the reference: no frame, the sample after the right-aligned text."""
+    opts = dict(markerfirst=False)
+    if outside:
+        opts.update(loc="center left", bbox_to_anchor=(1.03, 0.5), borderaxespad=0.0)
+    opts.update(kw)
+    return _right_aligned(ax.legend(*args, **opts))
+
+
+def _right_aligned(leg):
+    for text in leg.get_texts():
+        text.set_multialignment("right")
+    if leg.get_title().get_text():
+        leg.get_title().set_fontsize(FONT)
+        leg._legend_box.align = "right"
+    return leg
+
+
+def figkey(fig, handles, labels=None, **kw):
+    """One key for all panels of a figure, in the right margin."""
+    opts = dict(loc="outside right center", markerfirst=False, borderaxespad=0.0)
+    opts.update(kw)
+    if labels is None:
+        return _right_aligned(fig.legend(handles=handles, **opts))
+    return _right_aligned(fig.legend(handles, labels, **opts))
+
+
+def mk(style, fill=True, line=True, **kw):
+    """Plot keywords of a series: thin line and a filled (or open) marker in the series colour."""
+    st = STYLE[style] if isinstance(style, str) else style
+    opts = dict(color=st["color"], marker=st["marker"], ms=st.get("ms", MS), mec=st["color"], mew=0.5,
+                mfc=st["color"] if fill else "white", ls=st.get("ls", "-") if line else "none", lw=LW)
+    opts.update(kw)
+    return opts
 
 
 def model_line(ax, x, y, model, markevery=None, **kw):
     """Plot a curve with the fixed style of a closure."""
-    st = STYLE[model]
-    opts = dict(color=st["color"], ls=st["ls"], label=st["label"])
-    if markevery is not None:
-        opts.update(marker=st["marker"], markevery=markevery, markeredgecolor="white", markeredgewidth=0.6)
+    opts = mk(model, label=STYLE[model]["label"])
+    if markevery is None:
+        opts.update(marker="none")
+    else:
+        opts.update(markevery=markevery)
     opts.update(kw)
     return ax.plot(x, y, **opts)
