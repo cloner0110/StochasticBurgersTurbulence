@@ -177,3 +177,22 @@ def test_cutoff_sgs_dissipation_equals_spectral_flux():
     st = apriori_statistics(u, nc, nu=0.0, filt="cutoff", deriv="spectral")
     flux = dg.energy_flux(u, nu=0.0)["flux"]
     assert st["eps_sgs"] == pytest.approx(flux[nc // 2 - 1], rel=1e-8, abs=1e-14)
+
+
+def test_khm_viscous_term_from_spectrum_matches_structure_function():
+    _, u = _random_field(256, 20, nsnap=5, seed=7)
+    h = 2.0 * np.pi / 256
+    seps = np.arange(1, 100)
+    r = seps * h
+    s2 = dg.structure_functions(u, seps, orders=(2,))[0]
+    e, _ = dg.mean_spectrum(u)
+    visc_spec, forc = dg.khm_third_order(r, 0.01, 1e-6, -0.75, 100, spectrum=e)
+    visc_fd, _ = dg.khm_third_order(r, 0.01, 1e-6, -0.75, 100, s2=s2)
+    # the numerical derivative of S_2 carries a second-order error of a few per cent
+    assert np.allclose(visc_spec[2:-2], visc_fd[2:-2], rtol=0.0, atol=0.02 * np.abs(visc_spec).max())
+    # small-separation limit of the forcing term: -12 eps_in r
+    eps_in = 2e-6 * np.sum(np.arange(1, 101.0) ** -0.75)
+    _, forc0 = dg.khm_third_order(np.array([1e-4]), 0.01, 1e-6, -0.75, 100, spectrum=e)
+    assert forc0[0] == pytest.approx(-12.0 * eps_in * 1e-4, rel=1e-3)
+    with pytest.raises(ValueError):
+        dg.khm_third_order(r, 0.01, 1e-6, -0.75, 100)
