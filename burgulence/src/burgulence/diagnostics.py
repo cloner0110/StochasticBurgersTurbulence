@@ -82,7 +82,20 @@ def spectral_derivative(u, length=2.0 * np.pi, order=1):
     return np.fft.irfft(uh, n=n, axis=-1)
 
 
-def energy_flux(snapshots, nu, length=2.0 * np.pi):
+def laplacian_symbol(k, h, order):
+    """Fourier symbol ``k_mod^2 >= 0`` of the central second-derivative stencil
+    of order 2, 4 or 6 (``-k_mod^2`` is its eigenvalue for ``exp(i k x)``)."""
+    c1, c2, c3 = np.cos(k * h), np.cos(2.0 * k * h), np.cos(3.0 * k * h)
+    if order == 2:
+        return (2.0 - 2.0 * c1) / h**2
+    if order == 4:
+        return (30.0 - 32.0 * c1 + 2.0 * c2) / (12.0 * h**2)
+    if order == 6:
+        return (490.0 - 540.0 * c1 + 54.0 * c2 - 4.0 * c3) / (180.0 * h**2)
+    raise ValueError("order must be 2, 4 or 6")
+
+
+def energy_flux(snapshots, nu, length=2.0 * np.pi, visc_symbol=None):
     """Spectral energy budget of the Burgers equation.
 
     For each mode index ``m`` the routine returns the snapshot averages of
@@ -93,7 +106,10 @@ def energy_flux(snapshots, nu, length=2.0 * np.pi):
     * ``dissipation``: cumulative viscous dissipation
       ``2 nu sum_{k' <= k} k'^2 E_tot(k')`` with ``E_tot = |u_k|^2`` (both signs).
 
-    The non-linear term is evaluated pseudo-spectrally with 3/2 padding.
+    The non-linear term is evaluated pseudo-spectrally with 3/2 padding.  If
+    ``visc_symbol`` is given it replaces ``k^2`` in the dissipation, e.g. the
+    symbol of the finite-difference Laplacian with which the fields were
+    computed (:func:`laplacian_symbol`).
     """
     u = np.asarray(snapshots, dtype=float)
     n = u.shape[-1]
@@ -114,7 +130,8 @@ def energy_flux(snapshots, nu, length=2.0 * np.pi):
         transfer = transfer.mean(axis=tuple(range(transfer.ndim - 1)))
         etot = etot.mean(axis=tuple(range(etot.ndim - 1)))
     flux = -np.cumsum(transfer)
-    dissipation = np.cumsum(2.0 * nu * k**2 * etot)
+    k2 = k**2 if visc_symbol is None else np.asarray(visc_symbol, dtype=float)
+    dissipation = np.cumsum(2.0 * nu * k2 * etot)
     return {"k": k, "transfer": transfer, "flux": flux, "dissipation": dissipation, "energy": etot}
 
 

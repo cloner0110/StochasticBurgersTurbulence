@@ -20,7 +20,8 @@ import time
 
 import numpy as np
 
-from common import (MODELS, N_DNS, N_LES, SEEDS, SWEEP_N, T0, T1, bg, have, load, save_json, save_npz, seed_tag)
+from common import (MODELS, N_DNS, N_LES, SEEDS, SWEEP_N, T0, T1, bg, have, load, load_npz, save_json, save_npz,
+                    seed_tag)
 
 from burgulence import diagnostics as dg
 from burgulence import kernels as K
@@ -172,7 +173,9 @@ def dns_statistics(name, full=True):
     forcing = bg.Forcing(n, cfg.dt, D=cfg.D, beta=cfg.beta, seed=cfg.seed, kmax=cfg.kmax_force)
     k = dg.wavenumbers(n)
     e, e_err = dg.mean_spectrum(snaps)
-    fl = dg.energy_flux(snaps, nu)
+    # the dissipation is evaluated with the symbol of the discrete viscous operator of the run
+    sym = dg.laplacian_symbol(k, h, cfg.visc_order or cfg.order) if cfg.method == "fd" else k**2
+    fl = dg.energy_flux(snaps, nu, visc_symbol=sym)
     cum_in = forcing.cumulative_injection()
     urms = float(np.sqrt(np.mean(snaps**2)))
     ux = dg.spectral_derivative(snaps)
@@ -213,6 +216,13 @@ def dns_statistics(name, full=True):
         "flux": fl["flux"], "transfer": fl["transfer"], "cum_diss": fl["dissipation"], "cum_in": cum_in,
         "x": res.x, "u_final": res.u,
     }
+    # Kolmogorov-type constant of the local-flux scaling E(k) = C Pi(k)^(2/3) k^(-5/3)
+    band = (k >= 16) & (k <= 128)
+    comp = e[band] * k[band] ** (5.0 / 3.0) / np.maximum(fl["flux"][band], 1e-300) ** (2.0 / 3.0)
+    scal["flux_constant"], scal["flux_constant_std"] = float(comp.mean()), float(comp.std())
+    scal["flux_max_fraction"] = float(fl["flux"].max() / res.eps_in)
+    scal["flux_max_k"] = float(k[np.argmax(fl["flux"])])
+    scal["budget_residual_max"] = float(np.max(np.abs(cum_in - fl["dissipation"] - fl["flux"])) / res.eps_in)
     tb, kb = dg.block_average(res.t, res.ke, 1.0)
     arr["t_block"], arr["ke_block"] = tb, kb
     if full:
@@ -234,6 +244,15 @@ def dns_statistics(name, full=True):
         arr.update(zeta=np.array(zeta), zeta_err=np.array(zeta_err), zeta_range=np.array([rlo, rhi]))
         p3, _, e3 = dg.fit_power_law(r, -s3, rlo, rhi)
         scal["zeta3_signed"], scal["zeta3_signed_err"] = p3, e3
+        # the same fit applied to the exact relation (finite range and viscous corrections included)
+        scal["zeta3_exact"] = dg.fit_power_law(r, -(visc + forc), rlo, rhi)[0]
+        scal["zeta3_forcing"] = dg.fit_power_law(r, -forc, rlo, rhi)[0]
+        for rmax in (0.05, 0.1, 0.3, 1.0):
+            m = (r > rlo) & (r < rmax)
+            scal[f"khm_err_{rmax:g}"] = float(np.max(np.abs(s3 - visc - forc)[m] / np.abs(s3)[m]))
+        # local exponents of the structure functions in two sub-ranges
+        for tag, (a, b) in {"lo": (rlo, 0.08), "hi": (0.08, rhi)}.items():
+            arr[f"zeta_{tag}"] = np.array([dg.fit_power_law(r, sp[i], a, b)[0] for i in range(len(orders))])
         scal["khm_max_rel_error"] = float(np.max(np.abs(s3 - visc - forc)[(r > rlo) & (r < rhi)]
                                                  / np.abs(s3)[(r > rlo) & (r < rhi)]))
         # increment PDFs
@@ -262,6 +281,52 @@ def dns_statistics(name, full=True):
     return scal, arr
 
 
+def dns_ensemble(members, summary):
+    """Statistics averaged over the forcing realisations of the reference DNS."""
+    arrs = [load_npz(m) for m in members]
+    arrs = [a for a in arrs if a is not None and "sf" in a]
+    if not arrs:
+        return None
+    first = summary[members[0]]
+    nu, n = first["nu"], first["n"]
+    r, k, orders = arrs[0]["r"], arrs[0]["k"], arrs[0]["sf_orders"]
+    mean = {key: np.mean([a[key] for a in arrs], axis=0)
+            for key in ("E", "flux", "cum_diss", "sf", "s3", "pdf", "gpdf_neg", "gpdf_pos")}
+    cfg = load(members[0], snapshots=False).config
+    visc, forc = dg.khm_third_order(r, nu, cfg.D, cfg.beta, n // 2 - 1, spectrum=mean["E"])
+    rlo, rhi = arrs[0]["zeta_range"]
+    fit = lambda y, a=rlo, b=rhi: dg.fit_power_law(r, y, a, b)[0]
+    zeta = np.array([fit(mean["sf"][i]) for i in range(len(orders))])
+    zeta_lo = np.array([fit(mean["sf"][i], rlo, 0.08) for i in range(len(orders))])
+    zeta_hi = np.array([fit(mean["sf"][i], 0.08, rhi) for i in range(len(orders))])
+    zeta_members = np.array([[fit(a["sf"][i]) for i in range(len(orders))] for a in arrs])
+    resid = np.abs(mean["s3"] - visc - forc) / np.abs(mean["s3"])
+    cen = arrs[0]["gpdf_centres"]
+    eps_in = first["eps_in"]
+    band = (k >= 16) & (k <= 128)
+    comp = mean["E"][band] * k[band] ** (5.0 / 3.0) / np.maximum(mean["flux"][band], 1e-300) ** (2.0 / 3.0)
+    scal = {
+        "members": len(arrs),
+        "zeta3_signed": fit(-mean["s3"]), "zeta3_exact": fit(-(visc + forc)), "zeta3_forcing": fit(-forc),
+        "zeta3_signed_std": float(np.std([fit(-a["s3"]) for a in arrs], ddof=1)) if len(arrs) > 1 else 0.0,
+        "tail_exponent": dg.fit_power_law(cen, mean["gpdf_neg"], 4.0, 30.0)[0],
+        "flux_constant": float(comp.mean()), "flux_constant_std": float(comp.std()),
+        "flux_max_fraction": float(mean["flux"].max() / eps_in), "flux_max_k": float(k[np.argmax(mean["flux"])]),
+        "budget_residual_max": float(np.max(np.abs(arrs[0]["cum_in"] - mean["cum_diss"] - mean["flux"])) / eps_in),
+    }
+    for lo, hi in ((4, 64), (8, 128), (16, 256)):
+        scal[f"slope_{lo}_{hi}"], _, scal[f"slope_err_{lo}_{hi}"] = dg.fit_power_law(k, mean["E"], lo, hi)
+    for rmax in (0.1, 0.3, 1.0):
+        scal[f"khm_err_{rmax:g}"] = float(resid[(r > rlo) & (r < rmax)].max())
+    save_npz("dns_ensemble", r=r, k=k, sf_orders=orders, khm_visc=visc, khm_forc=forc, zeta=zeta, zeta_lo=zeta_lo,
+             zeta_hi=zeta_hi, zeta_std=zeta_members.std(axis=0, ddof=1) if len(arrs) > 1 else np.zeros(len(orders)),
+             zeta_range=np.array([rlo, rhi]), cum_in=arrs[0]["cum_in"], pdf_centres=arrs[0]["pdf_centres"],
+             pdf_seps=arrs[0]["pdf_seps"], gpdf_centres=cen, E_members=np.array([a["E"] for a in arrs]), **mean)
+    print(f"  ensemble of {len(arrs)}: zeta={np.round(zeta, 3)} zeta3={scal['zeta3_signed']:.3f} "
+          f"(exact relation {scal['zeta3_exact']:.3f}) tail={scal['tail_exponent']:.2f}", flush=True)
+    return scal
+
+
 def task_dns():
     summary = {}
     names = [f"dns_fd4{seed_tag(s)}" for s in SEEDS] + ["dns_spec", "dns_fd2", "dns_fd6", "dns_fd4_n16384"]
@@ -276,6 +341,9 @@ def task_dns():
         print(f"  {name}: ke={scal['ke_mean']:.4e} eps={scal['eps_visc_mean']:.4e} eps_in={scal['eps_in']:.4e} "
               f"slope(8-128)={scal.get('slope_8_128', np.nan):.3f} ({time.perf_counter() - t0:.0f}s)", flush=True)
 
+    ens = dns_ensemble([n for n in (f"dns_fd4{seed_tag(s)}" for s in SEEDS) if n in summary], summary)
+    if ens is not None:
+        summary["ensemble"] = ens
     # ---- grid / scheme convergence of the reference DNS --------------------------------------
     ref = load("dns_fd4")
     conv = {}
@@ -317,6 +385,91 @@ def task_dns():
 # ===========================================================================
 # 3. a priori analysis
 # ===========================================================================
+def apriori_continuum(snaps, ratio):
+    """A priori statistics of the box-filtered field *without* sampling on a coarse grid.
+
+    The filter of width ``Delta = ratio * h`` is applied with its exact transfer
+    function and all derivatives are spectral, so that the result is free of
+    the discretisation of the LES grid.  For an isolated shock much thinner
+    than ``Delta`` the filtered field is a ramp of slope ``-a / Delta`` and
+
+    * the SGS transfer integrates to the shock dissipation ``a^3 / 12``,
+    * the Smagorinsky model reproduces it for ``C_s^2 = 1/12``,
+    * the gradient model gives exactly one half of it,
+    * a uniform eddy viscosity reproduces it for ``nu_t = a Delta / 12``.
+    """
+    snaps = np.asarray(snaps, dtype=float)
+    n = snaps.shape[-1]
+    h = 2.0 * np.pi / n
+    delta = ratio * h
+    k = np.fft.rfftfreq(n, 1.0 / n)
+    g = np.sinc(k * delta / (2.0 * np.pi))
+    box = lambda f: np.fft.irfft(np.fft.rfft(f, axis=-1) * g, n=n, axis=-1)
+    ub = box(snaps)
+    tau = box(snaps**2) - ub**2
+    s = dg.spectral_derivative(ub)
+    pi = -0.5 * tau * s
+    jump = np.clip(np.roll(ub, ratio, axis=-1) - np.roll(ub, -ratio, axis=-1), 0.0, None)
+    aeff = np.mean(np.sum(jump**3, axis=1) / np.sum(jump**2, axis=1))
+    comp = s < 0.0
+    return {
+        "delta": float(delta),
+        "cs2_diss": float(pi.mean() / np.mean(delta**2 * np.abs(s) ** 3)),
+        "cs2_diss_compression": float(pi[comp].sum() / np.sum(delta**2 * np.abs(s[comp]) ** 3)),
+        "grad_share": float(np.mean(-0.5 * (delta**2 / 12.0) * s**3) / pi.mean()),
+        "theta_wl": float(pi.mean() / np.mean(s**2) / (aeff * delta)),
+        "expansion_fraction": float(np.mean(~comp)),
+        "backscatter_ratio": float(-np.minimum(pi, 0.0).mean() / np.maximum(pi, 0.0).mean()),
+        "smag_expansion_share": float(np.sum(np.abs(s[~comp]) ** 3) / np.sum(np.abs(s) ** 3)),
+        "tau_min": float(tau.min() / tau.mean()),
+        "eps_sgs": float(pi.mean()),
+        "tau_mean": float(tau.mean()),
+        "s_rms": float(s.std()),
+    }
+
+
+def apriori_step(order, kind="trapezoid", alpha=2.0, nphase=2000):
+    """A priori coefficients of one thin shock seen through a box filter of width ``h``.
+
+    A step of unit amplitude is box filtered, sampled on the grid at ``nphase``
+    positions relative to the nodes, and treated like the filtered DNS: finite
+    differences of the given order, nodal products.  Returns the Smagorinsky
+    coefficient that reproduces the transfer, the one returned by the dynamic
+    procedure, the fraction of the exact transfer ``a^3 / 12`` captured by the
+    nodal product, the share of it given by the gradient model, and the
+    eddy-viscosity factor ``theta = nu_t / (a h)`` that reproduces it.
+    """
+    from burgulence.apriori import fd_derivative
+    from burgulence.filters import test_filter
+
+    n = 64
+    x = np.arange(n, dtype=float)
+    win = slice(n // 4 - 10, n // 4 + 12)
+    acc = dict(lm=0.0, mm=0.0, pi=0.0, smag=0.0, grad=0.0, s2=0.0)
+    for xi in (np.arange(nphase) + 0.5) / nphase:
+        left = np.clip(n // 4 + xi - (x - 0.5), 0.0, 1.0)  # part of each cell on the left of the shock
+        ub = left - 0.5
+        sg = fd_derivative(ub, 1.0, order)
+        tf = lambda f: test_filter(f, kind, alpha=alpha, length=float(n))
+        uh, sh = tf(ub), tf(sg)
+        lm = tf(ub * ub) - uh * uh
+        mm = 2.0 * (tf(np.abs(sg) * sg) - alpha**2 * np.abs(sh) * sh)
+        tau = 0.25 - ub**2
+        acc["lm"] += np.sum((lm * mm)[win])
+        acc["mm"] += np.sum((mm * mm)[win])
+        acc["pi"] += np.sum((-0.5 * tau * sg)[win])
+        acc["smag"] += np.sum((np.abs(sg) ** 3)[win])
+        acc["grad"] += np.sum((-sg**3 / 24.0)[win])
+        acc["s2"] += np.sum((sg**2)[win])
+    return {
+        "cs2_dyn": float(acc["lm"] / acc["mm"]),
+        "cs2_diss": float(acc["pi"] / acc["smag"]),
+        "transfer_fraction": float(12.0 * acc["pi"] / nphase),
+        "grad_share": float(acc["grad"] / acc["pi"]),
+        "theta_diss": float(acc["pi"] / acc["s2"]),
+    }
+
+
 def task_apriori():
     res = load("dns_fd4")
     if res is None:
@@ -325,6 +478,14 @@ def task_apriori():
     snaps = res.window(T0, T1)[::5]  # every 0.5 time units
     out = {"nsnap": int(snaps.shape[0]), "cases": {}}
     arr = {}
+    out["continuum"] = {str(nc): apriori_continuum(snaps[::2], res.config.n // nc) for nc in SWEEP_N}
+    out["step"] = {}
+    for order in (2, 4, 6):
+        for lab, kind, alpha in (("trap", "trapezoid", 2.0), ("simp", "simpson", 2.0), ("trap6", "trapezoid", float(np.sqrt(6.0)))):
+            out["step"][f"fd{order}_{lab}"] = apriori_step(order, kind, alpha)
+    print("  a priori continuum: " + ", ".join(
+        f"N={nc}: cs2={v['cs2_diss']:.3f} grad={v['grad_share']:.2f} theta={v['theta_wl']:.3f}"
+        for nc, v in out["continuum"].items()), flush=True)
     settings = {
         "box_fd4": dict(filt="box", deriv=4),
         "box_fd2": dict(filt="box", deriv=2),

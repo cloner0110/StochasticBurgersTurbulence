@@ -1,0 +1,184 @@
+\section{Background and related work}
+\label{sec:background}
+
+\subsection{Burgers turbulence}
+\label{sec:bg-burgers}
+
+Equation~\eqref{eq:burgers-intro} was written down by \citet{Bateman1915} and proposed as a model of
+turbulence by \citet{Burgers1948}. \citet{Hopf1950} and \citet{Cole1951} showed that the substitution
+$u=-2\nu\,\partial_x\ln\varphi$ maps the unforced equation onto the heat equation, so that the initial-value
+problem can be solved in closed form; in the limit $\nu\to0$ the solution consists of smooth ramps
+separated by shocks \citep{Whitham1974}. The statistics of such solutions for random initial data, known
+as decaying Burgers turbulence, have been worked out in great detail
+\citep{Kida1979,Gurbatov1991,She1992,Sinai1992}, the equation has served as a testing ground for
+statistical closure theories \citep{Kraichnan1968}, and, as the adhesion model that extends the
+approximation of \citet{Zeldovich1970}, it describes the formation of large-scale structure in the
+Universe \citep{Gurbatov1991}. Comprehensive accounts are given by \citet{Frisch2001} and
+\citet{Bec2007}.
+
+The randomly forced equation is equivalent, through $u\propto\partial_x h$, to the
+Kardar--Parisi--Zhang equation for a growing interface \citep{Kardar1986}, and its large-scale behaviour
+has been analysed with the renormalisation group since \citet{Forster1977}; see also
+\citet{Yakhot1988}. \citet{Medina1989} treated noise with power-law spatial correlations and obtained
+exponents that vary continuously with the noise exponent; later treatments include
+\citet{Janssen1999}, \citet{Verma2000} and the non-perturbative analysis of \citet{Kloss2014}. In the
+turbulence context the power-law forcing became prominent with the simulations of
+\citet{Chekhlov1995a,Chekhlov1995b}, who drove the equation with a white-in-time force whose spatial
+spectrum is proportional to $k^{-1}$. They found an energy spectrum $E(k)\propto k^{-5/3}$, a dynamic
+exponent close to $2/3$, and ``biscaling'' of the structure functions,
+$S_p(r)=\avg{|u(x+r)-u(x)|^p}\propto r^{p/3}$ for $p\le3$ and $S_p\propto r$ for $p>3$, the high orders
+being dominated by shocks. \citet{Hayot1996,Hayot1997} varied the exponent $\beta$ of the noise variance,
+$\avg{|\hat\eta(k)|^2}\propto|k|^{\beta}$: for $\beta>0$ the renormalisation-group predictions hold; for
+$\beta<0$ shocks control the long-distance behaviour, and in the range $-1<\beta<0$ the low-order structure
+functions keep the scaling exponents $\zeta_p=-p\beta/3$ while the high orders become increasingly
+intermittent as $\beta\to-1$; see the review of \citet{Hayot2000}, which also gives the energy
+spectrum $E(k)\sim k^{-1+2\beta/3}$. Whether the intermediate orders show genuine multiscaling was examined
+by \citet{Mitra2005} with very high resolution at $\beta=-1$; they identified an artefact by which
+logarithmic corrections masquerade as anomalous exponents and concluded that bifractal scaling is
+likely. Further numerical and theoretical studies of forced Burgers turbulence include
+\citet{Zikanov1997}, \citet{Mesterhazy2011}, \citet{Buzzicotti2016}, \citet{Murray2018},
+\citet{Alam2022} and \citet{De2023}; the usefulness of extended self-similarity \citep{Benzi1993} for the
+Burgers equation was explained by \citet{Chakraborty2010}. The exponent $\beta=-3/4$ used by
+\citet{Basu2009} and in the present work lies inside the intermittent range; it gives $E(k)\propto
+k^{-3/2}$ and puts the cross-over of the bifractal prediction $\zeta_p=\min(-p\beta/3,1)$ at $p=4$.
+
+When the force acts only at large scales the spectrum is the $k^{-2}$ spectrum of isolated shocks and
+interest shifts to the probability density functions (PDFs) of velocity increments and gradients. The
+algebraic left tail of the gradient PDF, which is caused by the nascent shocks, was the subject of an
+extended debate
+\citep{Polyakov1995,Bouchaud1995,Gurarie1996,Balkovsky1997,E1997,Gotoh1998};
+\citet{E1999,E2000b} showed that it must decay faster than $|\xi|^{-3}$ and argued for the exponent
+$-7/2$, which is also found in the kicked Burgers equation \citep{Bec2000}.
+
+Two mathematical results are directly relevant here. The first is the ``one force, one solution''
+principle of \citet{E2000a}: for forcing that is periodic in space and white in time, almost every
+realisation of the force has a unique solution that exists for all times and attracts all other
+solutions driven by the same force \citep[see also][]{Bakhtin2014}. Two simulations that
+share the forcing realisation therefore converge to the same solution regardless of their initial
+conditions, which is what makes deterministic, pointwise comparisons between an LES and a DNS
+meaningful (Section~\ref{sec:forcing-impl}). The second is the analogue of Kolmogorov's four-fifths law
+\citep{Kolmogorov1941,Frisch1995}. For large-scale forcing the third-order structure function obeys
+$S_3(r)=\avg{[u(x+r)-u(x)]^3}=-12\,\varepsilon\,r$ in the inertial range
+\citep{Gao2023,Boritchev2021,Kuksin2024}, $\varepsilon$ being the mean dissipation rate of $\avg{u^2}/2$;
+with power-law forcing the right-hand side is replaced by an integral of the forcing correlation
+\citep{Hayot1997b,Mitra2005,Xie2023}, a relation that we use in Section~\ref{sec:dns} to check the DNS.
+
+
+\subsection{Large-eddy simulation and subgrid-scale closures}
+\label{sec:bg-les}
+
+In LES the governing equations are filtered \citep{Leonard1975} and the unclosed SGS stress is modelled
+in terms of the resolved field; reviews are given by \citet{Rogallo1984}, \citet{Lesieur1996},
+\citet{Piomelli1999}, \citet{Meneveau2000}, \citet{Pope2004}, \citet{Sagaut2006} and \citet{Moser2021}.
+The eddy-viscosity closure of \citet{Smagorinsky1963}, with a constant estimated from the Kolmogorov
+spectrum by \citet{Lilly1967}, was used in the early LES of channel flow by \citet{Deardorff1970} and
+\citet{Schumann1975}. Variants determine the eddy viscosity from a transport equation for the SGS kinetic
+energy \citep{Deardorff1980,Moeng1984,Yoshizawa1985,Kim1995} or in spectral space
+\citep{Kraichnan1976,Chollet1981,Metais1992}; more recent algebraic models are those of
+\citet{Nicoud1999} and \citet{Vreman2004}. Structural models approximate the stress itself rather than
+its dissipative effect: the gradient model obtained from a Taylor expansion of the filter
+\citep{Leonard1975,Clark1979}, the scale-similarity model \citep{Bardina1980,Liu1994}, approximate
+deconvolution \citep{Stolz1999}, and mixed models that add an eddy viscosity to a structural part
+\citep{Bardina1980,Zang1993}. Related frameworks are the variational multiscale method
+\citep{Hughes2000} and optimal LES \citep{Langford1999}.
+
+The dynamic procedure of \citet{Germano1991} removed the need to prescribe the model coefficient: it is
+computed during the simulation from the resolved field by applying a second, coarser ``test'' filter and
+requiring consistency of the model at the two levels through the Germano identity
+\citep{Germano1992}, in the least-squares sense proposed by \citet{Lilly1992}. The idea has been extended
+to mixed models \citep{Zang1993,Vreman1996Clark}, to an eddy viscosity based on Kolmogorov scaling
+\citep{Wong1994}, to transport-equation models \citep{Kim1995}, to coefficients that vary in space
+\citep{Ghosal1995,Carati1995,Meneveau1996} and to scale-dependent coefficients \citep{PorteAgel2000}.
+\citet{Vreman1997} compared six closures in LES of a mixing layer and found the dynamic ones more
+accurate than the non-dynamic ones. Two properties of real SGS stresses that eddy-viscosity closures
+cannot represent are backscatter \citep{Piomelli1991} and the realisability of the stress
+\citep{Vreman1994}; both will reappear below in one-dimensional form.
+
+A recurring theme of the LES literature is that the closure cannot be separated from the numerical
+method. \citet{Ghosal1996} showed that the truncation error of low-order finite-difference schemes can
+exceed the SGS force over much of the resolved range, and \citet{Kravchenko1997} demonstrated the
+impact of aliasing errors and of the form of the nonlinear term; see also \citet{Vreman1996},
+\citet{Mittal1997}, \citet{Chow2003}, \citet{Park2004} and \citet{Park2007}. Systematic
+ways to quantify modelling and numerical errors and their interaction were
+proposed by \citet{Geurts2002}, \citet{Meyers2003}, \citet{Klein2005}, \citet{Celik2005} and
+\citet{Meyers2007}; explicit filtering as a means to obtain grid-independent LES was advocated by
+\citet{Lund2003}, \citet{Gullbrand2003} and \citet{Bose2010}, with discrete filters constructed
+by \citet{Vasilyev1998}. Two specific issues matter in the present study. The first is the test filter:
+the three-point trapezoidal filter that is commonly used with the assumed width ratio of two has, by
+its second moment, a width of $\sqrt6$ grid spacings, whereas the Simpson filter has a width of two
+\citep{Lund1997}, and dynamic-model results are sensitive to this ratio \citep{Najjar1996}. The second
+is the discretisation of the SGS term itself, which \citet{Vire2009} showed to change the results of a
+Smagorinsky LES markedly \citep[see also][]{Mehta2019}.
+
+Non-dissipative discretisations are preferred for LES because numerical dissipation competes with
+the SGS model \citep{Mittal1997,Garnier1999}. Schemes that conserve kinetic energy discretely go back to
+\citet{Arakawa1966}; for finite differences of higher order on regular and staggered grids they
+were constructed by \citet{Morinishi1998}, who showed that on a regular grid the skew-symmetric form
+is the only standard convective form that is fully conservative. Related formulations and extensions
+are due to \citet{Zang1991}, \citet{Blaisdell1996}, \citet{Ducros2000},
+\citet{Verstappen2003}, \citet{Mahesh2004}, \citet{Kennedy2008}, \citet{Morinishi2010} and
+\citet{Pirozzoli2010}, and are reviewed by \citet{Coppola2019}; energy conservation in time is
+addressed by \citet{Sanderse2013} and \citet{Capuano2017}. For the Burgers equation the
+energy-conserving split of the convective term weights the divergence and advective forms by $2/3$ and
+$1/3$. It is the scheme of \citet{Zabusky1965}, whose conservation properties are stated explicitly by
+\citet{Majda2002}; its role for nonlinear stability was analysed by \citet{Fornberg1973}, and its flux
+form and generalisations are given by \citet{Jameson2008} and \citet{Fisher2013}. The opposite
+strategy, implicit LES, lets the truncation error of a dissipative scheme act as the closure
+\citep{Boris1992,Grinstein2007}; shock-capturing schemes such as the weighted essentially
+non-oscillatory (WENO) schemes \citep{Jiang1996} belong to this family, and spectral vanishing
+viscosity \citep{Tadmor1989,Karamanos2000} is a closely related regularisation.
+
+
+\subsection{The Burgers equation as a test bed for closures}
+\label{sec:bg-testbed}
+
+\citet{Love1980} was the first to use fine-mesh solutions of the Burgers equation to study the drain of
+energy to the subgrid scales and to compare coarse-mesh solutions obtained with subgrid models against
+the filtered fine-mesh solution, concluding that the models perform very satisfactorily when their
+parameters are chosen properly. \citet{Basu2009} performed LES of the stochastically forced equation with
+the dynamic Smagorinsky and the dynamic Wong--Lilly models and found that this class of closures
+preserves the inertial-range characteristics of the flow, whereas a simulation without SGS model
+does not. \citet{Das2002} applied optimal LES with a Fourier cut-off filter to forced Burgers turbulence
+and found that the optimal model retains shocks but gradually removes the Gibbs oscillations of the
+filtered exact solution; \citet{DeStefano2002} used the Burgers equation to show how strongly the
+assumed filter shape affects the LES solution. \citet{Adams2004} introduced implicit SGS modelling by
+adaptive local deconvolution on forced and decaying Burgers turbulence, the approach that later became
+the adaptive local deconvolution method for the Navier--Stokes equations \citep{Hickel2006}.
+\citet{LaBryer2015} constructed closures with memory terms, \citet{Bayona2018} applied the variational
+multiscale method, and \citet{Dolaptchiev2013a,Dolaptchiev2013b} derived stochastic closures by mode
+reduction, which for the forced Burgers equation were compared with a Smagorinsky-type closure. Explicit and implicit closures were compared
+by \citet{Li2016}, who advocated implicit LES for discontinuous high-order methods, a conclusion
+that depends on the mesh and was disputed by \citet{Heinz2016}, and by \citet{Maulik2018} for decaying
+Burgers turbulence, where approximate deconvolution with a Pad\'e filter gave the best results; see also
+\citet{MaulikSan2018Cogent} and the dispersion--diffusion analysis of under-resolved Burgers turbulence
+by \citet{SolanFustero2021}.
+
+In recent years the forced Burgers equation has become a standard first test for data-driven
+closures. General reviews of machine learning for turbulence and closure modelling are given by
+\citet{Duraisamy2019}, \citet{Brunton2020} and \citet{Sanderse2024}, and representative
+three- and two-dimensional studies include \citet{Sarghini2003}, \citet{Gamahara2017},
+\citet{Maulik2017,Maulik2019}, \citet{Beck2019}, \citet{Sirignano2020}, \citet{Kochkov2021},
+\citet{Novati2021}, \citet{Guan2022}, \citet{List2022} and \citet{Agdestein2025}. For Burgers
+turbulence, \citet{BarSinai2019} learned discretisations that remain accurate on grids four to eight times
+coarser than standard schemes allow; \citet{Subel2021} showed that neural-network closures trained on
+suitably augmented data give stable a posteriori LES and can be transferred to a higher Reynolds number,
+attributing the instability of naively trained models to the localisation of the SGS term around shocks;
+\citet{Alcala2021} learned the distribution of the subgrid flux with a generative model;
+\citet{Melchers2023} compared training strategies and found that fitting the closure term alone works
+poorly for the Burgers equation; and \citet{Shankar2023} and \citet{vanGastelen2024} embedded
+physical structure, respectively known closures and discrete energy conservation, in the learned
+models. Other recent closures tested on this problem are those of \citet{TabeJamaat2022},
+\citet{Ross2023}, \citet{ZhaoYin2024} and \citet{Sun2025}. Operator-learning and physics-informed methods
+routinely use the Burgers equation as an example as well \citep{Raissi2019,Li2021FNO}. In several
+of these studies \citep[e.g.][]{Subel2021,TabeJamaat2022} the dynamic Smagorinsky model is the baseline
+against which the new closure is judged, which is one motivation for understanding precisely how that
+baseline behaves.
+
+The work closest to ours is the open-source code PyBurgers \citep{Gibbs_pyBurgers}, which follows the
+procedures of \citet{Basu2009} and offers the constant-coefficient and dynamic
+Smagorinsky, dynamic Wong--Lilly and Deardorff closures, and the preprint of \citet{Sharifi2024}, who
+combined these closures and two further ones with second- and fourth-order conservative schemes and
+reported that the second-order scheme amplifies the fluctuations of the dynamic coefficients. To our
+knowledge, neither these nor the other studies cited above explain the values that the dynamic
+coefficients take, separate the influence of the discretisation of the SGS term, or compare individual
+realisations. These are the gaps addressed here.
