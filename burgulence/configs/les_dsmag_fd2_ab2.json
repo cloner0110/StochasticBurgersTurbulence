@@ -1,0 +1,13 @@
+{
+  "name": "les512_fd2ab2_dsmag",
+  "n": 512,
+  "nu": 1e-05,
+  "D": 1e-06,
+  "beta": -0.75,
+  "dt": 0.0001,
+  "t_end": 200.0,
+  "order": 2,
+  "scheme": "ab2",
+  "model": "dsmag",
+  "seed": 1
+}

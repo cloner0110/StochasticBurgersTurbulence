@@ -1,0 +1,24 @@
+\begin{tabular}{llccccc}
+\toprule
+Discretisation & SGS stencil / test filter & Closure & $e_u$ & $e_E$ & $k^R/k^R_{\rm DNS}$ & Coefficient \\
+\midrule
+4th order & -- & No model & 0.447 & 0.540 & 1.098 & -- \\
+\midrule
+2nd order & wide & Dynamic Smagorinsky & 0.295 & 0.285 & 1.027 & 0.193 \\
+2nd order & compact & Dynamic Smagorinsky & 0.226 & 0.111 & 0.996 & 0.154 \\
+4th order & wide & Dynamic Smagorinsky & 0.195 & 0.182 & 1.004 & 0.159 \\
+6th order & wide & Dynamic Smagorinsky & 0.159 & 0.144 & 0.996 & 0.149 \\
+\midrule
+2nd order & wide & Dynamic Wong--Lilly & 0.287 & 0.301 & 1.004 & $1.74\times10^{-2}$ \\
+2nd order & compact & Dynamic Wong--Lilly & 0.209 & 0.133 & 0.976 & $1.60\times10^{-2}$ \\
+4th order & wide & Dynamic Wong--Lilly & 0.211 & 0.239 & 0.985 & $1.59\times10^{-2}$ \\
+6th order & wide & Dynamic Wong--Lilly & 0.187 & 0.226 & 0.980 & $1.52\times10^{-2}$ \\
+\midrule
+2nd order & wide & Dynamic mixed & 0.309 & 0.299 & 1.035 & 0.153 \\
+2nd order & compact & Dynamic mixed & 0.241 & 0.086 & 1.005 & 0.115 \\
+4th order & wide & Dynamic mixed & 0.210 & 0.194 & 1.011 & 0.120 \\
+6th order & wide & Dynamic mixed & 0.169 & 0.150 & 1.001 & 0.110 \\
+\midrule
+\midrule
+\bottomrule
+\end{tabular}

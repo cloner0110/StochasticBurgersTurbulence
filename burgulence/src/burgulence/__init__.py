@@ -7,8 +7,8 @@ method), and provides a set of subgrid-scale closures for large-eddy
 simulation together with the tools needed for *a priori* and *a posteriori*
 assessments.
 
-The name is borrowed from U. Frisch and J. Bec's coinage for Burgers
-turbulence ("Burgulence", Les Houches lectures, 2001).
+The name follows the term "Burgulence" used by U. Frisch and J. Bec for
+Burgers turbulence (Les Houches lectures, 2001).
 
 Quick start
 -----------
