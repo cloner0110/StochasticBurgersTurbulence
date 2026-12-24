@@ -52,7 +52,7 @@ The paper makes four contributions.
 \item \emph{An open, tested code.} We describe \burg, a Python package for DNS and LES of the forced
 Burgers equation with fully conservative finite-difference schemes of order two, four and six, a
 dealiased Fourier method and a fifth-order WENO scheme, six SGS closures, two discretisations of the
-SGS term and three test filters. The stochastic forcing is constructed such that simulations at
+SGS term, three discrete test filters and a spectral cut-off. The stochastic forcing is constructed such that simulations at
 different resolutions are driven by the same realisation. Because solutions of the randomly forced
 Burgers equation forget their initial condition and are slaved to the forcing
 \citep{E2000a}, this makes \emph{pointwise} comparisons between an LES and the filtered DNS meaningful,
@@ -62,19 +62,23 @@ against a Fourier solution and a simulation on $16384$ points and repeated for f
 the forcing, is used to assess five closures and the simulation without closure on $512$ points with
 second- and fourth-order schemes, and to
 quantify the sensitivity to the order of accuracy, the SGS stencil, the convective form, the time
-integrator, the test filter, the model constant, the resolution (from $64$ to $2048$ points) and the
-forcing exponent.
+integrator, the test filter, the model constants, the resolution (from $64$ to $2048$ points) and the
+forcing exponent, in $\val{campaign.nles}$ coarse simulations altogether. The order of the
+scheme, the stencil of the SGS term and the test filter each change the errors more than the choice
+among the dynamic closures does, the time integrator has no effect, and a convective term that
+does not conserve energy makes the simulation fail with or without a closure.
 \item \emph{An explanation of the dynamic coefficients.} We show that in this flow the dynamic
 procedure is a self-calibrating shock-capturing viscosity. The one-dimensional Smagorinsky closure is
 the artificial viscosity of \citet{VonNeumann1950}; its steady shock is a half sine wave whose width
 is a fixed multiple of the filter width, and the dynamic coefficient is the fixed point at which
 the coefficient computed on that profile reproduces the profile. This parameter-free argument, verified in a
 deterministic single-shock experiment, predicts the coefficients found in the turbulent simulations,
-including their dependence on the scheme and on the test filter. It also explains why the dynamic
-Wong--Lilly coefficient is proportional to the shock amplitude and to the cube root of the number of
-grid points, why the dynamic mixed model is equivalent to the dynamic Smagorinsky model inside shocks,
+including their dependence on the scheme and on the test filter. It also explains why the coefficient
+of the dynamic Wong--Lilly model follows the amplitude of the strongest shocks in time and grows with
+the resolution, why the dynamic mixed model is equivalent to the dynamic Smagorinsky model inside shocks,
 and why the Deardorff model with its standard constants behaves like a Smagorinsky model whose constant
-is too small for this problem.
+is too small for this problem. With the constant raised to the value that the argument gives, the
+static Smagorinsky model reproduces the results of the dynamic one.
 \item \emph{Practical conclusions} about what the Burgers test problem can and cannot tell about SGS
 closures, which we hope are useful for the many studies that employ it as a benchmark.
 \end{enumerate}

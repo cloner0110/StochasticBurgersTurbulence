@@ -19,7 +19,7 @@ from common import (BLUES, FIG, GRID, INK, INK2, MODELS, N_DNS, N_LES, SHORT, ST
 
 plt = setup_matplotlib()
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.ticker import LogLocator, MaxNLocator, NullFormatter  # noqa: E402
+from matplotlib.ticker import LogLocator, MaxNLocator, NullFormatter, NullLocator  # noqa: E402
 
 WIDTH = 6.5  # text width of the manuscript in inches
 
@@ -1028,7 +1028,8 @@ def fig_sweep():
                     xs.append(n)
                     ys.append(r[key])
             if xs:
-                ax.plot(xs, ys, color=st["color"], ls=st["ls"], marker=st["marker"], label=st["label"], **RING, ms=4)
+                ax.plot(xs, ys, color=st["color"], ls=st["ls"], marker=st["marker"], label=st["label"], **RING,
+                        ms=7 if model == "weno5" else 4)  # the star needs a larger size to be seen
             if model != "weno5":
                 for n in (128, 512):
                     v = _seed_stats(les, n, model, key)
@@ -1039,10 +1040,14 @@ def fig_sweep():
         ax.set_xticklabels([str(n) for n in SWEEP_N], fontsize=6.5)
         ax.set_xlabel("$N$")
         ax.set_ylabel(title)
-        if logy:
-            ax.set_yscale("log")
-        else:
+        ax.set_yscale("log")
+        if not logy:  # energy ratio: logarithmic axis with plain tick labels, so that values near one stay legible
             ax.axhline(1.0, color=INK, lw=0.8)
+            ticks = [0.8, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0]
+            ax.set_yticks(ticks)
+            ax.set_yticklabels([f"{v:g}" for v in ticks])
+            ax.yaxis.set_minor_locator(NullLocator())
+            ax.set_ylim(0.78, 7.0)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, fontsize=7, columnspacing=1.4, handlelength=2.8, bbox_to_anchor=(0.5, 0.94),
                frameon=False)
@@ -1162,7 +1167,7 @@ def fig_cs_sweep():
         panel_label(ax, f"({lab})")
     h, l = axes[0].get_legend_handles_labels()
     h.append(Line2D([], [], color=INK2, lw=0.9, ls=(0, (4, 3))))
-    l.append("fixed point of the dynamic procedure")
+    l.append("single-shock fixed point")
     fig.legend(h, l, loc="lower center", ncol=3, fontsize=7, columnspacing=1.4, bbox_to_anchor=(0.5, 0.94), frameon=False)
     savefig(fig, "les_cs_sweep")
 

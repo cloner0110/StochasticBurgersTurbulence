@@ -148,7 +148,10 @@ trends with the order of the scheme and with the test filter in all cases, and t
 obtained with the compact stencil to within $8\,\%$; the values obtained with the wide stencil are
 $6$ to $23\,\%$ larger, for a reason given in Section~\ref{sec:wave-train}.
 
-The coefficients of the turbulent LES lie in the range of the single-shock values. This is the
+The coefficients of the turbulent LES are close to these values. In the
+$\val{shockcmp.les.n}$ configurations of Table~\ref{tab:shock} they differ from the fixed points by
+between $\val{shockcmp.les.widemin}$ and $\val{shockcmp.les.widemax}\,\%$ with the wide stencil and
+by $\val{shockcmp.les.compactmax}\,\%$ with the compact stencil. This is the
 central point of this section: the value of the dynamic coefficient in the LES of Burgers turbulence, $\Cs^2\approx0.16$
 for the baseline, is not a property of an inertial range. It is the coefficient that the procedure
 assigns to an under-resolved shock, and it is determined by the difference stencil and the test filter.
