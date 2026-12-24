@@ -61,17 +61,22 @@ the stated wavenumber range (definitions in Section~\ref{sec:diagnostics}).}
 Table~\ref{tab:dns-convergence} compares the reference solution with solutions of the same problem
 (the same realisation of the force, acting on the same wavenumbers $|k|\le4095$) obtained with
 other discretisations: the second- and sixth-order conservative schemes and the dealiased Fourier
-method on the same grid, and the fourth-order scheme on $16\,384$ points. The mean kinetic energy
-and dissipation rate differ by about one part in $10^4$. Because the forcing realisation is the same,
-the fields can be compared point by point: restricted to the $512$ modes of the baseline LES grid they
+method on the same grid, and the fourth-order scheme on $16\,384$ points. The last three are more
+accurate than the reference, and they agree with it and with each other: the mean kinetic energy and
+dissipation rate differ by about one part in $10^4$. Because the forcing realisation is the same, the
+fields can be compared point by point: restricted to the $512$ modes of the baseline LES grid they
 differ by less than $10^{-4}$ in relative terms, restricted to $2048$ modes, the finest LES grid used
-below, by $5\times10^{-4}$, and at full resolution by half a per cent. The differences are
-concentrated at the highest wavenumbers, where the solution depends on the discrete viscous
+below, by at most $5\times10^{-4}$, and at full resolution by at most half a per cent. The differences
+are concentrated at the highest wavenumbers, where the solution depends on the discrete viscous
 operator: the dissipation rate evaluated from the reference fields with exact (spectral) derivatives is
 $\val{dns_fd4.epsspecpct}\,\%$ larger than the dissipation of the discrete system, which is the
-quantity that enters the budget. These differences are two orders of magnitude smaller than the smallest LES error
-reported in Sections~\ref{sec:aposteriori} and~\ref{sec:sensitivity}, so that the reference solution
-is adequate for its purpose, even though its dissipation range is not converged in detail.
+quantity that enters the budget. The second-order scheme on the same grid is further away by a factor
+of forty, $\val{conv.dns_fd2.err512}$ on the $512$ modes, which shows that the error of the reference
+solution is controlled by the order of the scheme and that the fourth order is needed at this
+resolution. The differences between the reference and the three more accurate solutions are two orders
+of magnitude smaller than the smallest LES error reported in Sections~\ref{sec:aposteriori}
+and~\ref{sec:sensitivity}, so that the reference solution is adequate for its purpose, even though its
+dissipation range is not converged in detail.
 
 \subsection{Flow structure and energy budget}
 \label{sec:dns-flow}

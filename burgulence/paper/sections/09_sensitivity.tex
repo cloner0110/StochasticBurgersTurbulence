@@ -64,7 +64,20 @@ $\val{les512_fd6rk4_dsmag.coef}$ for orders two, four and six, in the sequence o
 values $\val{shock.fd2_trap.cs2}$, $\val{shock.fd4_trap.cs2}$ and $\val{shock.fd6_trap.cs2}$
 (Table~\ref{tab:shock}).
 
-%%FOURIER%%
+The Fourier method, which has no dispersion error at all, continues this sequence in one respect and
+breaks it in another (last column of Table~\ref{tab:numerics}). With the dynamic models it is by far
+the most accurate discretisation: $e_u=\val{les512_specrk4_dsmag.err}$ for the dynamic Smagorinsky and
+$\val{les512_specrk4_dwl.err}$ for the dynamic Wong--Lilly model, half the values of the sixth-order
+scheme, and the skewness and flatness of the resolved gradient, $\val{les512_specrk4_dsmag.skew}$ and
+$\val{les512_specrk4_dsmag.flat}$, are close to those of the filtered DNS, $\val{les.ref.skew}$ and
+$\val{les.ref.flat}$. Without a closure, however, the Fourier solution is worse than the fourth- and
+sixth-order ones, $e_u=\val{les512_specrk4_none.err}$ against $\val{les512_fd4rk4_none.err}$ and
+$\val{les512_fd6rk4_none.err}$. The energy that the finite-difference schemes spread over the last
+octave of the spectrum arrives undisturbed at the cut-off and accumulates there, where the spectrum
+exceeds the reference by a factor of $\val{les512_specrk4_none.spec.rkc}$
+(Figure~\ref{fig:les-schemes}a); this is the beginning of the equipartition towards which the truncated
+inviscid system tends \citep{Majda2002}. An accurate convective scheme is thus an advantage only
+together with a closure that removes the energy at the cut-off.
 
 \subsection{Discretisation of the SGS term}
 \label{sec:stencil-results}
@@ -105,7 +118,15 @@ the resolved gradient become $\val{les512_fd4rk4_dwl_stag.skew}$ and
 $\val{les512_fd4rk4_dwl_stag.flat}$ against $\val{les.ref.skew}$ and $\val{les.ref.flat}$ in the
 filtered DNS, and the resolved energy is $\val{les512_fd4rk4_dwl_stag.kedef}\,\%$ too low.
 
-%%STENCILFIXED%%
+The closures with fixed constants benefit in the same way. With the compact stencil and the constant
+$\Cs=0.16$ unchanged, the SGS share of the dissipation of the Smagorinsky model doubles, from
+$\val{les512_fd4rk4_smag.sgsfrac}$ to $\val{les512_fd4rk4_smag_stag.sgsfrac}\,\%$, and the pointwise
+error falls from $\val{les512_fd4rk4_smag.err}$ to $\val{les512_fd4rk4_smag_stag.err}$; for the
+Deardorff model the error falls from $\val{les512_fd4rk4_tke.err}$ to
+$\val{les512_fd4rk4_tke_stag.err}$. The same eddy viscosity removes twice the energy when it is applied
+with a stencil that acts on the grid-scale oscillations. Both closures nevertheless remain less
+accurate than the dynamic ones, because their constants are too small with either stencil
+(Section~\ref{sec:constants}).
 
 \subsection{Test filter}
 \label{sec:testfilter}
@@ -141,7 +162,19 @@ inconsistent choice performs best because it produces the largest eddy viscosity
 studies of discrete test filters found the same kind of sensitivity \citep{Najjar1996,Lund1997}; here
 it can be traced to a single cause, the value that each filter assigns to a discontinuity.
 
-%%TESTFILTERFOURIER%%
+The Fourier solver allows the trapezoidal filter to be compared with the spectral cut-off test filter
+in otherwise identical simulations (rows `Fourier' of Table~\ref{tab:testfilter}). The trapezoidal filter
+gives the larger coefficient here as well, $\Cs^2=\val{les512_specrk4_dsmag_trap.coef}$ against
+$\val{les512_specrk4_dsmag.coef}$; the former value continues the sequence of the finite-difference
+schemes towards infinite order. Its effect on the solution, however, is the opposite of that in the
+finite-difference simulations: the pointwise error rises from $\val{les512_specrk4_dsmag.err}$ to
+$\val{les512_specrk4_dsmag_trap.err}$ and the spectral error from $\val{les512_specrk4_dsmag.spec}$ to
+$\val{les512_specrk4_dsmag_trap.spec}$, and the resolved energy falls from
+$\val{les512_specrk4_dsmag.keratio}$ to $\val{les512_specrk4_dsmag_trap.keratio}$ of the reference.
+The Fourier discretisation of the SGS term acts fully on the highest wavenumbers, as the compact
+stencil does, and needs less eddy viscosity than the wide stencil; the test filter that returns the
+smaller coefficient is then the better one. Which test filter performs best thus depends on how the
+rest of the equation is discretised, a circumstance of which the dynamic procedure has no knowledge.
 
 \subsection{Form of the convective term}
 \label{sec:form-results}
@@ -196,7 +229,58 @@ it.
 \subsection{Model constants}
 \label{sec:constants}
 
-%%CONSTANTS%%
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{les_cs_sweep}
+\caption{Effect of the model constant ($N=512$, FC4, wide stencil): (a) pointwise error, (b) spectral
+error and (c) resolved energy of the Smagorinsky model with a fixed constant. The dynamic Smagorinsky
+model is plotted at the square root of its mean coefficient and the Deardorff model at the
+Smagorinsky constant \eqref{eq:tke-equilibrium} that corresponds to its constants in local
+equilibrium. The dashed line marks the fixed point of the dynamic procedure for a single shock
+(Section~\ref{sec:dyn-shock}).}
+\label{fig:les-cs-sweep}
+\end{figure}
+
+The Smagorinsky model was run with constants between $0.1$ and $0.6$
+(Figure~\ref{fig:les-cs-sweep}). The results depend strongly and smoothly on the constant: from
+$\Cs=0.1$ to $0.5$ the pointwise error falls from $\val{les512_fd4rk4_smag_cs010.err}$ to
+$\val{les512_fd4rk4_smag_cs050.err}$ and the spectral error from $\val{les512_fd4rk4_smag_cs010.spec}$
+to $\val{les512_fd4rk4_smag_cs050.spec}$, and the excess of resolved energy, which is
+$\val{les512_fd4rk4_smag_cs010.kepct}\,\%$ at $\Cs=0.1$, vanishes near $\Cs=0.4$. Three observations
+can be made.
+
+First, the dynamic model is equivalent to the static model with a constant equal to its mean
+coefficient. With $\Cs=0.4$ the static model gives $e_u=\val{les512_fd4rk4_smag_cs040.err}$ and
+$e_E=\val{les512_fd4rk4_smag_cs040.spec}$, against $\val{les512_fd4rk4_dsmag.err}$ and
+$\val{les512_fd4rk4_dsmag.spec}$ for the dynamic model, whose mean coefficient corresponds to
+$\Cs=\val{les512_fd4rk4_dsmag.cs}$, and the same resolved energy and SGS dissipation. The
+fluctuations of the dynamic coefficient in time, $\val{les512_fd4rk4_dsmag.coefcv}\,\%$ of its mean,
+are immaterial; what the procedure contributes is the value of the constant.
+
+Second, that value is not an optimum. The pointwise error keeps falling beyond it, to
+$\val{les512_fd4rk4_smag_cs050.err}$ at $\Cs=0.5$ and $\val{les512_fd4rk4_smag_cs060.err}$ at $0.6$, and
+the spectral error is smallest at $\Cs=0.5$, where it is $\val{sens.cs.050.gainspec}\,\%$ below that
+of the dynamic model; only the resolved energy is best at $\Cs=0.4$, and at $0.6$ it is
+$\val{les512_fd4rk4_smag_cs060.kedef}\,\%$ too low. With the wide stencil the simulation benefits from
+more dissipation than the dynamic procedure provides, in line with the gain from the compact stencil
+(Section~\ref{sec:stencil-results}) and with the loss from the test filters that return a smaller
+coefficient (Section~\ref{sec:testfilter}). The fixed point of the procedure follows from the
+geometry of the discrete shock and not from an optimisation, and it lies at the lower edge of the
+range of good values.
+
+Third, the Deardorff model follows the same curve. With its standard constants, which correspond to
+$\Cs=0.19$ in local equilibrium \eqref{eq:tke-equilibrium}, it lies where the Smagorinsky model with
+that constant lies. With $C_k=0.25$, which corresponds to $\Cs=0.39$, its pointwise error falls from
+$\val{les512_fd4rk4_tke.err}$ to $\val{les512_fd4rk4_tke_ck025.err}$, and with the compact stencil to
+$\val{les512_fd4rk4_tke_stag_ck025.err}$, the level of the dynamic models with that stencil
+($\val{les512_fd4rk4_dsmag_stag.err}$ to $\val{les512_fd4rk4_dgrad_stag.err}$). The transport equation
+for $k_s$ adds little in this flow, and the model is not sensitive to the way in which $k_s$ is
+transported and kept positive (Appendix~\ref{app:deardorff}); what counts is the eddy viscosity that
+it produces at the shocks.
+
+The standard constants of both models are thus too small for this problem by a factor of about
+$2.5$, or six in terms of the eddy viscosity, as the \emph{a priori} analysis indicated
+(Section~\ref{sec:apriori-coef}).
 
 \subsection{Resolution and implicit LES}
 \label{sec:resolution}
@@ -206,12 +290,83 @@ it.
 \subsection{Realisation of the forcing and initial condition}
 \label{sec:seeds}
 
-%%SEEDS%%
+\begin{table}[t]
+\centering
+\caption{Smallest and largest values of the pointwise error and of the energy ratio among the
+$\val{dnsseeds.n}$ realisations of the force (FC4, wide stencil). Each LES is compared with the DNS
+of its own realisation.}
+\label{tab:seeds}
+\small
+\input{generated/table_seeds}
+\end{table}
+
+All results so far were obtained with one realisation of the force. To see which of them depend on
+it, the reference DNS and the six baseline LES with the fourth-order scheme were repeated with three
+other realisations, on $512$ and on $128$ points (Table~\ref{tab:seeds}).
+
+The flow differs considerably from one realisation to the next: the mean energy of the DNS over the
+statistics window has a standard deviation of $\val{dnsseeds.kecv}\,\%$ (Section~\ref{sec:dns-flow}).
+The measures of the LES, each taken with respect to the DNS of the same realisation, vary much less.
+On $512$ points the error of the dynamic Smagorinsky model lies between
+$\val{seeds.512.dsmag.errmin}$ and $\val{seeds.512.dsmag.errmax}$ and its coefficient between
+$\val{seeds.512.dsmag.coefmin}$ and $\val{seeds.512.dsmag.coefmax}$. The bias of the resolved energy
+is reproduced more closely still. For each of the three dynamic models the energy ratios of the four
+realisations agree to within $\val{seeds.512.dynkespread}$ percentage points: the dynamic Smagorinsky
+and dynamic mixed models are too energetic and the dynamic Wong--Lilly model is not energetic enough
+in every realisation, by the amounts found in Section~\ref{sec:les-energy}. Biases of one per cent
+are thus properties of the closures and not statistical accidents, although they are ten times
+smaller than the differences of the energy between the realisations. This resolution is the
+practical benefit of driving the LES and the DNS with the same force.
+
+The ranking of the closures is equally robust. In every realisation and at both resolutions the
+largest error among the dynamic models ($\val{seeds.512.dynmax}$ on $512$ and
+$\val{seeds.128.dynmax}$ on $128$ points) is below the smallest error among the runs with fixed
+constants or without a closure ($\val{seeds.512.fixmin}$ and $\val{seeds.128.fixmin}$), the dynamic
+Smagorinsky model has the smallest error of all, and the Deardorff model is slightly better than the
+Smagorinsky model with $\Cs=0.16$. Only the order of the dynamic Wong--Lilly and dynamic mixed models
+changes with the realisation; these two cannot be told apart by the pointwise error.
+
+%%SYNC%%
 
 \subsection{Forcing exponent}
 \label{sec:beta}
 
-%%BETA%%
+\begin{table}[t]
+\centering
+\caption{Effect of the forcing exponent (DNS on $8192$ points, LES with FC4 on $512$ points):
+predicted and measured slope of the energy spectrum (fit over $8\le k\le128$), injection rate of the
+DNS, pointwise error of the LES without closure (N) and with the dynamic Smagorinsky (DS) and dynamic
+Wong--Lilly (DWL) models, mean coefficient of the dynamic Smagorinsky model, ratio of the negative to
+the positive contributions to the numerator of \eqref{eq:dyn}, and $\theta=\Cwl h^{1/3}/a_{\rm eff}$
+of the dynamic Wong--Lilly model.}
+\label{tab:beta}
+\small\setlength{\tabcolsep}{5pt}
+\input{generated/table_beta}
+\end{table}
+
+The exponent of the forcing spectrum was varied between $-1/2$ and $-3/2$, with a DNS and three LES
+for each value (Table~\ref{tab:beta}). The spectra of the DNS follow the prediction
+\eqref{eq:spectrum-law} up to the slope $-2$ of isolated shocks, which is reached for $\beta=-3/2$,
+when the force is concentrated at the largest scales. %%BETA-NONE%%
+The LES becomes more accurate as the forcing at small scales is reduced: the pointwise error of the
+dynamic Smagorinsky model falls from $\val{les512_fd4rk4_dsmag_b050.err}$ at $\beta=-1/2$ to
+$\val{les512_fd4rk4_dsmag_b150.err}$ at $\beta=-3/2$. It is smaller than that of the dynamic Wong--Lilly
+model for every exponent, and the difference between the two grows as the shocks become more
+isolated, as the argument of Section~\ref{sec:wl-shock} suggests.
+
+The coefficients show a systematic trend. As $\beta$ decreases, the Smagorinsky coefficient rises from
+$\val{les512_fd4rk4_dsmag_b050.coef}$ to $\val{les512_fd4rk4_dsmag_b150.coef}$ and the ratio $\theta$
+of the Wong--Lilly model from $\val{les512_fd4rk4_dwl_b050.theta}$ to
+$\val{les512_fd4rk4_dwl_b150.theta}$. Both approach the values of the single-shock problem with the
+same discretisation, $\val{ss.dsmag_fd4_trap.coef}$ and $\val{ss.dwl_fd4_trap.theta}$
+(Table~\ref{tab:shock}). The numerator of the dynamic procedure shows why. Expansions contribute to
+$\avg{\mathcal LM}$ with the negative sign (Section~\ref{sec:form-results}), and their contribution
+amounts to $\val{les512_fd4rk4_dsmag_b050.lmneg}\,\%$ of that of the compressions for $\beta=-1/2$
+but to $\val{les512_fd4rk4_dsmag_b150.lmneg}\,\%$ for $\beta=-3/2$. The force at small scales
+maintains a rough velocity field between the shocks, with gradients of both signs at the scale of the
+grid, and it is this field that lowers the coefficients of the turbulent simulations below those of
+a single shock. For $\beta=-3/2$ the flow consists of separate shocks on smooth ramps, and the
+single-shock analysis of Section~\ref{sec:shock} applies almost exactly.
 
 \subsection{Summary of the sensitivity studies}
 \label{sec:sens-summary}

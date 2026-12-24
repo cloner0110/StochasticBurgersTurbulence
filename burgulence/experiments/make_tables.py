@@ -405,6 +405,8 @@ def les_numbers(name, s):
     put(f"{p}.amp", s.get("shock_amp"), "{:.4f}")
     put(f"{p}.amp2", 100 * s["shock_amp"] if "shock_amp" in s else None, "{:.2f}")
     put(f"{p}.corramp", s.get("corr_coef_amp"), "{:.2f}")
+    put(f"{p}.lmneg", 100 * s["lm_neg_ratio"] if "lm_neg_ratio" in s else None, "{:.0f}")
+    put(f"{p}.lmnegf", s.get("lm_neg_ratio"), "{:.2f}")
     put(f"{p}.theta", s.get("theta_ratio"), "{:.3f}")
     put(f"{p}.thetaeff", s.get("theta_eff"), "{:.3f}")
     put(f"{p}.thetaeffstd", s.get("theta_eff_std"), "{:.3f}")
@@ -501,6 +503,25 @@ def numbers_les():
             v = np.array([r["coef_mean"] for r in runs])
             put(f"{p}.coefp", 100 * v.mean(), "{:.2f}")
             put(f"{p}.coefpstd", 100 * v.std(ddof=1), "{:.2f}")
+            v = np.array([r["ke_ratio"] for r in runs])
+            put(f"{p}.kespread", 100 * (v.max() - v.min()), "{:.1f}")
+        # is the ordering of the closures the same for every realisation?
+        dyn, fixed = ("dsmag", "dwl", "dgrad"), ("none", "smag", "tke")
+        table = {m: [les.get(f"les{n}_fd4rk4_{m}{seed_tag(s)}", {}).get("err_l2") for s in SEEDS] for m in MODELS}
+        if all(v is not None for row in table.values() for v in row):
+            put(f"seeds.{n}.dynmax", max(max(table[m]) for m in dyn), "{:.3f}")
+            ker = {m: [les[f"les{n}_fd4rk4_{m}{seed_tag(s)}"]["ke_ratio"] for s in SEEDS] for m in dyn}
+            put(f"seeds.{n}.dynkespread", 100 * max(max(v) - min(v) for v in ker.values()), "{:.1f}")
+            put(f"seeds.{n}.dynkesign", "yes" if all(len({x > 1 for x in v}) == 1 for v in ker.values()) else "no")
+            put(f"seeds.{n}.tkebest", sum(table["tke"][i] < table["smag"][i] for i in range(len(SEEDS))), "{:d}")
+            put(f"seeds.{n}.dynmin", min(min(table[m]) for m in dyn), "{:.3f}")
+            put(f"seeds.{n}.fixmin", min(min(table[m]) for m in fixed), "{:.3f}")
+            best = [min(MODELS, key=lambda m: table[m][i]) for i in range(len(SEEDS))]
+            put(f"seeds.{n}.dsmagbest", sum(b == "dsmag" for b in best), "{:d}")
+            order = [tuple(sorted(MODELS, key=lambda m: table[m][i])) for i in range(len(SEEDS))]
+            put(f"seeds.{n}.sameorder", "yes" if len(set(order)) == 1 else "no")
+            order = [tuple(sorted(fixed, key=lambda m: table[m][i])) for i in range(len(SEEDS))]
+            put(f"seeds.{n}.samefixedorder", "yes" if len(set(order)) == 1 else "no")
     return les
 
 
@@ -620,6 +641,14 @@ def numbers_sensitivity(les):
         put("sens.cs.bestforspec", bests, "{:.1f}")
         for cs, r in sweep.items():
             put(f"sens.cs.{int(round(100 * cs)):03d}.err", r["err_l2"], "{:.3f}")
+        # gain of the static model with C_s = 0.5 and 0.6 over the dynamic model
+        dyn_run = les.get(f"les{n}_fd4rk4_dsmag") or {}
+        for cs in (0.5, 0.6):
+            if cs in sweep and "err_l2" in dyn_run:
+                tag = f"sens.cs.{int(round(100 * cs)):03d}"
+                put(f"{tag}.gainerr", 100 * (1 - sweep[cs]["err_l2"] / dyn_run["err_l2"]), "{:.0f}")
+                put(f"{tag}.gainspec", 100 * (1 - sweep[cs]["spec_err"] / dyn_run["spec_err"]), "{:.0f}")
+                put(f"{tag}.coefratio", cs * cs / dyn_run["coef_mean"], "{:.1f}")
     # Deardorff model: constant and transport of the subgrid energy
     for run, tag in ((f"les{n}_fd4rk4_tke", "wide"), (f"les{n}_fd4rk4_tke_stag", "compact"), (f"les{n}_fd4rk4_tke_upw", "wideupw"),
                      (f"les{n}_fd4rk4_tke_stag_upw", "compactupw"), (f"les{n}_fd4rk4_tke_ck025", "wideck"),
@@ -930,11 +959,87 @@ def table_sweep():
     write_table("table_sweep", lines)
 
 
+def table_summary():
+    """One-glance summary of the sensitivity studies at N = 512 (FC4, wide stencil unless stated)."""
+    les = load_json("les") or {}
+    b = f"les{N_LES}_fd4rk4_"
+    groups = (
+        ("Closure", (
+            ("no closure $\\to$ dynamic Smagorinsky", b + "none", b + "dsmag"),
+            ("Smagorinsky, $C_s=0.16\\to0.5$", b + "smag", b + "smag_cs050"),
+            ("Deardorff, $C_k=0.1\\to0.25$", b + "tke", b + "tke_ck025"),
+            ("dynamic Smagorinsky $\\to$ dynamic Wong--Lilly", b + "dsmag", b + "dwl"),
+            ("dynamic Smagorinsky $\\to$ dynamic mixed", b + "dsmag", b + "dgrad"))),
+        ("Numerical method (dynamic Smagorinsky)", (
+            ("scheme, FC2 $\\to$ FC4", f"les{N_LES}_fd2rk4_dsmag", b + "dsmag"),
+            ("scheme, FC4 $\\to$ FC6", b + "dsmag", f"les{N_LES}_fd6rk4_dsmag"),
+            ("scheme, FC4 $\\to$ Fourier (cut-off test filter)", b + "dsmag", f"les{N_LES}_specrk4_dsmag"),
+            ("SGS stencil, wide $\\to$ compact", b + "dsmag", b + "dsmag_stag"),
+            ("test filter, trapezoid $\\to$ Simpson", b + "dsmag", b + "dsmag_simp"),
+            ("time integration, RK4 $\\to$ AB2 (FC2)", f"les{N_LES}_fd2rk4_dsmag", f"les{N_LES}_fd2ab2_dsmag"))),
+        ("Problem (dynamic Smagorinsky)", (
+            ("resolution, $N=256\\to512$", "les256_fd4rk4_dsmag", b + "dsmag"),
+            ("resolution, $N=512\\to1024$", b + "dsmag", "les1024_fd4rk4_dsmag"),
+            ("forcing exponent, $\\beta=-3/4\\to-1$", b + "dsmag", b + "dsmag_b100"))),
+    )
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r" & \multicolumn{3}{c}{$e_u$} & \multicolumn{3}{c}{$e_E$} \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Change & from & to & \% & from & to & \% \\", r"\midrule"]
+    rank = []
+    for gi, (title, rows) in enumerate(groups):
+        if gi:
+            lines.append(r"\addlinespace")
+        lines.append(r"\multicolumn{7}{l}{\emph{" + title + r"}} \\")
+        for label, a, c in rows:
+            ra, rc = les.get(a, {}), les.get(c, {})
+            row = [label]
+            for key in ("err_l2", "spec_err"):
+                if key in ra and key in rc:
+                    chg = 100.0 * (rc[key] / ra[key] - 1.0)
+                    row += [f"{ra[key]:.3f}", f"{rc[key]:.3f}", "$0$" if abs(chg) < 0.5 else f"${chg:+.0f}$"]
+                    if key == "err_l2":
+                        rank.append((abs(chg), label))
+                else:
+                    row += ["--", "--", "--"]
+            lines.append(" & ".join(row) + r" \\")
+    runs = [les.get(f"les{N_LES}_fd4rk4_dsmag{seed_tag(sd)}", {}) for sd in SEEDS]
+    if all("err_l2" in r for r in runs):
+        eu = [r["err_l2"] for r in runs]
+        ee = [r["spec_err"] for r in runs]
+        lines.append(f"realisation of the force (range of {len(runs)}) & {min(eu):.3f} & {max(eu):.3f} & "
+                     f"$\\pm{50 * (max(eu) - min(eu)) / np.mean(eu):.0f}$ & {min(ee):.3f} & {max(ee):.3f} & "
+                     f"$\\pm{50 * (max(ee) - min(ee)) / np.mean(ee):.0f}$ \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write_table("table_summary", lines)
+
+
+def table_seeds():
+    """Spread of the main measures over the four realisations of the force."""
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
+             r" & \multicolumn{2}{c}{$N=128$} & \multicolumn{2}{c}{$N=512$} \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+             r"Closure & $e_u$ & $K^R/K^R_{\rm DNS}$ & $e_u$ & $K^R/K^R_{\rm DNS}$ \\", r"\midrule"]
+
+    def rng(key):
+        lo, hi = NUM.get(key + "min"), NUM.get(key + "max")
+        return "--" if lo is None or hi is None else f"{lo}--{hi}"
+
+    for model in MODELS:
+        row = [MODEL_NAME[model]]
+        for n in (128, N_LES):
+            row += [rng(f"seeds.{n}.{model}.err"), rng(f"seeds.{n}.{model}.keratio")]
+        lines.append(" & ".join(row) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write_table("table_seeds", lines)
+
+
 def table_beta():
+    """Forcing exponents: DNS spectrum, LES errors and dynamic coefficients."""
     dns = load_json("dns") or {}
-    lines = [r"\begin{tabular}{lcccccccc}", r"\toprule",
-             r"$\beta$ & $-1+2\beta/3$ & DNS slope & $10^{5}\varepsilon_{\rm in}$ & $10^{4}k$ & "
-             r"$e_u$ (none) & $e_u$ (DS) & $e_u$ (DWL) & $C_s^2$ (DS) \\", r"\midrule"]
+    lines = [r"\begin{tabular}{lccccccccc}", r"\toprule",
+             r" & \multicolumn{2}{c}{Spectral slope} & & \multicolumn{3}{c}{$e_u$} & \multicolumn{3}{c}{Dynamic coefficients} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){5-7}\cmidrule(lr){8-10}",
+             r"$\beta$ & $-1+2\beta/3$ & DNS & $10^{5}\varepsilon_{\rm in}$ & N & DS & DWL & "
+             r"$C_s^2$ & $\langle\mathcal LM\rangle^-/\langle\mathcal LM\rangle^+$ & $\theta$ \\", r"\midrule"]
     for tag, beta in (("b050", -0.5), ("", -0.75), ("b100", -1.0), ("b150", -1.5)):
         name = f"dns_fd4_{tag}" if tag else "dns_fd4"
         suffix = f"_{tag}" if tag else ""
@@ -942,8 +1047,9 @@ def table_beta():
             continue
         theory = max(-1.0 + 2.0 * beta / 3.0, -2.0)
         row = [f"${beta:g}$", f"${theory:.2f}$", f"${NUM.get(name + '.slope8_128', '--')}$", NUM.get(name + ".epsin5", "--"),
-               NUM.get(name + ".ke4", "--"), cell(f"les{N_LES}_fd4rk4_none{suffix}.err"), cell(f"les{N_LES}_fd4rk4_dsmag{suffix}.err"),
-               cell(f"les{N_LES}_fd4rk4_dwl{suffix}.err"), cell(f"les{N_LES}_fd4rk4_dsmag{suffix}.coef")]
+               cell(f"les{N_LES}_fd4rk4_none{suffix}.err"), cell(f"les{N_LES}_fd4rk4_dsmag{suffix}.err"),
+               cell(f"les{N_LES}_fd4rk4_dwl{suffix}.err"), cell(f"les{N_LES}_fd4rk4_dsmag{suffix}.coef"),
+               cell(f"les{N_LES}_fd4rk4_dsmag{suffix}.lmnegf"), cell(f"les{N_LES}_fd4rk4_dwl{suffix}.theta")]
         lines.append(" & ".join(row) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_table("table_beta", lines)
@@ -1053,7 +1159,9 @@ def main():
     table_apriori()
     table_apriori_step()
     table_sweep()
+    table_seeds()
     table_beta()
+    table_summary()
     table_dns_convergence()
     table_dns_cutoff()
     write_numbers()

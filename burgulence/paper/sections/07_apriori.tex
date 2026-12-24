@@ -76,7 +76,7 @@ the stress grows as $S^2$, i.e.\ it has the Smagorinsky form $2\Cs^2\Delta^2S^2$
 $\Cs^2\approx\val{ap.cond.cs2mid}$ for $2\le|S|/S_{\rm rms}\le4.5$ and rising to
 \val{ap.cond.cs2max} at the strongest compressions sampled ($|S|\approx\val{ap.cond.smax}S_{\rm rms}$).
 The gradient model has the same form with $\Cs^2=1/24$ (relation (i) of
-Section~\ref{sec:closures}) and lies a factor of three or more below the data. Expansions
+Section~\ref{sec:exact}) and lies a factor of three or more below the data. Expansions
 stronger than about $\val{ap.cond.sposmax}S_{\rm rms}$ are practically absent, since the ramps between
 shocks flatten with time.
 
@@ -118,7 +118,7 @@ Figure~\ref{fig:apriori-correlations} shows them for all resolutions. With the b
 Smagorinsky, gradient and mixed models all correlate with the exact stress at the level of
 \val{ap.box_fd4.512.corr.stress.smag}--\val{ap.box_fd4.512.corr.stress.mixed}, and the correlation is the
 same for the force and higher, \val{ap.box_fd4.512.corr.transfer.smag}, for the transfer. The three
-models are indistinguishable by this measure, as relation (i) of Section~\ref{sec:closures} leads one
+models are indistinguishable by this measure, as relation (i) of Section~\ref{sec:exact} leads one
 to expect: where the stress is large the flow is compressive, and there the gradient model \emph{is} a
 Smagorinsky model. The Wong--Lilly model correlates less well with the stress and the force
 (\val{ap.box_fd4.512.corr.stress.wl} and \val{ap.box_fd4.512.corr.force.wl}), because a stress
@@ -156,7 +156,7 @@ proportion to the cube of their amplitude, and $|S|^3$ singles out the same even
 \caption{Model coefficients as functions of the resolution. (a)~Smagorinsky coefficient $\Cs^2$:
 dissipation-matched and dynamic values from the box-filtered DNS (fourth-order differences), the
 mean coefficients of the LES with the dynamic Smagorinsky and dynamic mixed models (for the latter,
-$C+1/24$; see relation (ii) of Section~\ref{sec:closures}), the fixed point of the single-shock analysis of
+$C+1/24$; see relation (ii) of Section~\ref{sec:exact}), the fixed point of the single-shock analysis of
 Section~\ref{sec:dyn-shock}, and the customary $\Cs=0.16$. (b)~Wong--Lilly coefficient: the same two \emph{a priori} values, the mean
 coefficient of the LES, and the scaling $N^{1/3}$ that Section~\ref{sec:wl-shock} derives for one
 shock.}
