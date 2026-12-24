@@ -147,6 +147,9 @@ def build_registry():
     for stencil, tag in (("collocated", ""), ("staggered", "_stag")):
         add(f"les{N_LES}_fd4rk4_tke{tag}_upw", n=N_LES, model="tke", order=4, scheme="rk4", sgs_stencil=stencil,
             tke_advection="upwind")
+        # constant for which the equilibrium Smagorinsky coefficient (C_k^3/C_eps)^(1/4) is 0.39,
+        # the fixed point of the dynamic procedure at a shock
+        add(f"les{N_LES}_fd4rk4_tke{tag}_ck025", n=N_LES, model="tke", order=4, scheme="rk4", sgs_stencil=stencil, ck=0.25)
     return runs
 
 
@@ -160,11 +163,30 @@ def result_path(name) -> Path:
     return RAW / f"{name}.npz"
 
 
+def _claimed(log_path, max_age=900.0) -> bool:
+    """True if the log file belongs to a runner that is still alive.
+
+    A log starts with the process id of its runner.  Logs without that line
+    count as claimed for ``max_age`` seconds after their last update.
+    """
+    try:
+        first = log_path.read_text().splitlines()[:1]
+    except OSError:
+        return False
+    if first and first[0].startswith("pid="):
+        try:
+            os.kill(int(first[0][4:]), 0)
+        except (OSError, ValueError):
+            return False
+        return True
+    return time.time() - log_path.stat().st_mtime < max_age
+
+
 def execute(name, force=False, share=False):
     """Run one simulation of the registry and store its result.
 
-    With ``share`` a run whose log file already exists is left alone: it has
-    been started by another runner working on the same list.
+    With ``share`` a run that another live runner is working on is left
+    alone; the log of a runner that has died is taken over.
     """
     out = result_path(name)
     if out.exists() and not force:
@@ -172,9 +194,11 @@ def execute(name, force=False, share=False):
     cfg = RUNS[name]
     RAW.mkdir(parents=True, exist_ok=True)
     log_path = RAW / f"{name}.log"
-    if share and log_path.exists():
+    if share and log_path.exists() and _claimed(log_path):
         return name, 0.0, "claimed"
     log = log_path.open("w")
+    log.write(f"pid={os.getpid()}\n")
+    log.flush()
     last = [0]
 
     def progress(done, total):

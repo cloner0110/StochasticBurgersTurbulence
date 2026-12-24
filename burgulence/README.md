@@ -91,7 +91,7 @@ SGS stencil and the deterministic verification case (Moin's Example 6.8) are in
 ## Reproducing the results of the paper
 
 All scripts are in [`experiments/`](experiments/). The complete campaign
-(163 simulations, among them eleven on 8192 points and one on 16384) takes
+(165 simulations, among them eleven on 8192 points and one on 16384) takes
 several hours on four cores.
 
 ```bash

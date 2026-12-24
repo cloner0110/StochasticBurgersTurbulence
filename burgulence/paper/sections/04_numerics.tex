@@ -182,7 +182,7 @@ Convective form & FC4 stencils in divergence and advective form $\times$ \{N, DS
 Compact SGS stencil & \{FC2, FC4\} $\times$ \{S, DS, DWL, TKE, DM\} & 10 \\
 Transport of $k_s$ & FC4 $\times$ TKE with first-order upwind transport of $k_s$, wide and compact stencil & 2 \\
 Test filter & FC4 $\times$ \{DS, DWL, DM\} $\times$ \{Simpson with $\alpha=2$, trapezoidal with $\alpha=\sqrt6$\} & 6 \\
-Smagorinsky constant & FC4, $\Cs=0.1,\,0.2,\dots,0.6$ & 6 \\
+Model constants & FC4: Smagorinsky with $\Cs=0.1,\,0.2,\dots,0.6$; Deardorff with $C_k=0.25$, wide and compact stencil & 8 \\
 Resolution & $N=64,128,256,1024,2048$: FC4 $\times$ six closures; FC2 $\times$ \{N, DS\} & 40 \\
 Implicit LES & WENO5 without closure, $N=64,\dots,2048$ & 6 \\
 Forcing realisation & seeds 2--4: FC4 $\times$ six closures at $N=128$ and $512$ & 36 \\

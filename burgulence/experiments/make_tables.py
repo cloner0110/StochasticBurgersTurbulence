@@ -418,6 +418,7 @@ def les_numbers(name, s):
     put(f"{p}.spechigh", s["spec_err_high"], "{:.3f}")
     put(f"{p}.keratio", s["ke_ratio"], "{:.3f}")
     put(f"{p}.kepct", 100 * (s["ke_ratio"] - 1.0), "{:+.1f}")
+    put(f"{p}.kedef", 100 * (1.0 - s["ke_ratio"]), "{:.1f}")
     put(f"{p}.keblock", 100 * s["ke_block_err"], "{:.1f}")
     put(f"{p}.gradvar", s["grad_variance_ratio"], "{:.2f}")
     put(f"{p}.tv", s["total_variation_ratio"], "{:.2f}")
@@ -464,6 +465,16 @@ def numbers_les():
         if a and b and "coef_mean" in a and "coef_mean" in b:
             put(f"les.mixdiff.{key}", a["coef_mean"] - b["coef_mean"], "{:.3f}")
             put(f"les.mixexp.{key}", b["coef_mean"] - 1.0 / 24.0, "{:.3f}")
+    diffs = []
+    for tag in ("fd2rk4", "fd4rk4", "fd6rk4"):
+        for suffix in ("", "_stag"):
+            a, b = les.get(f"les{N_LES}_{tag}_dsmag{suffix}"), les.get(f"les{N_LES}_{tag}_dgrad{suffix}")
+            if a and b and "coef_mean" in a and "coef_mean" in b:
+                diffs.append(a["coef_mean"] - b["coef_mean"])
+    if diffs:
+        put("les.mixdiff.min", min(diffs), "{:.3f}")
+        put("les.mixdiff.max", max(diffs), "{:.3f}")
+        put("les.mixdiff.n", len(diffs), "{:d}")
     base = les.get(f"les{N_LES}_fd4rk4_dsmag")
     if base and "grad_skewness_ref" in base:
         put("les.ref.skew", base["grad_skewness_ref"], "{:.2f}")
@@ -492,6 +503,118 @@ def numbers_les():
     return les
 
 
+def numbers_sensitivity(les):
+    """Derived numbers of the sensitivity studies (Section 9)."""
+    if not les:
+        return
+    n = N_LES
+    dyn = ("dsmag", "dwl", "dgrad")
+
+    def get(run, key="err_l2"):
+        return (les.get(run) or {}).get(key)
+
+    lo, hi = {}, {}
+
+    def track(name, value):
+        lo[name] = min(lo.get(name, value), value)
+        hi[name] = max(hi.get(name, value), value)
+
+    pairs = load_json("les_pairs") or {}
+    if pairs:
+        put_sci("sens.ab2rk4.diff", max(v["diff_mean"] for v in pairs.values()), 1)
+        put_sci("sens.ab2rk4.diffmax", max(v["diff_max"] for v in pairs.values()), 1)
+        put("sens.ab2rk4.n", len(pairs), "{:d}")
+    # reduction of the pointwise error by the order of the scheme and by the compact SGS stencil (per cent)
+    for model in MODELS:
+        for suffix in ("", "_stag"):
+            e2, e4, e6 = (get(f"les{n}_{t}_{model}{suffix}") for t in ("fd2rk4", "fd4rk4", "fd6rk4"))
+            if e2 and e4:
+                put(f"sens.order24.{model}{suffix}", 100 * (1 - e4 / e2), "{:.0f}")
+                if model in dyn:
+                    track("order24", 100 * (1 - e4 / e2))
+            if e4 and e6:
+                put(f"sens.order46.{model}{suffix}", 100 * (1 - e6 / e4), "{:.0f}")
+                if model in dyn:
+                    track("order46", 100 * (1 - e6 / e4))
+        e4, es = get(f"les{n}_fd4rk4_{model}"), get(f"les{n}_specrk4_{model}")
+        if e4 and es:
+            put(f"sens.order4s.{model}", 100 * (1 - es / e4), "{:.0f}")
+        for tag in ("fd2rk4", "fd4rk4"):
+            a, b = get(f"les{n}_{tag}_{model}"), get(f"les{n}_{tag}_{model}_stag")
+            if a and b:
+                put(f"sens.stag.{tag}.{model}", 100 * (1 - b / a), "{:.0f}")
+                track("stag" if model in dyn else "stagfix", 100 * (1 - b / a))
+            a, b = get(f"les{n}_{tag}_{model}", "spec_err"), get(f"les{n}_{tag}_{model}_stag", "spec_err")
+            if a and b:
+                put(f"sens.stagspec.{tag}.{model}", 100 * (1 - b / a), "{:.0f}")
+    a, b, c = get(f"les{n}_fd2rk4_dsmag"), get(f"les{n}_fd4rk4_dsmag"), get(f"les{n}_fd4rk4_dsmag_stag")
+    if a and b and c:
+        put("sens.dsmag.f24", b / a, "{:.2f}")
+        put("sens.dsmag.fstag", c / b, "{:.2f}")
+        put("sens.dsmag.fboth", c / a, "{:.2f}")
+    # test filter: change of the error and of the coefficient relative to the baseline filter
+    for model in dyn:
+        base = les.get(f"les{n}_fd4rk4_{model}") or {}
+        for suffix in ("_simp", "_trap6"):
+            r = les.get(f"les{n}_fd4rk4_{model}{suffix}") or {}
+            if "err_l2" in r and "err_l2" in base:
+                put(f"sens.filter.{model}{suffix}.err", 100 * (r["err_l2"] / base["err_l2"] - 1), "{:.0f}")
+                put(f"sens.filter.{model}{suffix}.coef", r["coef_mean"] / base["coef_mean"], "{:.2f}")
+                track("filtererr", 100 * (r["err_l2"] / base["err_l2"] - 1))
+                if model != "dgrad":
+                    track("filtercoef", r["coef_mean"] / base["coef_mean"])
+    for name in lo:
+        fmt = "{:.2f}" if name == "filtercoef" else "{:.0f}"
+        put(f"sens.{name}.min", lo[name], fmt)
+        put(f"sens.{name}.max", hi[name], fmt)
+    # non-conservative convective forms: bursts
+    ref = get(f"les{n}_fd4rk4_dsmag", "ke_ref")
+    for form in ("div", "adv"):
+        for model in ("none", "dsmag"):
+            r = les.get(f"les{n}_fd4rk4_{model}_{form}") or {}
+            p = f"sens.{form}.{model}"
+            if "ke_max_all" in r and ref:
+                put(f"{p}.kemax", r["ke_max_all"] / ref, "{:.0f}")
+                put(f"{p}.tkemax", r["t_ke_max"], "{:.1f}")
+                put(f"{p}.umax", r["umax_all"], "{:.1f}")
+                put(f"{p}.clip", 100 * r.get("clip_frac_all", 0.0), "{:.0f}")
+    # sensitivity of the dynamic Smagorinsky coefficient to the numerical choices
+    c4 = get(f"les{n}_fd4rk4_dsmag", "coef_mean")
+    if c4:
+        others = [get(f"les{n}_fd4rk4_dsmag{sfx}", "coef_mean") for sfx in ("_simp", "_trap6")]
+        others = [c for c in others if c]
+        if others:
+            put("sens.filterfac", c4 / min(others), "{:.1f}")
+        c2, cst = get(f"les{n}_fd2rk4_dsmag", "coef_mean"), get(f"les{n}_fd4rk4_dsmag_stag", "coef_mean")
+        if c2:
+            put("sens.orderfac", 100 * (c2 / c4 - 1), "{:.0f}")
+        if cst:
+            put("sens.stagfac", 100 * (1 - cst / c4), "{:.0f}")
+    # static Smagorinsky model: constant with the smallest pointwise error
+    sweep = {0.16: les.get(f"les{n}_fd4rk4_smag") or {}}
+    for cs in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6):
+        sweep[cs] = les.get(f"les{n}_fd4rk4_smag_cs{int(round(100 * cs)):03d}") or {}
+    sweep = {cs: r for cs, r in sweep.items() if "err_l2" in r}
+    if len(sweep) >= 5:
+        best = min(sweep, key=lambda c: sweep[c]["err_l2"])
+        put("sens.cs.best", best, "{:.1f}")
+        put("sens.cs.besterr", sweep[best]["err_l2"], "{:.3f}")
+        put("sens.cs.bestspec", sweep[best]["spec_err"], "{:.3f}")
+        put("sens.cs.bestsgs", 100 * sweep[best]["eps_sgs"] / sweep[best]["eps_in"], "{:.0f}")
+        bests = min(sweep, key=lambda c: sweep[c]["spec_err"])
+        put("sens.cs.bestforspec", bests, "{:.1f}")
+        for cs, r in sweep.items():
+            put(f"sens.cs.{int(round(100 * cs)):03d}.err", r["err_l2"], "{:.3f}")
+    # Deardorff model: constant and transport of the subgrid energy
+    for run, tag in ((f"les{n}_fd4rk4_tke", "wide"), (f"les{n}_fd4rk4_tke_stag", "compact"), (f"les{n}_fd4rk4_tke_upw", "wideupw"),
+                     (f"les{n}_fd4rk4_tke_stag_upw", "compactupw"), (f"les{n}_fd4rk4_tke_ck025", "wideck"),
+                     (f"les{n}_fd4rk4_tke_stag_ck025", "compactck"), (f"les{n}_fd2ab2_tke", "fd2")):
+        r = les.get(run) or {}
+        if "ksgs_floor_frac" in r:
+            put(f"sens.tke.{tag}.floor", 100 * r["ksgs_floor_frac"], "{:.0f}")
+            put(f"sens.tke.{tag}.floor1", 100 * r["ksgs_floor_frac"], "{:.1f}")
+
+
 def numbers_shock():
     th = load_json("shock")
     if th:
@@ -509,6 +632,7 @@ def numbers_shock():
             put(f"{p}.wlw80", 2.0 * np.arctanh(0.8) * 4.0 * s["theta_fixed"], "{:.2f}")
             put(f"{p}.csstep", np.sqrt(s["cs2_step"]), "{:.2f}")
             put(f"{p}.ratio", s["cs2_fixed"] / 0.16**2, "{:.1f}")
+            put(f"{p}.dyn016", s.get("cs2_dyn_at_016"), "{:.2f}")
     ss = load_json("single_shock")
     if ss:
         for name, s in ss.items():
@@ -525,6 +649,12 @@ def numbers_shock():
             put(f"{p}.cs", np.sqrt(max(s["coef_mean"], 0.0)), "{:.2f}")
             put(f"{p}.coefmin", s["coef_min"], "{:.3f}")
             put(f"{p}.coefmax", s["coef_max"], "{:.3f}")
+        # difference between the coefficients of the dynamic Smagorinsky and dynamic mixed models
+        diffs = [ss[f"dsmag_fd{o}_trap{t}"]["coef_mean"] - ss[f"dgrad_fd{o}_trap{t}"]["coef_mean"]
+                 for o in (2, 4, 6) for t in ("", "_stag") if f"dsmag_fd{o}_trap{t}" in ss and f"dgrad_fd{o}_trap{t}" in ss]
+        if diffs:
+            put("ss.mixdiff.min", min(diffs), "{:.3f}")
+            put("ss.mixdiff.max", max(diffs), "{:.3f}")
         # scaling of the Wong-Lilly coefficient with amplitude and resolution
         base = ss.get("dwl_fd4_trap")
         if base:
@@ -547,6 +677,35 @@ def numbers_shock():
                 put("ss.dsmag.nmin", min(cs_n), "{:.3f}")
                 put("ss.dsmag.nmax", max(cs_n), "{:.3f}")
     return th, ss
+
+
+def numbers_shockcmp(les, th):
+    """Coefficients of the turbulent LES against the single-shock fixed points."""
+    if not les or not th:
+        return
+    dev, devw, devc = [], [], []
+    for order in (2, 4, 6):
+        for ftag, suffix in (("trap", ""), ("simp", "_simp"), ("trap6", "_trap6")):
+            fixed = th.get(f"fd{order}_{ftag}", {}).get("cs2_fixed")
+            for stag in ("", "_stag"):
+                r = les.get(f"les{N_LES}_fd{order}rk4_dsmag{suffix}{stag}") or {}
+                if fixed and r.get("coef_mean"):
+                    d = 100 * (r["coef_mean"] / fixed - 1)
+                    dev.append(abs(d))
+                    (devc if stag else devw).append(d)
+    if dev:
+        put("shockcmp.les.maxdev", max(dev), "{:.0f}")
+        put("shockcmp.les.n", len(dev), "{:d}")
+    if devw:
+        put("shockcmp.les.widemin", min(devw), "{:+.0f}")
+        put("shockcmp.les.widemax", max(devw), "{:+.0f}")
+    if devc:
+        put("shockcmp.les.compactmin", min(devc), "{:+.0f}")
+        put("shockcmp.les.compactmax", max(devc), "{:+.0f}")
+    r = les.get(f"les{N_LES}_fd4rk4_dwl") or {}
+    fixed = th.get("fd4_trap", {}).get("theta_fixed")
+    if fixed and r.get("theta_ratio"):
+        put("shockcmp.theta.def", 100 * (1 - r["theta_ratio"] / fixed), "{:.0f}")
 
 
 def numbers_sync():
@@ -592,50 +751,54 @@ def table_les_baseline():
 
 
 def table_numerics():
-    """Effect of scheme order, SGS stencil and test filter at N = 512."""
-    lines = [r"\begin{tabular}{llccccc}", r"\toprule",
-             r"Discretisation & SGS stencil / test filter & Closure & $e_u$ & $e_E$ & $K^R/K^R_{\rm DNS}$ & Coefficient \\", r"\midrule"]
-
-    def rows(entries):
-        for disc, variant, model, run in entries:
-            if f"{run}.err" not in NUM and f"{run}.tdiv" not in NUM:
-                continue
-            if f"{run}.tdiv" in NUM:
-                lines.append(f"{disc} & {variant} & {MODEL_NAME[model]} & \\multicolumn{{4}}{{c}}{{diverges at $t={NUM[f'{run}.tdiv']}$}} \\\\")
-                continue
-            coef = "--"
-            if model in ("dsmag", "dgrad"):
-                coef = NUM.get(f"{run}.coef", "--")
-            elif model == "dwl":
-                coef = f"${NUM[f'{run}.coefp']}\\times10^{{-2}}$" if f"{run}.coefp" in NUM else "--"
-            lines.append(f"{disc} & {variant} & {MODEL_NAME[model]} & {NUM[f'{run}.err']} & {NUM[f'{run}.spec']} & {NUM[f'{run}.keratio']} & {coef} \\\\")
-
-    orders = (("fd2rk4", "2nd order"), ("fd4rk4", "4th order"), ("fd6rk4", "6th order"))
-    for model in ("none", "dsmag", "dwl", "dgrad"):
-        ent = []
-        for tag, lab in orders:
-            ent.append((lab, "wide" if model != "none" else "--", model, f"les{N_LES}_{tag}_{model}"))
-            if model != "none":
-                ent.append((lab, "compact", model, f"les{N_LES}_{tag}_{model}_stag"))
-        if model in ("none", "dsmag", "dwl"):
-            ent.append(("Fourier", "spectral" + (", cut-off" if model != "none" else ""), model, f"les{N_LES}_specrk4_{model}"))
-        if model == "dsmag":
-            ent.append(("Fourier", "spectral, trapezoid", model, f"les{N_LES}_specrk4_dsmag_trap"))
-        rows(ent)
-        lines.append(r"\midrule")
-    ent = []
-    for model in ("dsmag", "dwl", "dgrad"):
-        ent.append(("4th order", "wide, Simpson ($\\alpha=2$)", model, f"les{N_LES}_fd4rk4_{model}_simp"))
-        ent.append(("4th order", "wide, trapezoid ($\\alpha=\\sqrt6$)", model, f"les{N_LES}_fd4rk4_{model}_trap6"))
-    rows(ent)
-    lines.append(r"\midrule")
-    ent = []
-    for model in ("none", "dsmag"):
-        for form, lab in (("div", "divergence form"), ("adv", "advective form")):
-            ent.append(("4th order", lab, model, f"les{N_LES}_fd4rk4_{model}_{form}"))
-    rows(ent)
+    """Effect of the scheme and of the SGS stencil at N = 512 (rows: closures, columns: discretisations)."""
+    cols = (("fd2rk4", ""), ("fd2rk4", "_stag"), ("fd4rk4", ""), ("fd4rk4", "_stag"), ("fd6rk4", ""), ("specrk4", ""))
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r" & \multicolumn{2}{c}{FC2} & \multicolumn{2}{c}{FC4} & FC6 & Fourier \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}",
+             r"Closure & wide & compact & wide & compact & wide & \\"]
+    blocks = (("err", r"Pointwise error $e_u$"), ("spec", r"Spectral error $e_E$"),
+              ("keratio", r"Resolved energy $K^R/K^R_{\rm DNS}$"))
+    for key, title in blocks:
+        lines += [r"\midrule", rf"\multicolumn{{7}}{{l}}{{\emph{{{title}}}}} \\"]
+        for model in MODELS:
+            vals = []
+            for tag, suffix in cols:
+                if model == "none" and suffix:
+                    vals.append("")
+                else:
+                    vals.append(cell(f"les{N_LES}_{tag}_{model}{suffix}.{key}"))
+            lines.append(MODEL_NAME[model] + " & " + " & ".join(vals) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_table("table_numerics", lines)
+
+
+def table_testfilter():
+    """Effect of the test filter of the dynamic procedures at N = 512."""
+    lines = [r"\begin{tabular}{lllcccc}", r"\toprule",
+             r"Closure & Scheme & Test filter & $e_u$ & $e_E$ & $\varepsilon_{\rm sgs}/\varepsilon_{\rm in}$ & Coefficient \\",
+             r"\midrule"]
+    filt = (("", r"trapezoid, $\alpha=2$"), ("_simp", r"Simpson, $\alpha=2$"), ("_trap6", r"trapezoid, $\alpha=\sqrt6$"))
+
+    def row(model, scheme, flab, run, first):
+        if f"{run}.err" not in NUM:
+            return
+        coef = f"${NUM[f'{run}.coefp']}\\times10^{{-2}}$" if model == "dwl" else NUM[f"{run}.coef"]
+        lines.append(f"{MODEL_NAME[model] if first else ''} & {scheme} & {flab} & {NUM[f'{run}.err']} & {NUM[f'{run}.spec']} & "
+                     f"{NUM[f'{run}.sgsfrac']}\\,\\% & {coef} \\\\")
+
+    for model in ("dsmag", "dwl", "dgrad"):
+        for j, (suffix, flab) in enumerate(filt):
+            row(model, "FC4", flab, f"les{N_LES}_fd4rk4_{model}{suffix}", j == 0)
+        if model == "dsmag":
+            row(model, "Fourier", r"trapezoid, $\alpha=2$", f"les{N_LES}_specrk4_dsmag_trap", False)
+            row(model, "Fourier", r"cut-off, $\alpha=2$", f"les{N_LES}_specrk4_dsmag", False)
+        if model == "dwl":
+            row(model, "Fourier", r"cut-off, $\alpha=2$", f"les{N_LES}_specrk4_dwl", False)
+        if model != "dgrad":
+            lines.append(r"\addlinespace")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write_table("table_testfilter", lines)
 
 
 def table_shock(les, th, ss):
@@ -847,10 +1010,13 @@ def main():
     numbers_dns()
     numbers_apriori()
     les = numbers_les()
+    numbers_sensitivity(les)
     th, ss = numbers_shock()
+    numbers_shockcmp(les, th)
     numbers_sync()
     table_les_baseline()
     table_numerics()
+    table_testfilter()
     table_shock(les, th, ss)
     table_apriori()
     table_apriori_step()

@@ -121,7 +121,7 @@ $\Cs^{*2}=\val{shock.fd4_trap.cs2}$, that is $\Cs^{*}=\val{shock.fd4_trap.cs}$, 
 \eqref{eq:w80} gives $w_{80}=\val{shock.fd4_trap.w80}\,h$. \emph{The dynamic procedure thus selects the
 coefficient for which a shock is spread over one grid spacing}: applied to Burgers turbulence, the
 dynamic Smagorinsky model is a self-calibrating artificial viscosity. The classical constant is not a
-fixed point; on the profile that $\Cs=0.16$ would produce, the procedure returns $\Cs^2=0.19$.
+fixed point; on the profile that $\Cs=0.16$ would produce, the procedure returns $\Cs^2=\val{shock.fd4_trap.dyn016}$.
 
 \begin{table}[t]
 \centering
@@ -159,7 +159,7 @@ power of the velocity jump over a few grid spacings.
 \label{sec:wave-train}
 
 A central scheme leaves a train of short waves behind a moving discontinuity, on the side from which
-the shock comes (Figure~\ref{fig:shock}b); their wavelength is about $2.5\,h$. These waves are part
+the shock comes (Figure~\ref{fig:shock}b); their wavelength is between $2.3\,h$ and $2.8\,h$, depending on the order of the scheme. These waves are part
 of the field from which the dynamic procedure computes its coefficient, and they are the reason why the coefficient
 of the single-shock problem differs from the fixed-point value and depends on how fast the shock
 moves across the grid (Figure~\ref{fig:shock}c). With the compact stencil and the fourth-order scheme
@@ -236,8 +236,8 @@ dissipative at small scales than the dynamic Smagorinsky model.
 \paragraph{Dynamic mixed model.} A shock is a region of compression, so that relation (ii) of
 Section~\ref{sec:exact} applies: the dynamic mixed model has the same shock as the dynamic Smagorinsky
 model, with a coefficient that is smaller by $c_g/2=0.042$. The single-shock values of
-Table~\ref{tab:shock} differ by $0.041$ for all three orders and both stencils, and the turbulent
-values by $0.039$ to $0.040$.
+Table~\ref{tab:shock} differ by $\val{ss.mixdiff.min}$ to $\val{ss.mixdiff.max}$ for the three orders
+and both stencils, and the turbulent values by $\val{les.mixdiff.min}$ to $\val{les.mixdiff.max}$.
 
 \paragraph{Deardorff model.} In the frame of a shock the resolved flow converges on the shock from
 both sides, so that the subgrid energy produced there is not carried away. Integrating

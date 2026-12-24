@@ -615,6 +615,12 @@ def les_statistics(name, refs: Reference):
     arr = {"t": res.t, "ke": res.ke, "coef": res.coef_mean, "coef_inst": res.coef, "x": res.x, "u_final": res.u}
     tb, kb = dg.block_average(res.t, res.ke, 1.0)
     arr["t_block"], arr["ke_block"] = tb, kb
+    # extremes over the whole run (bursts of the non-conservative convective forms)
+    finite = np.isfinite(res.ke)
+    if finite.any():
+        j = int(np.argmax(np.where(finite, res.ke, -np.inf)))
+        scal.update(ke_max_all=float(res.ke[j]), t_ke_max=float(res.t[j]), umax_all=float(np.nanmax(res.umax)),
+                    clip_frac_all=float(np.nanmean(res.clip_frac)))
     if res.diverged or res.t[-1] < T1 - 1e-6:
         return scal, arr
     scal.update(
@@ -745,7 +751,27 @@ def task_les():
             flat[f"{name}/{key}"] = val
     save_npz("les", **flat)
     save_json("les", summary)
+    save_json("les_pairs", les_pairs())
     return summary
+
+
+def les_pairs():
+    """Differences between LES that differ in the time-integration scheme only (second-order runs)."""
+    out = {}
+    for model in MODELS:
+        a, b = load(f"les{N_LES}_fd2ab2_{model}"), load(f"les{N_LES}_fd2rk4_{model}")
+        if a is None or b is None or a.diverged or b.diverged:
+            continue
+        win = a.snap_t >= T0 - 1e-9
+        ua, ub = a.snap_u[win].astype(np.float64), b.snap_u[win].astype(np.float64)
+        dist = np.sqrt(np.mean((ua - ub) ** 2, axis=1)) / np.sqrt(np.mean(ub**2, axis=1))
+        sel = a.t >= T0 - 1e-9
+        out[f"ab2_rk4_{model}"] = {
+            "diff_mean": float(dist.mean()), "diff_max": float(dist.max()),
+            "ke_diff": float(abs(a.ke[sel].mean() / b.ke[sel].mean() - 1.0)),
+        }
+        print(f"  AB2 - RK4, {model}: field difference {dist.mean():.2e} (max {dist.max():.2e})", flush=True)
+    return out
 
 
 # ===========================================================================
@@ -878,6 +904,8 @@ def task_shock():
                 "cmix_fixed": float(cmix), "cmix_eff": float(cmix + 1.0 / 24.0),
                 "theta_fixed": float(th), "theta_step": float(_wl_on_profile(1e-4, order, kind, alpha)),
                 "wl_width_cells": float(4.0 * th * 2.0 * np.arctanh(0.9)),
+                # coefficient returned on the shock that the customary constant would produce
+                "cs2_dyn_at_016": float(_dynamic_on_profile(0.16, order, kind, alpha)),
             }
             print(f"  fd{order} {lab}: C_s^2* = {root**2:.4f} (C_s = {root:.3f}), step {out[key]['cs2_step']:.4f}; "
                   f"mixed C* = {cmix:.4f} (C*+1/24 = {cmix + 1 / 24:.4f}); WL theta* = {th:.4f}", flush=True)
