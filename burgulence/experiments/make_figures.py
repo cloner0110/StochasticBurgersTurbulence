@@ -143,9 +143,14 @@ def fig_convergence():
 
     ax = axes[2]
     ax.loglog(d["cons_dt"], d["cons_drift"], color=INK, marker="o", **RING)
-    xx = np.array([1e-3, 8e-3])
-    ax.loglog(xx, 0.3 * d["cons_drift"][-1] * (xx / 1e-3) ** 5, color=INK2, lw=0.9, ls=(0, (4, 3)))
-    ax.text(3.2e-3, 2.0e-10, r"$\Delta t^{5}$", color=INK2, fontsize=7, ha="left", va="top")
+    # guide lines: fifth power at the large steps, fourth power (the asymptotic order of RK4) at the small ones
+    dts, drift = np.asarray(d["cons_dt"]), np.asarray(d["cons_drift"])
+    xx = np.array([dts[2], dts[0]])
+    ax.loglog(xx, 0.3 * drift[0] * (xx / dts[0]) ** 5, color=INK2, lw=0.9, ls=(0, (4, 3)))
+    ax.text(dts[1], 0.12 * drift[1], r"$\Delta t^{5}$", color=INK2, fontsize=7, ha="left", va="top")
+    xx = np.array([dts[-1], dts[-3]])
+    ax.loglog(xx, 3.0 * drift[-1] * (xx / dts[-1]) ** 4, color=INK2, lw=0.9, ls=(0, (1, 1.5)))
+    ax.text(dts[-2], 9.0 * drift[-2], r"$\Delta t^{4}$", color=INK2, fontsize=7, ha="right", va="bottom")
     ax.set_xlabel(r"$\Delta t$")
     ax.set_ylabel("energy error, $\\max_t|E/E_0-1|$")
     log_minor(ax, "x")
@@ -651,6 +656,10 @@ def fig_coefficients():
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.8), gridspec_kw=dict(wspace=0.3))
     ax = axes[0]
     c = js["cases"]["box_fd4"]
+    cont = js.get("continuum", {})
+    if all("eps_sgs" in cont.get(str(n), {}) for n in SWEEP_N):
+        flux = [c[str(n)]["cs2_diss"] * cont[str(n)]["eps_sgs"] / c[str(n)]["eps_sgs"] for n in SWEEP_N]
+        ax.plot(SWEEP_N, flux, color=INK, marker="v", ls=(0, (1, 1.2)), **RING, label="a priori, flux-matched")
     ax.plot(SWEEP_N, [c[str(n)]["cs2_diss"] for n in SWEEP_N], color=INK, marker="o", **RING, label="a priori, dissipation-matched")
     ax.plot(SWEEP_N, [c[str(n)]["cs2_dyn"] for n in SWEEP_N], color="#257de0", marker="s", ls=(0, (5, 1.5)), **RING,
             label="a priori, dynamic procedure")

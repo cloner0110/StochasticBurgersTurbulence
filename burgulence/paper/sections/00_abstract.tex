@@ -6,14 +6,14 @@ $2048$ points, which cover eight subgrid treatments (none, Smagorinsky, dynamic 
 Wong--Lilly, the subgrid-energy model of Deardorff, gradient, dynamic mixed, and an implicit LES with a
 WENO scheme), energy-conserving finite-difference schemes of order two to six and a Fourier method, two
 discretisations of the subgrid term, four test filters, three forms of the convective term and four
-exponents of the forcing spectrum. Because solutions of this equation are slaved to the force, driving
-all simulations with the same realisation allows the LES to be compared with the filtered reference
-point by point, which removes the statistical uncertainty of the comparison. The results are explained
+exponents of the forcing spectrum. Because perturbations of a solution of this equation decay instead of growing, simulations that are
+driven by the same realisation of the force from the same initial state can be compared with the
+filtered reference point by point, which removes the statistical uncertainty of the comparison. The results are explained
 by an analysis of a single shock. (i)~The energy transfer to the subgrid scales is confined to the
-shocks, where the exact stress has the Smagorinsky form; the dissipation of a shock is matched by a
-Smagorinsky constant of $1/\sqrt{12}\approx0.29$ for a smoothly resolved filtered shock and of $0.4$ to
-$0.5$ at the grid scale, so that the constants of three-dimensional turbulence give an eddy viscosity
-that is several times too small. (ii)~The dynamic procedure acts as a self-calibrating artificial
+shocks, where the exact stress scales as the Smagorinsky stress; the dissipation of a shock is matched
+by a Smagorinsky constant of $1/\sqrt{12}\approx0.29$ if the filtered shock is resolved and of $0.5$ to
+$0.7$ if its gradient is taken by central differences on a grid of the filter width, so that the
+constants of three-dimensional turbulence give an eddy viscosity that is several times too small. (ii)~The dynamic procedure acts as a self-calibrating artificial
 viscosity: its coefficient is the fixed point at which a shock is spread over one grid spacing, a number
 set by the difference stencil and the test filter and not by an inertial range. This parameter-free
 argument reproduces the coefficients of the turbulent simulations to within

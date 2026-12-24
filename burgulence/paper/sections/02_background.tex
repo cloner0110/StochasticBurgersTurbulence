@@ -55,10 +55,12 @@ principle of \citet{E2000a}: for forcing that is periodic in space and white in 
 realisation of the force has a unique solution that exists for all times and attracts all other
 solutions driven by the same force \citep[see also][]{Bakhtin2014}. Two simulations that
 share the forcing realisation therefore converge to the same solution regardless of their initial
-conditions, which is what makes deterministic, pointwise comparisons between an LES and a DNS
-meaningful (Section~\ref{sec:forcing-impl}). The second is the analogue of Kolmogorov's four-fifths law
+conditions, and differences between them do not grow, which is what makes deterministic, pointwise
+comparisons between an LES and a DNS meaningful (Section~\ref{sec:forcing-impl}). The result does not
+say how fast the solutions converge; Section~\ref{sec:seeds} examines this for the present
+configuration. The second is the analogue of Kolmogorov's four-fifths law
 \citep{Kolmogorov1941,Frisch1995}. For large-scale forcing the third-order structure function obeys
-$S_3(r)=\avg{[u(x+r)-u(x)]^3}=-12\,\varepsilon\,r$ in the inertial range
+$\avg{[u(x+r)-u(x)]^3}=-12\,\varepsilon\,r$ in the inertial range
 \citep{Gao2023,Boritchev2021,Kuksin2024}, $\varepsilon$ being the mean dissipation rate of $\avg{u^2}/2$;
 with power-law forcing the right-hand side is replaced by an integral of the forcing correlation
 \citep{Hayot1997b,Mitra2005,Xie2023}, a relation that we use in Section~\ref{sec:dns} to check the DNS.

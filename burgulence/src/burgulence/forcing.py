@@ -23,9 +23,10 @@ independent random stream whose seed depends only on ``(seed, b)``.  Two
 simulations that share ``seed`` and ``dt`` are therefore driven by *exactly
 the same realisation* of the forcing on all wavenumbers they both resolve,
 whatever their resolutions: the forcing of an LES is the sharp-spectral
-truncation of the forcing of the DNS.  Because solutions of the forced Burgers
-equation synchronise with the forcing ("one force, one solution"), this makes
-pointwise comparisons between an LES and the filtered DNS meaningful.
+truncation of the forcing of the DNS.  Because differences between solutions
+of the forced Burgers equation that share the force decay instead of growing
+("one force, one solution"), an LES and a DNS that start from the same state
+can be compared pointwise.
 """
 from __future__ import annotations
 

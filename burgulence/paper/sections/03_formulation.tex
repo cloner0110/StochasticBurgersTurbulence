@@ -19,8 +19,9 @@ that is, it is white in time and has a power-law variance spectrum in space up t
 wavenumber $k_f$; the mean ($k=0$) is not forced, so that $\avg{u}=0$ at all times. In a simulation
 with time step $\Delta t$ the force is constant during each step and $\delta(t-t')$ is replaced by
 $\delta_{tt'}/\Delta t$, which corresponds to the definition
-$\eta=\sqrt{2D/\Delta t}\;\mathcal F^{-1}\{|k|^{\beta/2}\hat f(k)\}$ with a Gaussian white field $f$
-that is customary for this problem \citep{Basu2009,Gibbs_pyBurgers}. Throughout the paper
+$\eta=\sqrt{2D/\Delta t}\;\mathcal F^{-1}\{|k|^{\beta/2}\hat f(k)\}$
+that is customary for this problem \citep{Basu2009,Gibbs_pyBurgers}, where $f$ is a Gaussian white
+field whose Fourier coefficients have unit variance, $\avg{|\hat f(k)|^2}=1$. Throughout the paper
 \begin{equation}
   \nu=10^{-5},\qquad D=10^{-6},\qquad \beta=-\tfrac34 ,
 \end{equation}
@@ -54,15 +55,17 @@ minus the energy dissipated below $k$,
 \end{equation}
 
 Two features distinguish this problem from large-scale-forced turbulence. First, for $\beta>-1$ the
-injection is dominated by the \emph{small} forced scales: $\epsin\simeq 2D\,k_f^{1+\beta}/(1+\beta)$
-grows without bound with $k_f$. In all our simulations every resolved mode except the Nyquist mode is
+injection is dominated by the \emph{small} forced scales:
+$\epsin\simeq 2D\,[k_f^{1+\beta}/(1+\beta)+\zeta(-\beta)]$, where $\zeta$ is the Riemann zeta function
+($\zeta(3/4)\approx-3.44$), grows without bound with $k_f$. In all our simulations every resolved mode except the Nyquist mode is
 forced, $k_f=N/2-1$ for $N$ grid points. The injection rate then depends
 on the resolution: $\epsin=\val{dns_fd4.epsin5}\times10^{-5}$ for $N=8192$ and
 $\val{dnsflux.512.epsin5}\times10^{-5}$ for $N=512$. An LES is driven by the filtered force only; the
 remainder of the energy that the DNS receives is injected directly into the subgrid range. Second,
-there is no range of constant flux. Where viscosity is
-negligible, \eqref{eq:flux} gives $\Pi(k)\propto k^{1+\beta}$, and the Kolmogorov estimate
-$E(k)\sim\Pi(k)^{2/3}k^{-5/3}$ with this scale-dependent flux yields
+there is no range of constant flux. Each octave of wavenumbers receives an injection of its own,
+$\varepsilon(k)\sim D\,k^{1+\beta}$, and where viscosity is negligible \eqref{eq:flux} gives a flux
+of the same form, $\Pi(k)\propto k^{1+\beta}$, for $\beta>-1$. The Kolmogorov estimate
+$E(k)\sim\varepsilon(k)^{2/3}k^{-5/3}$ with this scale-dependent rate yields
 \begin{equation}
   E(k)\propto k^{-1+2\beta/3},
   \label{eq:spectrum-law}
@@ -70,7 +73,11 @@ $E(k)\sim\Pi(k)^{2/3}k^{-5/3}$ with this scale-dependent flux yields
 the spectrum given by \citet{Hayot2000}; it is $k^{-3/2}$ for $\beta=-3/4$ and $k^{-5/3}$ for
 $\beta=-1$ \citep{Chekhlov1995a}. The corresponding structure-function exponents are
 $\zeta_p=-p\beta/3$ for low orders, while shocks limit the high orders to $\zeta_p=1$, so that the
-bifractal estimate is $\zeta_p=\min(-p\beta/3,\,1)$ (Section~\ref{sec:bg-burgers}).
+bifractal estimate is $\zeta_p=\min(-p\beta/3,\,1)$ (Section~\ref{sec:bg-burgers}). For
+$\beta\le-1$ the flux is dominated by the largest scales and no longer varies as $k^{1+\beta}$. The
+injection per octave still does, and the estimate in terms of $\varepsilon(k)$ can be expected to
+hold as long as it gives a spectrum that is less steep than the $k^{-2}$ of a field of shocks, that
+is for $\beta>-3/2$; Section~\ref{sec:beta} examines this.
 
 An exact relation for the third-order structure function follows from the equation for the two-point
 correlation. With $\delta u=u(x+r)-u(x)$, $S_p(r)=\avg{|\delta u|^p}$ and
@@ -185,8 +192,8 @@ dissipation rate in the coefficient,
   \tau = -2\,\Cwl\,\Delta^{4/3}\,S ,
   \label{eq:wl}
 \end{equation}
-so that the eddy viscosity is uniform in space. The dynamic procedure gives $\mathcal L=\Cwl\,N$ with
-$N=2\Delta^{4/3}(1-\alpha^{4/3})\,\tf S$ and $\Cwl=\avg{\mathcal L N}/\avg{NN}$. Note that $\Cwl$ is not
+so that the eddy viscosity is uniform in space. The dynamic procedure gives $\mathcal L=\Cwl\,\mathcal N$ with
+$\mathcal N=2\Delta^{4/3}(1-\alpha^{4/3})\,\tf S$ and $\Cwl=\avg{\mathcal L\mathcal N}/\avg{\mathcal N\mathcal N}$. Note that $\Cwl$ is not
 dimensionless: it has the dimension of $\varepsilon^{1/3}$.
 
 \paragraph{Deardorff model.} The eddy viscosity is computed from the SGS kinetic energy $k_s$, for

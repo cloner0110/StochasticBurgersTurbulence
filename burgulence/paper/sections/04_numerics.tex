@@ -44,8 +44,10 @@ accuracy while retaining both conservation properties:
   \text{sixth order:}\quad & \mathcal C^{(6)}=\tfrac32\,\mathcal C_1-\tfrac35\,\mathcal C_2+\tfrac1{10}\,\mathcal C_3 . \nonumber
 \end{align}
 We refer to these as the fully conservative (FC) schemes of order two, four and six. For comparison the
-code also provides the pure divergence form, which conserves momentum but not energy, and the pure
-advective form, which conserves neither.
+code also provides the pure divergence form and the pure advective form with the same stencils. On
+a periodic grid both conserve momentum, but neither conserves energy; the energy error of the
+advective form is $-2$ times that of the divergence form, which is why the weights $2/3$ and $1/3$
+cancel it.
 
 The viscous term is discretised with the standard central second-derivative stencils of the same
 order, with three, five and seven points.
@@ -65,8 +67,8 @@ of a Fourier code. However, the central first difference vanishes for the grid-s
 $u_i\propto(-1)^i$, so the SGS term in this form neither sees nor damps the shortest resolved wave.
 
 \emph{Compact (staggered) stencil.} The gradient is evaluated at the mid-points,
-$g_{i+1/2}=(u_{i+1}-u_i)/h$ at second order and the corresponding four- and six-point staggered formulas
-at higher order; the stress is formed at the mid-points from $g_{i+1/2}$; and the divergence is taken
+$S_{i+1/2}=(u_{i+1}-u_i)/h$ at second order and the corresponding four- and six-point staggered formulas
+at higher order; the stress is formed at the mid-points from $S_{i+1/2}$; and the divergence is taken
 back to the nodes with the adjoint operator. For second order and constant eddy viscosity this is the
 ordinary three-point Laplacian, with maximum damping at the grid scale. Because the divergence is the
 negative transpose of the gradient, the energy removed by an eddy-viscosity closure is
@@ -124,8 +126,11 @@ Simpson weight $w=1/6$. Measured by the second moment, the width of the trapezoi
 $\sqrt6\,h$ and that of the Simpson filter is $2h$ \citep{Lund1997}. The baseline is the trapezoidal
 filter with the nominal ratio $\alpha=2$, a widespread practice that is inconsistent in this
 sense; the two consistent alternatives, the Simpson filter with $\alpha=2$ and the trapezoidal filter
-with $\alpha=\sqrt6$, are examined in Section~\ref{sec:testfilter}. The Fourier solver can in addition
-use the sharp cut-off test filter at $k_c/\alpha$.
+with $\alpha=\sqrt6$, are examined in Section~\ref{sec:testfilter}. These widths are those of the
+test filter alone, in keeping with the convention that $\alpha$ is the ratio of the test-filter width
+to the grid spacing; if the grid filter is taken to be a box of width $h$, the widths at the test
+level are $\sqrt7\,h$ and $\sqrt5\,h$, and none of the three combinations is consistent. The Fourier
+solver can in addition use the sharp cut-off test filter at $k_c/\alpha$.
 
 \subsection{Fourier and WENO discretisations}
 \label{sec:other-schemes}
@@ -217,6 +222,6 @@ coefficient $\rho$ between $u$ and $\tilde u$, computed for each stored field an
 \item the spectral error
 $e_E=\big\langle[\log_{10}E(k)-\log_{10}E_{\rm DNS}(k)]^2\big\rangle_k^{1/2}$ over the resolved
 wavenumbers $1\le k\le N/2-1$, so that $e_E=0.1$ corresponds to a typical factor of $1.26$;
-\item the skewness $S_3$ and flatness of the resolved velocity gradient, and the total variation
+\item the skewness $\mathrm{Sk}$ and the flatness of the resolved velocity gradient, and the total variation
 $\sum_i|u_{i+1}-u_i|$, which is sensitive to grid-scale oscillations.
 \end{itemize}

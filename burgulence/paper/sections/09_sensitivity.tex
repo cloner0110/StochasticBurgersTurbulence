@@ -192,8 +192,8 @@ unit length.}
 
 All simulations so far used the energy-conserving form \eqref{eq:skew} of the convective term. To
 see how much depends on it, the fourth-order simulations without closure and with the dynamic
-Smagorinsky model were repeated with the same stencils in divergence form, which conserves momentum
-but not energy, and in advective form, which conserves neither (Section~\ref{sec:conservative}).
+Smagorinsky model were repeated with the same stencils in divergence form and in advective form,
+which conserve momentum but not energy (Section~\ref{sec:conservative}).
 Figure~\ref{fig:les-forms} shows the outcome. Without a closure both alternatives fail, as the
 inviscid test of Section~\ref{sec:verification} suggested: the simulation in advective form diverges at
 $t=\val{les512_fd4rk4_none_adv.tdiv}$ and the one in divergence form at
@@ -266,7 +266,14 @@ more dissipation than the dynamic procedure provides, in line with the gain from
 (Section~\ref{sec:stencil-results}) and with the loss from the test filters that return a smaller
 coefficient (Section~\ref{sec:testfilter}). The fixed point of the procedure follows from the
 geometry of the discrete shock and not from an optimisation, and it lies at the lower edge of the
-range of good values.
+range of good values. The energy budget points the same way. The SGS dissipation of the static model
+rises from $\val{sens.cs.fluxmatchlosgs}\,\%$ of the injection at $\Cs=\val{sens.cs.fluxmatchlo}$ to
+$\val{sens.cs.fluxmatchhisgs}\,\%$ at $\Cs=\val{sens.cs.fluxmatchhi}$ and equals the share that
+crosses the cut-off in the DNS, $\val{dnsflux.512.fluxfrac}\,\%$, for
+$\Cs\approx\val{sens.cs.fluxmatch}$. This is the flux-matched constant
+$\val{apstep.fd4_trap.dns.csflux}$ that the \emph{a priori} analysis gave for fourth-order differences
+(Section~\ref{sec:apriori-coef}), whereas the dynamic model, like the static model with $\Cs=0.4$,
+supplies $\val{les512_fd4rk4_dsmag.sgsfrac}\,\%$.
 
 Third, the Deardorff model follows the same curve. With its standard constants, which correspond to
 $\Cs=0.19$ in local equilibrium \eqref{eq:tke-equilibrium}, it lies where the Smagorinsky model with
@@ -278,14 +285,134 @@ for $k_s$ adds little in this flow, and the model is not sensitive to the way in
 transported and kept positive (Appendix~\ref{app:deardorff}); what counts is the eddy viscosity that
 it produces at the shocks.
 
-The standard constants of both models are thus too small for this problem by a factor of about
-$2.5$, or six in terms of the eddy viscosity, as the \emph{a priori} analysis indicated
+The standard constants of both models are thus too small for this problem by a factor of $2.5$ to
+three, or six to nine in terms of the eddy viscosity, as the \emph{a priori} analysis indicated
 (Section~\ref{sec:apriori-coef}).
 
 \subsection{Resolution and implicit LES}
 \label{sec:resolution}
 
-%%RESOLUTION%%
+\begin{table}[t]
+\centering
+\caption{Resolution study with the fourth-order scheme, RK4 and the wide stencil, and with the WENO
+scheme without closure: pointwise error, spectral error and resolved energy relative to the filtered
+DNS on the same grid, and the mean coefficients of the dynamic models, with the effective shock
+amplitude \eqref{eq:aeff} of the dynamic Wong--Lilly runs.}
+\label{tab:sweep}
+\footnotesize
+\input{generated/table_sweep}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{les_sweep}
+\caption{Resolution study (fourth-order scheme, wide stencil; WENO scheme without closure):
+(a)~pointwise error, (b)~spectral error and (c)~resolved energy relative to the filtered DNS on the
+same grid. Pale vertical bars at $N=128$ and $512$: range over the four realisations of the force
+(Section~\ref{sec:seeds}).}
+\label{fig:les-sweep}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{les_budget}
+\caption{Resolution study: (a)~dissipation by the closure (for the WENO scheme, by the numerical
+method) as a fraction of the energy injected into the resolved scales, compared with the flux through
+the cut-off wavenumber in the DNS; (b)~variance of the resolved velocity gradient relative to that of
+the filtered DNS.}
+\label{fig:les-budget}
+\end{figure}
+
+The comparison was repeated on grids of $64$ to $2048$ points, with the fourth-order scheme and the
+wide stencil for the six closures of Section~\ref{sec:aposteriori}, and with the fifth-order WENO
+scheme without a closure as an implicit LES (Table~\ref{tab:sweep},
+Figures~\ref{fig:les-sweep} and~\ref{fig:les-budget}). Over this range the grid spacing decreases from
+$\val{les.hthick64}$ to $\val{les.hthick2048}$ times the thickness of the strongest shock, and the
+share of the resolved injection that crosses the cut-off in the DNS from
+$\val{dnsflux.64.fluxfrac}\,\%$ to $\val{dnsflux.2048.fluxfrac}\,\%$ (Table~\ref{tab:dns-cutoff}).
+
+\paragraph{Dynamic closures.} With the dynamic models all measures converge. The pointwise error of
+the dynamic Smagorinsky model decreases from $\val{les64_fd4rk4_dsmag.err}$ on $64$ points to
+$\val{les2048_fd4rk4_dsmag.err}$ on $2048$, at a rate that rises from $N^{-\val{sweep.dsmag.ratecoarse}}$
+between $128$ and $512$ points to $N^{-\val{sweep.dsmag.ratefine}}$ between $512$ and $2048$. The
+first rate is what the capturing of discontinuities permits: an error of the order of the jump, in a
+fixed number of cells around each shock, has a root-mean-square value proportional to $h^{1/2}$. The
+rate rises when the grid begins to resolve the shocks. The dynamic mixed model behaves in the same
+way. The dynamic Wong--Lilly model converges more slowly on the fine grids and is the least accurate
+of the three there, $e_u=\val{les2048_fd4rk4_dwl.err}$ on $2048$ points with a spectral error of
+$\val{les2048_fd4rk4_dwl.spec}$ against $\val{les2048_fd4rk4_dsmag.spec}$; at that resolution it is
+less accurate than the simulation without a closure ($\val{les2048_fd4rk4_none.err}$).
+
+\paragraph{Fixed constants and no closure.} Without a closure and with the two closures with
+standard constants, the coarse simulations are of no use. On $64$ points the resolved energy is
+$\val{les64_fd4rk4_none.keratio}$, $\val{les64_fd4rk4_smag.keratio}$ and
+$\val{les64_fd4rk4_tke.keratio}$ times that of the filtered DNS, and the error is larger than the
+solution itself ($e_u>1$). The simulation without a closure has not even reached a statistically
+steady state after $200$ time units: its viscous dissipation balances only
+$\val{les64_fd4rk4_none.viscfrac}\,\%$ of the injection. These runs improve rapidly with the
+resolution, as the molecular viscosity takes over. On $2048$ points, where
+$\val{dnsflux.2048.dissfrac}\,\%$ of the energy is dissipated at resolved scales in the DNS, the
+pointwise errors of all simulations with the central scheme lie between
+$\val{les2048_fd4rk4_dgrad.err}$ and $\val{les2048_fd4rk4_dwl.err}$. This grid supports a coarse
+DNS, and only the spectral error still separates the closures ($\val{les2048_fd4rk4_dsmag.spec}$ with
+the dynamic Smagorinsky model, $\val{les2048_fd4rk4_none.spec}$ without a closure).
+
+\paragraph{Implicit LES.} The WENO scheme behaves differently. On the coarsest grids it has by far
+the smallest pointwise error, $\val{les64_weno5_none.err}$ against $\val{les64_fd4rk4_dsmag.err}$ for
+the dynamic Smagorinsky model on $64$ points, because the upwind-biased reconstruction with its
+non-linear weights captures a shock without the oscillations that a central scheme leaves behind it.
+But its error decreases slowly, as $N^{-\val{sweep.weno5.ratecoarse}}$ to
+$N^{-\val{sweep.weno5.ratefine}}$. The dynamic Smagorinsky model is as accurate on
+$\val{sweep.cross.eu}$ points and more accurate beyond, and on $2048$ points the WENO simulation is
+the least accurate of all, with nearly twice the error of the central scheme without a closure
+($\val{les2048_weno5_none.err}$ against $\val{les2048_fd4rk4_none.err}$). The other measures show why.
+The scheme dissipates the smallest resolved scales whether or not they belong to a shock. Its
+numerical dissipation amounts to $\val{les64_weno5_none.convfrac}\,\%$ of the injection on $64$ points
+and still to $\val{les2048_weno5_none.convfrac}\,\%$ on $2048$ points, which is
+$\val{sweep.2048.weno5.numoverflux}$ times the flux that reaches the cut-off in the DNS
+(Figure~\ref{fig:les-budget}a). The resolved energy is $\val{les64_weno5_none.kedef}\,\%$ too low on
+the coarsest grid and $\val{les2048_weno5_none.kedef}\,\%$ on the finest, the variance of the
+resolved gradient is between $\val{les512_weno5_none.gradvar}$ and $\val{les64_weno5_none.gradvar}$ of
+that of the filtered DNS at all resolutions (Figure~\ref{fig:les-budget}b), and the spectral error remains
+between $\val{les64_weno5_none.spec}$ and $\val{les512_weno5_none.spec}$: at half the cut-off
+wavenumber the spectrum on $512$ points has $\val{les512_weno5_none.spec.rhalf}$ of the energy of the
+DNS. A scheme of this kind captures the shocks and treats the rough field between them as noise to be
+removed. In a flow that is forced at all scales that field is part of the solution, and the
+pointwise error, which is dominated by the shocks, does not register its loss on the coarse grids.
+
+\paragraph{Energy budget.} Figure~\ref{fig:les-budget}(a) compares the dissipation by the closures
+with the flux through the cut-off in the DNS. For $N\le512$ the dynamic Smagorinsky model supplies
+$\val{sweep.64.dsmag.sgsoverflux}$ to $\val{sweep.512.dsmag.sgsoverflux}$ of that flux. The remainder
+is dissipated by the molecular viscosity on gradients that are too large: the variance of the resolved
+gradient is $\val{les64_fd4rk4_dsmag.gradvar}$ times that of the filtered DNS on $64$ points and
+$\val{les512_fd4rk4_dsmag.gradvar}$ times on $512$ (Figure~\ref{fig:les-budget}b). On the finer grids
+the closure dissipates \emph{more} than the flux, $\val{sweep.1024.dsmag.sgsoverflux}$ times on $1024$
+and $\val{sweep.2048.dsmag.sgsoverflux}$ times on $2048$ points, where the gradient variance falls
+below that of the reference. This is the behaviour that the fixed point of
+Section~\ref{sec:dyn-shock} implies. The coefficient is set by the shape of a shock on the grid and
+not by the amount of energy to be removed, so that it stays at its value while the molecular viscosity
+takes over the dissipation; the \emph{a priori} analysis showed the same
+(Section~\ref{sec:apriori-coef}). The Smagorinsky and Deardorff models with their standard constants
+supply $\val{sweep.1024.smag.sgsoverflux}$ to $\val{sweep.128.smag.sgsoverflux}$ and
+$\val{sweep.512.tke.sgsoverflux}$ to $\val{sweep.128.tke.sgsoverflux}$ of the flux for $N\ge128$.
+
+\paragraph{Dynamic coefficients.} The coefficients depend on the resolution as the single-shock
+analysis predicts (Table~\ref{tab:sweep}). The Smagorinsky coefficient lies between
+$\val{sweep.cs2.min}$ and $\val{sweep.cs2.max}$ for a 32-fold change of the grid spacing, around the
+fixed point $\val{shock.fd4_trap.cs2}$, and the coefficient of the mixed model stays below it by
+about $0.04$. The Wong--Lilly coefficient increases by a factor of $\val{sweep.cwl.growth}$ over the
+same range. This is less than the factor $32^{1/3}=\val{sweep.cwl.third}$ of
+\eqref{eq:cwl-shock}, because the effective amplitude \eqref{eq:aeff}, which is evaluated from the
+velocity jumps over two cells, decreases by $\val{sweep.aeff.drop}\,\%$ as the grid is refined and
+ever weaker compressions are counted. The ratio $\theta=\Cwl h^{1/3}/a_{\rm eff}$, which removes both
+dependences, lies between $\val{sweep.theta.min}$ and $\val{sweep.theta.max}$ at all resolutions,
+compared with $\theta^*=\val{shock.fd4_trap.theta}$ for a single shock.
+
+Three regimes can thus be distinguished. Where the grid spacing is hundreds of shock thicknesses, a
+central scheme needs a closure of the right strength, and by the pointwise measure a shock-capturing
+scheme does better still. At intermediate resolution the dynamic closures on a central scheme are the
+most accurate. And where the grid spacing approaches ten shock thicknesses the closure hardly
+matters, the dynamic procedure dissipates more than the flux, and a dissipative scheme does harm.
 
 \subsection{Realisation of the forcing and initial condition}
 \label{sec:seeds}
@@ -326,7 +453,35 @@ Smagorinsky model has the smallest error of all, and the Deardorff model is slig
 Smagorinsky model with $\Cs=0.16$. Only the order of the dynamic Wong--Lilly and dynamic mixed models
 changes with the realisation; these two cannot be told apart by the pointwise error.
 
-%%SYNC%%
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{sync}
+\caption{Distance between two solutions that are driven by the same realisation of the force from
+different initial conditions ($u=0$ and a smooth random field with an r.m.s.\ value of $0.05$),
+normalised by the r.m.s.\ velocity of the developed flow: DNS and two LES on $512$ points.}
+\label{fig:sync}
+\end{figure}
+
+\paragraph{Initial condition.} The comparison of an LES with the DNS of the same realisation
+presupposes that the solution is determined by the force. To see how quickly the initial condition
+is forgotten, the reference DNS and two LES on $512$ points, without a closure and with the dynamic
+Smagorinsky model, were repeated with the same force from a smooth random field with an r.m.s.\ value
+of $0.05$, about twice the r.m.s.\ velocity of the developed flow, in place of $u=0$
+(Figure~\ref{fig:sync}). The two DNS solutions approach each other, as the theory requires
+\citep{E2000a}, but they do so slowly. Their distance, $\val{sync.dns.initialf}\,\urms$ at the start,
+falls to about $\urms$ within $30$ time units, stays near that value until $t\approx100$, and then
+decreases with an e-folding time of about $\val{sync.dns.efold}$ time units, to
+$\val{sync.dns.finalf}\,\urms$ at $t=200$. The LES with the dynamic model follows the same history
+($\val{sync.les_dsmag.finalf}\,\urms$ at $t=200$), and without a closure the approach is slower
+($\val{sync.les_none.finalf}\,\urms$).
+
+Two conclusions follow. A difference at the largest scales persists for longer than the simulations
+last, so that the pointwise comparisons of this paper rest on the common initial condition as well as
+on the common force; simulations that are started differently could be compared in this way only
+after a transient of several hundred time units. And differences do not grow. A perturbation of the
+size of the solution itself decays, whereas in a chaotic system a perturbation of any size would grow
+to that level. The error of an LES that starts from the state of the DNS therefore measures what the
+closure and the discretisation do, and not the divergence of trajectories.
 
 \subsection{Forcing exponent}
 \label{sec:beta}
@@ -347,12 +502,32 @@ of the dynamic Wong--Lilly model.}
 The exponent of the forcing spectrum was varied between $-1/2$ and $-3/2$, with a DNS and three LES
 for each value (Table~\ref{tab:beta}). The spectra of the DNS follow the prediction
 \eqref{eq:spectrum-law} up to the slope $-2$ of isolated shocks, which is reached for $\beta=-3/2$,
-when the force is concentrated at the largest scales. %%BETA-NONE%%
-The LES becomes more accurate as the forcing at small scales is reduced: the pointwise error of the
+when the force is concentrated at the largest scales. This includes the two values $\beta\le-1$ for
+which the flux is no longer proportional to $k^{1+\beta}$ and \eqref{eq:spectrum-law} rests on the
+injection per octave alone (Section~\ref{sec:budget}).
+
+The pointwise error of the LES decreases as the forcing at small scales is reduced: that of the
 dynamic Smagorinsky model falls from $\val{les512_fd4rk4_dsmag_b050.err}$ at $\beta=-1/2$ to
-$\val{les512_fd4rk4_dsmag_b150.err}$ at $\beta=-3/2$. It is smaller than that of the dynamic Wong--Lilly
-model for every exponent, and the difference between the two grows as the shocks become more
-isolated, as the argument of Section~\ref{sec:wl-shock} suggests.
+$\val{les512_fd4rk4_dsmag_b150.err}$ at $\beta=-3/2$. The simulation without a closure improves in
+the same proportion, so that the dynamic Smagorinsky model reduces the error to
+$\val{beta.dsovernone.min}$--$\val{beta.dsovernone.max}\,\%$ of the value without a closure for every
+exponent. Its error is smaller than that of the dynamic Wong--Lilly model throughout, and the
+difference between the two grows as the shocks become more isolated, as the argument of
+Section~\ref{sec:wl-shock} suggests.
+
+The spectral error does not follow the pointwise one. With the dynamic Smagorinsky model it is
+$\val{les512_fd4rk4_dsmag_b050.spec}$, $\val{les512_fd4rk4_dsmag.spec}$,
+$\val{les512_fd4rk4_dsmag_b100.spec}$ and $\val{les512_fd4rk4_dsmag_b150.spec}$ for the four
+exponents, and the increase for the steep spectra comes from the upper half of the resolved
+wavenumbers alone ($\val{les512_fd4rk4_dsmag.spechigh}$ against
+$\val{les512_fd4rk4_dsmag_b150.spechigh}$ there, while the errors in the lower half remain small,
+$\val{les512_fd4rk4_dsmag.speclow}$ and $\val{les512_fd4rk4_dsmag_b150.speclow}$).
+At the cut-off the spectrum of the LES is $\val{les512_fd4rk4_dsmag.spec.rkc}$ times that of the DNS
+for $\beta=-3/4$ and $\val{les512_fd4rk4_dsmag_b150.spec.rkc}$ times for $\beta=-3/2$. A plausible
+reading is that a force which acts at all scales supplies part of the energy at these wavenumbers
+directly, in the LES as in the DNS, whereas for $\beta=-3/2$ the spectrum near the cut-off is that of
+the shocks as the scheme and the closure shape them, and the excess that they leave at the grid scale
+is fully exposed.
 
 The coefficients show a systematic trend. As $\beta$ decreases, the Smagorinsky coefficient rises from
 $\val{les512_fd4rk4_dsmag_b050.coef}$ to $\val{les512_fd4rk4_dsmag_b150.coef}$ and the ratio $\theta$
@@ -371,4 +546,57 @@ single-shock analysis of Section~\ref{sec:shock} applies almost exactly.
 \subsection{Summary of the sensitivity studies}
 \label{sec:sens-summary}
 
-%%SUMMARY%%
+\begin{table}[t]
+\centering
+\caption{Summary of the sensitivity studies on $512$ points: pointwise and spectral errors before and
+after each change, and the change in per cent. Fourth-order scheme, RK4, wide stencil and trapezoidal
+test filter unless the change concerns them. The last row gives the range over four realisations of
+the force.}
+\label{tab:sens-summary}
+\small
+\input{generated/table_summary}
+\end{table}
+
+Table~\ref{tab:sens-summary} collects the effect of each variation on the two error measures for the
+grid of $512$ points. The changes fall into three groups.
+
+The largest effects are those that determine whether the dissipation at the grid scale has the right
+magnitude. Adding the dynamic Smagorinsky model to the simulation without a closure reduces the
+pointwise error by $\val{sum.none2ds.eu}\,\%$, and raising the constant of the static model from
+$0.16$ to $0.5$ does the same ($\val{sum.cs.eu}\,\%$). A doubling of the resolution, which costs four
+times as much in one dimension, gains $\val{sum.n256.eu}$ to $\val{sum.n1024.eu}\,\%$. Replacing the
+fourth-order differences by the Fourier method with a spectral cut-off as the test filter reduces the
+pointwise error by $\val{sum.fc4spec.eu}\,\%$; this change also belongs to this group, because it
+removes the truncation error of the differences at the wavenumbers where the closure acts.
+
+The choices within the finite-difference method come next: the order of the convective scheme
+($\val{sum.fc24.eu}\,\%$ from the second to the fourth order and a further $\val{sum.fc46.eu}\,\%$
+to the sixth), the stencil of the SGS term ($\val{sum.stencil.eu}\,\%$) and the test filter
+($\val{sum.filter.eu}\,\%$ in the pointwise and $\val{sum.filter.ee}\,\%$ in the spectral error).
+None of the three is a property of a closure, and the last two are seldom reported.
+
+The smallest effects are those of the choice among the dynamic closures. The dynamic Wong--Lilly and
+the dynamic mixed model differ from the dynamic Smagorinsky model by $\val{sum.ds2dwl.eu}\,\%$ in the
+pointwise error, which is no more than the half-range of $\val{sum.seeds.eu}\,\%$ between
+realisations of the force, although for a given realisation the differences are reproducible and of
+the same sign (Section~\ref{sec:seeds}). Only the spectral error of the dynamic Wong--Lilly model
+stands out ($\val{sum.ds2dwl.ee}\,\%$ above that of the dynamic Smagorinsky model). The time integrator
+has no measurable effect at the time step used.
+
+Two results lie outside the table. A convective term that does not conserve energy does not change
+the errors by some percentage: the simulation fails, with or without a closure
+(Section~\ref{sec:form-results}). And the forcing exponent changes the problem itself, so that the
+errors for different exponents are not measures of the same difficulty; what the exponent shows is
+the drift of the dynamic coefficients towards their single-shock values as the force at small scales
+is removed (Section~\ref{sec:beta}).
+
+A comparison of closures in this problem is therefore meaningful only at a fixed discretisation that is
+stated completely, and a ranking obtained with one scheme, one stencil and one test filter need not
+hold with another. Table~\ref{tab:numerics} gives two examples. With second-order differences the
+dynamic Wong--Lilly model has the smallest pointwise error of all closures
+($\val{les512_fd2rk4_dwl.err}$ against $\val{les512_fd2rk4_dsmag.err}$ for the dynamic Smagorinsky
+model), whereas with the fourth- and sixth-order schemes and with the Fourier method the dynamic
+Smagorinsky model has ($\val{les512_fd4rk4_dsmag.err}$ against $\val{les512_fd4rk4_dwl.err}$ at fourth
+order). And the smallest spectral error is that of the dynamic Smagorinsky model with the wide stencil
+but that of the dynamic mixed model with the compact one ($\val{les512_fd4rk4_dgrad_stag.spec}$ against
+$\val{les512_fd4rk4_dsmag_stag.spec}$ at fourth order).

@@ -9,23 +9,25 @@ of an isolated shock. The main findings are the following.
 \begin{enumerate}[leftmargin=*,itemsep=3pt,topsep=4pt]
 \item \emph{The subgrid problem of this flow is a shock-capturing problem.} In the filtered DNS one per
 cent of the grid points carry $\val{ap.box.diss1}\,\%$ of the energy transfer to the subgrid scales.
-At a filtered shock the exact stress has the Smagorinsky form, which is why eddy-viscosity closures
+At a filtered shock the exact stress scales as the Smagorinsky stress, which is why eddy-viscosity closures
 correlate with the exact stress and transfer at levels of $0.7$ to $0.96$, far above those known from
 three-dimensional turbulence.
 
 \item \emph{Constants calibrated for three-dimensional turbulence are too small.} The energy
 dissipated by a shock is reproduced by a Smagorinsky constant of $1/\sqrt{12}\approx0.29$ for an
-exactly differentiated box-filtered field and of $0.4$ to $0.5$ on a grid whose spacing equals the
-filter width. With $\Cs=0.16$, or with the Deardorff model and its standard constants, which is
-equivalent to $\Cs=0.19$ in this flow, the eddy viscosity is four to eight times too small; the closure
+exactly differentiated box-filtered field and of $0.5$ to $0.7$ if the gradient is taken by central
+differences on a grid whose spacing equals the filter width; in the simulations the static model
+performs best with constants of $0.4$ to $0.6$. With $\Cs=0.16$, or with the Deardorff model and its
+standard constants, which is equivalent to $\Cs=0.19$ in this flow, the eddy viscosity is four to
+six times smaller than the one that the dynamic procedure selects; the closure
 then carries $\val{les512_fd4rk4_smag.sgsfrac}$ to $\val{les512_fd4rk4_tke.sgsfrac}\,\%$ of the
 dissipation, where $\val{dnsflux.512.fluxfrac}\,\%$ of the energy crosses the cut-off in the DNS, and
 the LES is only moderately better than a simulation without closure. With the constant raised to the
 appropriate value both closures perform like the dynamic models.
 
 \item \emph{The dynamic procedure is a self-calibrating artificial viscosity.} At a discontinuity the
-Germano identity is satisfied pointwise, and the coefficient is a number fixed by the difference
-stencil and the test filter; coupled to the solution, the procedure settles at the coefficient for
+two sides of the Germano identity are non-zero at the same few points and proportional to the square
+of the jump, so that the coefficient is a number fixed by the difference stencil and the test filter; coupled to the solution, the procedure settles at the coefficient for
 which a shock is spread over one grid spacing. This fixed point, which contains no adjustable
 parameter, reproduces the coefficients of the turbulent simulations to within
 $\val{shockcmp.les.maxdev}\,\%$, together with their dependence on the order of the scheme
@@ -49,12 +51,22 @@ different closures discretised in the same way. The test filter changes the erro
 $\val{sens.filtererr.max}\,\%$, the time-integration scheme not at all, and non-conservative forms of
 the convective term fail with or without a closure.
 
-\item \emph{The comparison can be made pointwise.} Since the solution is slaved to the force, an LES
-driven by the force of the DNS can be compared with the filtered DNS field by field. This removes the
+\item \emph{The comparison can be made pointwise.} Since perturbations of a solution decay instead
+of growing, an LES that is driven by the force of the DNS from the same initial state can be compared
+with the filtered DNS field by field. This removes the
 statistical uncertainty, which for the kinetic energy amounts to $\val{dnsseeds.kecv}\,\%$ between
 realisations over the present averaging window, and it makes differences of a few per cent between
 closures significant.
-%%CONCLUSION-RESOLUTION%%
+\item \emph{Capturing the shocks is not the whole task.} On grids whose spacing is hundreds of
+shock thicknesses, a fifth-order WENO scheme without a closure has a smaller pointwise error than any
+closure on a central scheme. It obtains it by removing up to $\val{les64_weno5_none.convfrac}\,\%$ of
+the injected energy numerically, which leaves about a third of the variance of the resolved gradient
+and the largest spectral error of all simulations at every resolution. Its error decreases slowly, so
+that the dynamic Smagorinsky model is as accurate on $\val{sweep.cross.eu}$ points and all dynamic
+closures are more accurate on finer grids. The errors of the dynamic closures decrease as $N^{-1/2}$
+while the shocks are far from resolved and about as $N^{-1}$ thereafter. On the finest grids these
+closures dissipate more than the flux that reaches the cut-off, because the coefficient is tied to the
+shape of a shock on the grid and not to the energy that is to be removed.
 \end{enumerate}
 
 For users of the benchmark these results imply that the outcome of a closure comparison depends on

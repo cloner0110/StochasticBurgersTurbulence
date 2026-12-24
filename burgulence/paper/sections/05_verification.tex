@@ -37,8 +37,8 @@ $1$; the arrow indicates increasing time. (b) Maximum error over the grid at the
 against the number of grid points ($\Delta t=2\times10^{-5}$, RK4). (b) Time-integration error at
 $t=0.1$, measured against a solution of the same semi-discrete system with a very small time step
 ($N=64$, sixth order). (c) Maximum relative change of the energy in an inviscid simulation with the
-fourth-order conservative scheme and RK4 (Section~\ref{sec:verif-conservation}). Dashed lines indicate
-the theoretical slopes.}
+fourth-order conservative scheme and RK4 (Section~\ref{sec:verif-conservation}). Dashed and
+dotted lines indicate the slopes named next to them.}
 \label{fig:verif-convergence}
 \end{figure}
 
@@ -59,8 +59,11 @@ solution of the conservative schemes fills with grid-scale oscillations after th
 but its energy stays constant: at $t=10$ it differs from the initial value by
 $\val{ver.cons.skew2}$, $\val{ver.cons.skew4}$ and $\val{ver.cons.skew6}$ in relative terms for orders
 two, four and six (Figure~\ref{fig:verif-conservation}). The remaining error is due to the time
-integration and decreases as $\Delta t^{5}$ (observed order $\val{ver.drift.rate}$,
-Figure~\ref{fig:verif-convergence}c), as expected for RK4. With the same stencils, the divergence and
+integration. Its dependence on the time step changes from the fifth power at the largest steps to
+the fourth power at the smallest (observed orders $\val{ver.drift.rate}$ and
+$\val{ver.drift.ratelast}$, Figure~\ref{fig:verif-convergence}c): for a non-linear system the energy
+error of RK4 is of fourth order, and the contribution of fifth order, which is the leading one for a
+linear system, has the larger coefficient here. With the same stencils, the divergence and
 advective forms become unstable soon after the shock forms and, for all three orders, blow up between
 $t=\val{ver.blowup.adv2}$ and $t=\val{ver.blowup.div2}$. The WENO scheme is dissipative by construction: its energy follows the
 decay law of the entropy solution, the sawtooth $u=x/(1+t)$ for $|x|<\pi$ with energy
