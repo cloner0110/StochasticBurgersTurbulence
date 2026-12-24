@@ -59,14 +59,16 @@ with the filtered DNS field by field. This removes the
 statistical uncertainty, which for the kinetic energy amounts to $\val{dnsseeds.kecv}\,\%$ between
 realisations over the present averaging window, and it makes differences of a few per cent between
 closures significant.
-\item \emph{Capturing the shocks is not the whole task.} On grids whose spacing is hundreds of
-shock thicknesses, a fifth-order WENO scheme without a closure has a smaller pointwise error than any
-closure on a central scheme. It obtains it by removing up to $\val{les64_weno5_none.convfrac}\,\%$ of
-the injected energy numerically, which leaves about a third of the variance of the resolved gradient
-and the largest spectral error of all simulations at every resolution. Its error decreases slowly, so
-that the dynamic Smagorinsky model is as accurate on $\val{sweep.cross.eu}$ points and all dynamic
-closures are more accurate on finer grids. The errors of the dynamic closures decrease as $N^{-1/2}$
-while the shocks are far from resolved and about as $N^{-1}$ thereafter. On the finest grids these
+\item \emph{Capturing the shocks is not the whole task.} On grids whose spacing is some seventy
+shock thicknesses or more, a fifth-order WENO scheme without a closure has a smaller pointwise error
+than any closure on a central scheme. It obtains it by removing up to
+$\val{les64_weno5_none.convfrac}\,\%$ of the injected energy numerically, which leaves about a third
+of the variance of the resolved gradient and a spectral error that exceeds that of every dynamic
+closure at every resolution and does not improve as the grid is refined. Its pointwise error
+decreases slowly, so that the dynamic Smagorinsky model is as accurate on $\val{sweep.cross.eu}$
+points and all dynamic closures are more accurate on finer grids. The errors of the dynamic Smagorinsky and
+dynamic mixed models decrease as $N^{-1/2}$ while the shocks are far from resolved and about as
+$N^{-1}$ thereafter. On the finest grids these
 closures dissipate more than the flux that reaches the cut-off, because the coefficient is tied to the
 shape of a shock on the grid and not to the energy that is to be removed.
 \end{enumerate}

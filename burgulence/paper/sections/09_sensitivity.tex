@@ -335,7 +335,8 @@ $\val{les.hthick64}$ to $\val{les.hthick2048}$ times the thickness of the strong
 share of the resolved injection that crosses the cut-off in the DNS from
 $\val{dnsflux.64.fluxfrac}\,\%$ to $\val{dnsflux.2048.fluxfrac}\,\%$ (Table~\ref{tab:dns-cutoff}).
 
-\paragraph{Dynamic closures.} With the dynamic models all measures converge. The pointwise error of
+\paragraph{Dynamic closures.} With the dynamic models all measures converge, though not
+monotonically on the two coarsest grids. The pointwise error of
 the dynamic Smagorinsky model decreases from $\val{les64_fd4rk4_dsmag.err}$ on $64$ points to
 $\val{les2048_fd4rk4_dsmag.err}$ on $2048$, at a rate that rises from $N^{-\val{sweep.dsmag.ratecoarse}}$
 between $128$ and $512$ points to $N^{-\val{sweep.dsmag.ratefine}}$ between $512$ and $2048$. The
@@ -344,8 +345,9 @@ fixed number of cells around each shock, has a root-mean-square value proportion
 rate rises when the grid begins to resolve the shocks. The dynamic mixed model behaves in the same
 way. The dynamic Wong--Lilly model converges more slowly on the fine grids and is the least accurate
 of the three there, $e_u=\val{les2048_fd4rk4_dwl.err}$ on $2048$ points with a spectral error of
-$\val{les2048_fd4rk4_dwl.spec}$ against $\val{les2048_fd4rk4_dsmag.spec}$; at that resolution it is
-less accurate than the simulation without a closure ($\val{les2048_fd4rk4_none.err}$).
+$\val{les2048_fd4rk4_dwl.spec}$ against $\val{les2048_fd4rk4_dsmag.spec}$; at that resolution its
+pointwise error is larger than that of the simulation without a closure
+($\val{les2048_fd4rk4_none.err}$).
 
 \paragraph{Fixed constants and no closure.} Without a closure and with the two closures with
 standard constants, the coarse simulations are of no use. On $64$ points the resolved energy is
@@ -356,7 +358,7 @@ steady state after $200$ time units: its viscous dissipation balances only
 $\val{les64_fd4rk4_none.viscfrac}\,\%$ of the injection. These runs improve rapidly with the
 resolution, as the molecular viscosity takes over. On $2048$ points, where
 $\val{dnsflux.2048.dissfrac}\,\%$ of the energy is dissipated at resolved scales in the DNS, the
-pointwise errors of all simulations with the central scheme lie between
+pointwise errors of all simulations with the fourth-order scheme lie between
 $\val{les2048_fd4rk4_dgrad.err}$ and $\val{les2048_fd4rk4_dwl.err}$. On this grid the simulation
 without a closure is an under-resolved DNS rather than an LES, and only the spectral error still
 separates the closures ($\val{les2048_fd4rk4_dsmag.spec}$ with
@@ -369,7 +371,8 @@ non-linear weights captures a shock without the oscillations that a central sche
 But its error decreases slowly, as $N^{-\val{sweep.weno5.ratecoarse}}$ to
 $N^{-\val{sweep.weno5.ratefine}}$. The dynamic Smagorinsky model is as accurate on
 $\val{sweep.cross.eu}$ points and more accurate beyond, and on $2048$ points the WENO simulation is
-the least accurate of all, with nearly twice the error of the central scheme without a closure
+the least accurate of Table~\ref{tab:sweep}, with nearly twice the error of the central scheme without
+a closure
 ($\val{les2048_weno5_none.err}$ against $\val{les2048_fd4rk4_none.err}$). The other measures show why.
 The scheme dissipates the smallest resolved scales whether or not they belong to a shock. Its
 numerical dissipation amounts to $\val{les64_weno5_none.convfrac}\,\%$ of the injection on $64$ points
@@ -414,10 +417,11 @@ ever weaker compressions are counted. The ratio $\theta=\Cwl h^{1/3}/a_{\rm eff}
 dependences, lies between $\val{sweep.theta.min}$ and $\val{sweep.theta.max}$ at all resolutions,
 compared with $\theta^*=\val{shock.fd4_trap.theta}$ for a single shock.
 
-Three regimes can thus be distinguished. Where the grid spacing is hundreds of shock thicknesses, a
-central scheme needs a closure of the right strength, and by the pointwise measure a shock-capturing
-scheme does better still. At intermediate resolution the dynamic closures on a central scheme are the
-most accurate. And where the grid spacing approaches ten shock thicknesses the closure hardly
+Three regimes can thus be distinguished. Where the grid spacing is some seventy shock
+thicknesses or more ($N\le256$ here), a central scheme needs a closure of the right strength, and by
+the pointwise measure a shock-capturing scheme does better still. At intermediate resolution, with
+some twenty to thirty shock thicknesses per grid spacing, the dynamic closures on a central scheme
+are the most accurate. And where the grid spacing approaches ten shock thicknesses the closure hardly
 matters, the dynamic procedure dissipates more than the flux, and a dissipative scheme does harm.
 
 \subsection{Realisation of the forcing and initial condition}
