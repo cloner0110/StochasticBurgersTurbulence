@@ -148,6 +148,13 @@ A subset of the campaign is selected with shell patterns, for example
 each is started with `--share`, which skips the runs that another runner has
 already started; `--reverse` starts with the cheapest runs.
 
+### Submitting the manuscript
+
+The manuscript compiles with pdfLaTeX and BibTeX (`latexmk -pdf main.tex`). A
+source upload to arXiv needs `paper/main.tex`, `paper/main.bbl` (kept in the
+repository for this purpose), and the directories `paper/sections`,
+`paper/generated` and `paper/figures` (the PDF files).
+
 ## Tests
 
 ```bash

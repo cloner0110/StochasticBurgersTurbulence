@@ -12,7 +12,6 @@ results/raw/
 
 # LaTeX build products
 paper/*.aux
-paper/*.bbl
 paper/*.blg
 paper/*.fdb_latexmk
 paper/*.fls
