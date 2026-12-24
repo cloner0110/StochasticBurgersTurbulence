@@ -1282,6 +1282,21 @@ def write_numbers():
     print(f"{len(NUM)} numbers written to {GEN / 'numbers.tex'}")
 
 
+def write_plain_abstract():
+    """Plain-text abstract for the metadata form of a preprint server, with the numbers filled in."""
+    import re
+
+    src = GEN.parent / "sections" / "00_abstract.tex"
+    if not src.exists():
+        return
+    text = re.sub(r"\\val\{([^}]*)\}", lambda m: str(NUM.get(m.group(1), "??")), src.read_text())
+    for a, b in ((r"\,\%", "%"), ("$", ""), ("~", " "), ("--", "-"), ("\n", " ")):
+        text = text.replace(a, b)
+    text = " ".join(text.split())
+    (GEN / "abstract.txt").write_text(text + "\n")
+    print(f"plain-text abstract: {len(text)} characters")
+
+
 def main():
     numbers_campaign()
     numbers_verification()
@@ -1307,6 +1322,7 @@ def main():
     table_dns_convergence()
     table_dns_cutoff()
     write_numbers()
+    write_plain_abstract()
 
 
 if __name__ == "__main__":

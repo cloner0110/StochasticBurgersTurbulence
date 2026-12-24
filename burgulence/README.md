@@ -139,6 +139,10 @@ the files in `results/processed`, which are kept in the repository so that
 figures and tables can be rebuilt without repeating the simulations; the raw
 results (about 2.5 GB) are not stored.
 
+`make_tables.py` also writes the abstract as plain text, with the numbers
+filled in, to `paper/generated/abstract.txt` (it is kept below the 1920
+characters that arXiv allows).
+
 A subset of the campaign is selected with shell patterns, for example
 `run 'les512_*'`. Several runner processes can work on the same campaign when
 each is started with `--share`, which skips the runs that another runner has
