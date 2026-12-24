@@ -1,0 +1,14 @@
+{
+  "name": "les512_fd4rk4_dsmag_stag",
+  "n": 512,
+  "nu": 1e-05,
+  "D": 1e-06,
+  "beta": -0.75,
+  "dt": 0.0001,
+  "t_end": 200.0,
+  "order": 4,
+  "scheme": "rk4",
+  "model": "dsmag",
+  "sgs_stencil": "staggered",
+  "seed": 1
+}

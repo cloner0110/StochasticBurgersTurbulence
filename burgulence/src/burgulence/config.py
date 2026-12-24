@@ -53,9 +53,10 @@ MODEL_LABELS = {
 class Config:
     """All parameters of a simulation.
 
-    The defaults reproduce the large-eddy simulation of the stochastically
-    forced Burgers equation of Basu (2009) on 512 points with fourth-order
-    fully conservative differences and classical Runge-Kutta time stepping.
+    The defaults describe a large-eddy simulation of the stochastically forced
+    Burgers equation (the problem studied by Basu, 2009) on 512 points with
+    fourth-order fully conservative differences and classical Runge-Kutta
+    time stepping, without a subgrid-scale closure.
     """
 
     # -- identification ---------------------------------------------------

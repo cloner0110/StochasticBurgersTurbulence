@@ -8,10 +8,11 @@ controlled) and are skipped when they already exist.
 Usage
 -----
     python experiments/campaign.py list [PATTERN ...]
-    python experiments/campaign.py run PATTERN [PATTERN ...] [--jobs 4] [--force]
+    python experiments/campaign.py run PATTERN [PATTERN ...] [--jobs 4] [--force] [--share] [--reverse]
 
 ``PATTERN`` is a shell-style wildcard matched against the run names, e.g.
-``'les512_*'`` or ``dns_fd4``.
+``'les512_*'`` or ``dns_fd4``.  Several runners can work on the same list when
+the later ones are started with ``--share`` (and, preferably, ``--reverse``).
 """
 from __future__ import annotations
 
@@ -154,14 +155,21 @@ def result_path(name) -> Path:
     return RAW / f"{name}.npz"
 
 
-def execute(name, force=False):
-    """Run one simulation of the registry and store its result."""
+def execute(name, force=False, share=False):
+    """Run one simulation of the registry and store its result.
+
+    With ``share`` a run whose log file already exists is left alone: it has
+    been started by another runner working on the same list.
+    """
     out = result_path(name)
     if out.exists() and not force:
         return name, 0.0, "cached"
     cfg = RUNS[name]
     RAW.mkdir(parents=True, exist_ok=True)
-    log = (RAW / f"{name}.log").open("w")
+    log_path = RAW / f"{name}.log"
+    if share and log_path.exists():
+        return name, 0.0, "claimed"
+    log = log_path.open("w")
     last = [0]
 
     def progress(done, total):
@@ -208,6 +216,9 @@ def main(argv=None):
     p_run.add_argument("patterns", nargs="+")
     p_run.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     p_run.add_argument("--force", action="store_true", help="re-run even if a result exists")
+    p_run.add_argument("--share", action="store_true",
+                       help="skip runs already started by another runner (their log file exists)")
+    p_run.add_argument("--reverse", action="store_true", help="start with the cheapest runs instead of the most expensive")
     args = parser.parse_args(argv)
 
     names = select(args.patterns)
@@ -220,16 +231,16 @@ def main(argv=None):
         print(f"{len(names)} runs")
         return
 
-    names.sort(key=cost, reverse=True)
+    names.sort(key=cost, reverse=not args.reverse)
     # warm the JIT cache in the parent so that workers do not compile concurrently
     bg.run(bg.Config(n=64, t_end=1.0e-3, sample_every=5, model="tke"))
     t0 = time.perf_counter()
     if args.jobs == 1:
         for name in names:
-            print(*execute(name, args.force), flush=True)
+            print(*execute(name, args.force, args.share), flush=True)
     else:
         with mp.Pool(args.jobs, maxtasksperchild=1) as pool:
-            jobs = [pool.apply_async(execute, (name, args.force)) for name in names]
+            jobs = [pool.apply_async(execute, (name, args.force, args.share)) for name in names]
             for job in jobs:
                 name, wall, status = job.get()
                 print(f"{name:34s} {status:8s} {wall:8.1f}s", flush=True)

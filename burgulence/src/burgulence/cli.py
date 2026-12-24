@@ -90,7 +90,7 @@ def _cmd_info(args):
     print(f"  kinetic energy       {np.mean(res.ke[sel]):.6e}")
     print(f"  viscous dissipation  {np.mean(res.eps_visc[sel]):.6e}")
     print(f"  SGS dissipation      {np.mean(res.eps_sgs[sel]):.6e}")
-    print(f"  numerical dissipation{np.mean(res.eps_conv[sel]):.6e}")
+    print(f"  numerical dissipation {np.mean(res.eps_conv[sel]):.6e}")
     print(f"  energy injection     {res.eps_in:.6e}")
     if cfg.model in ("dsmag", "dwl", "dgrad"):
         print(f"  model coefficient    {np.mean(res.coef_mean[sel]):.6e}  (clipped {100 * np.mean(res.clip_frac[sel]):.1f}% of steps)")
