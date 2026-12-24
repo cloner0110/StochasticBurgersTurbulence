@@ -353,8 +353,9 @@ $\val{les64_fd4rk4_none.viscfrac}\,\%$ of the injection. These runs improve rapi
 resolution, as the molecular viscosity takes over. On $2048$ points, where
 $\val{dnsflux.2048.dissfrac}\,\%$ of the energy is dissipated at resolved scales in the DNS, the
 pointwise errors of all simulations with the central scheme lie between
-$\val{les2048_fd4rk4_dgrad.err}$ and $\val{les2048_fd4rk4_dwl.err}$. This grid supports a coarse
-DNS, and only the spectral error still separates the closures ($\val{les2048_fd4rk4_dsmag.spec}$ with
+$\val{les2048_fd4rk4_dgrad.err}$ and $\val{les2048_fd4rk4_dwl.err}$. On this grid the simulation
+without a closure is an under-resolved DNS rather than an LES, and only the spectral error still
+separates the closures ($\val{les2048_fd4rk4_dsmag.spec}$ with
 the dynamic Smagorinsky model, $\val{les2048_fd4rk4_none.spec}$ without a closure).
 
 \paragraph{Implicit LES.} The WENO scheme behaves differently. On the coarsest grids it has by far
@@ -400,7 +401,8 @@ $\val{sweep.512.tke.sgsoverflux}$ to $\val{sweep.128.tke.sgsoverflux}$ of the fl
 analysis predicts (Table~\ref{tab:sweep}). The Smagorinsky coefficient lies between
 $\val{sweep.cs2.min}$ and $\val{sweep.cs2.max}$ for a 32-fold change of the grid spacing, around the
 fixed point $\val{shock.fd4_trap.cs2}$, and the coefficient of the mixed model stays below it by
-about $0.04$. The Wong--Lilly coefficient increases by a factor of $\val{sweep.cwl.growth}$ over the
+$\val{sweep.mixdiff.min}$ to $\val{sweep.mixdiff.max}$, near the value $c_g/2=0.042$ of
+Section~\ref{sec:other-shock}. The Wong--Lilly coefficient increases by a factor of $\val{sweep.cwl.growth}$ over the
 same range. This is less than the factor $32^{1/3}=\val{sweep.cwl.third}$ of
 \eqref{eq:cwl-shock}, because the effective amplitude \eqref{eq:aeff}, which is evaluated from the
 velocity jumps over two cells, decreases by $\val{sweep.aeff.drop}\,\%$ as the grid is refined and
@@ -557,14 +559,25 @@ the force.}
 \input{generated/table_summary}
 \end{table}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{les_errors}
+\caption{Pointwise error, spectral error and resolved energy of all closures on $512$ points for the
+four spatial discretisations (RK4). Filled symbols: wide stencil of the SGS term; open symbols:
+compact stencil. The data are those of Table~\ref{tab:numerics}.}
+\label{fig:les-errors}
+\end{figure}
+
 Table~\ref{tab:sens-summary} collects the effect of each variation on the two error measures for the
-grid of $512$ points. The changes fall into three groups.
+grid of $512$ points, and Figure~\ref{fig:les-errors} displays the errors of all closures with all
+discretisations. The changes fall into three groups.
 
 The largest effects are those that determine whether the dissipation at the grid scale has the right
 magnitude. Adding the dynamic Smagorinsky model to the simulation without a closure reduces the
 pointwise error by $\val{sum.none2ds.eu}\,\%$, and raising the constant of the static model from
-$0.16$ to $0.5$ does the same ($\val{sum.cs.eu}\,\%$). A doubling of the resolution, which costs four
-times as much in one dimension, gains $\val{sum.n256.eu}$ to $\val{sum.n1024.eu}\,\%$. Replacing the
+$0.16$ to $0.5$ does nearly the same ($\val{sum.cs.eu}\,\%$). A doubling of the resolution, which
+costs twice as much at a fixed time step and four times as much at a fixed Courant number, gains
+$\val{sum.n256.eu}$ to $\val{sum.n1024.eu}\,\%$. Replacing the
 fourth-order differences by the Fourier method with a spectral cut-off as the test filter reduces the
 pointwise error by $\val{sum.fc4spec.eu}\,\%$; this change also belongs to this group, because it
 removes the truncation error of the differences at the wavenumbers where the closure acts.
@@ -577,9 +590,9 @@ None of the three is a property of a closure, and the last two are seldom report
 
 The smallest effects are those of the choice among the dynamic closures. The dynamic Wong--Lilly and
 the dynamic mixed model differ from the dynamic Smagorinsky model by $\val{sum.ds2dwl.eu}\,\%$ in the
-pointwise error, which is no more than the half-range of $\val{sum.seeds.eu}\,\%$ between
-realisations of the force, although for a given realisation the differences are reproducible and of
-the same sign (Section~\ref{sec:seeds}). Only the spectral error of the dynamic Wong--Lilly model
+pointwise error, which is comparable with the half-range of $\val{sum.seeds.eu}\,\%$ between
+realisations of the force; for a given realisation, however, the dynamic Smagorinsky model has the
+smaller error in every case (Section~\ref{sec:seeds}). Only the spectral error of the dynamic Wong--Lilly model
 stands out ($\val{sum.ds2dwl.ee}\,\%$ above that of the dynamic Smagorinsky model). The time integrator
 has no measurable effect at the time step used.
 
@@ -595,8 +608,8 @@ stated completely, and a ranking obtained with one scheme, one stencil and one t
 hold with another. Table~\ref{tab:numerics} gives two examples. With second-order differences the
 dynamic Wong--Lilly model has the smallest pointwise error of all closures
 ($\val{les512_fd2rk4_dwl.err}$ against $\val{les512_fd2rk4_dsmag.err}$ for the dynamic Smagorinsky
-model), whereas with the fourth- and sixth-order schemes and with the Fourier method the dynamic
-Smagorinsky model has ($\val{les512_fd4rk4_dsmag.err}$ against $\val{les512_fd4rk4_dwl.err}$ at fourth
-order). And the smallest spectral error is that of the dynamic Smagorinsky model with the wide stencil
+model), whereas with the fourth- and sixth-order schemes and with the Fourier method it is the
+dynamic Smagorinsky model that has the smallest error ($\val{les512_fd4rk4_dsmag.err}$ against
+$\val{les512_fd4rk4_dwl.err}$ at fourth order). And the smallest spectral error is that of the dynamic Smagorinsky model with the wide stencil
 but that of the dynamic mixed model with the compact one ($\val{les512_fd4rk4_dgrad_stag.spec}$ against
 $\val{les512_fd4rk4_dsmag_stag.spec}$ at fourth order).

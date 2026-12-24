@@ -26,7 +26,7 @@ the difference scheme, captures a shock: whether the shock is about one cell wid
 oscillations behind it are, and how much the smooth flow between the shocks is disturbed.
 
 Several findings that are unexpected from the point of view of three-dimensional turbulence follow at
-once. Eddy-viscosity closures correlate with the exact stress at the level of
+once. The Smagorinsky closure correlates with the exact stress at the level of
 $\val{ap.box_fd4.512.corr.stress.smag}$ and with the exact transfer at
 $\val{ap.box_fd4.512.corr.transfer.smag}$ to $\val{ap.cut_spec.512.corr.transfer.smag}$, because in
 one dimension there is no tensor to be misaligned and at a shock the stress follows the square of the
@@ -189,9 +189,14 @@ data that cover the range.
 For the many users of this particular benchmark (the forcing exponent $-3/4$ on $8192$ points,
 filtered to $512$) the present results provide reference values with stated numerics. We recommend to
 use an energy-conserving scheme of at least fourth order, to discretise the SGS term compactly, to
-state the test filter, to drive DNS and LES with the same realisation of the force and to compare
-them point by point, and to include the simulation without closure and an implicit LES with an
-upwind-biased scheme among the baselines.
+state the test filter, to drive DNS and LES with the same realisation of the force from the same
+initial state and to compare them point by point, and to include the simulation without closure and an
+implicit LES with an upwind-biased scheme among the baselines. Two further points follow from
+Section~\ref{sec:resolution}. A spectral measure should be reported next to the pointwise error,
+because a scheme that removes the small scales altogether has a small pointwise error on coarse grids.
+And the grid should be much coarser than the shocks: on $2048$ points, where the spacing is
+$\val{les.hthick2048}$ shock thicknesses, the pointwise errors of all closures and of the simulation
+without a closure lie within a factor of $1.5$ of each other.
 
 \subsection{Limitations}
 \label{sec:disc-limits}

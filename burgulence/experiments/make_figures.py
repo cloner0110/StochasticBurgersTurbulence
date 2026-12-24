@@ -1276,6 +1276,11 @@ def fig_sync():
     ax.set_xlabel("$t$")
     ax.set_ylabel(r"$\|u_A-u_B\|_2\,/\,u_{\rm rms}$")
     ax.set_xlim(0, 200)
+    ax.set_ylim(0.3, 2.2)
+    ticks = [0.3, 0.5, 1.0, 2.0]
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([f"{v:g}" for v in ticks])
+    ax.yaxis.set_minor_formatter(NullFormatter())
     ax.legend(loc="lower left", fontsize=7)
     savefig(fig, "sync")
 
