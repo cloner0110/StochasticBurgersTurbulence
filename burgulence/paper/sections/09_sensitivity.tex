@@ -146,7 +146,52 @@ it can be traced to a single cause, the value that each filter assigns to a disc
 \subsection{Form of the convective term}
 \label{sec:form-results}
 
-%%CONVECTIVE%%
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{les_forms}
+\caption{Effect of the form of the convective term (fourth-order stencils, $N=512$): (a) resolved
+energy without closure and with the dynamic Smagorinsky model for the conservative, divergence and
+advective forms; a cross marks the last sample before the simulation diverges. (b) Dynamic
+Smagorinsky coefficient with the conservative and the divergence form, averaged over intervals of
+unit length.}
+\label{fig:les-forms}
+\end{figure}
+
+All simulations so far used the energy-conserving form \eqref{eq:skew} of the convective term. To
+see how much depends on it, the fourth-order simulations without closure and with the dynamic
+Smagorinsky model were repeated with the same stencils in divergence form, which conserves momentum
+but not energy, and in advective form, which conserves neither (Section~\ref{sec:conservative}).
+Figure~\ref{fig:les-forms} shows the outcome. Without a closure both alternatives fail, as the
+inviscid test of Section~\ref{sec:verification} suggested: the simulation in advective form diverges at
+$t=\val{les512_fd4rk4_none_adv.tdiv}$ and the one in divergence form at
+$t=\val{les512_fd4rk4_none_div.tdiv}$. The dynamic Smagorinsky model does not rescue the advective
+form, which diverges at $t=\val{les512_fd4rk4_dsmag_adv.tdiv}$. With the divergence form the
+simulation runs to the end, but its solution is of no use. The energy departs from that of the
+conservative simulation at $t\approx\val{sens.div.dsmag.tclip}$ and reaches $\val{sens.div.dsmag.kemax}$
+times the mean energy of the reference at $t=\val{sens.div.dsmag.tkemax}$, with velocities of up to
+$\val{sens.div.dsmag.umax}$ where the root-mean-square velocity of the DNS is $\val{dns_fd4.urms}$; it
+then takes some fifty time units to return. A second, milder episode falls into the statistics
+window, over which the pointwise error is $\val{les512_fd4rk4_dsmag_div.err}$.
+
+The way in which the closure fails is instructive. A convective term that does not conserve energy
+produces energy at the smallest resolved scales and, with it, steep \emph{positive} jumps of the
+velocity, which an admissible solution of the Burgers equation does not contain. In the Germano
+identity the resolved stress $\mathcal L$, a filtered variance, is never negative, whereas the model
+term $M$ changes sign with the velocity gradient, so that every expansion contributes negatively to the
+numerator $\avg{\mathcal LM}$ of the coefficient \eqref{eq:dyn}. In the conservative simulation, where the expansions
+are smooth ramps, these contributions amount to $\val{sens.cons.dsmag.lmneg}\,\%$ of the positive
+ones. With the divergence form they amount to $\val{sens.div.dsmag.lmnegearly}\,\%$ already for
+$5\le t\le12$, when the coefficient is $\val{sens.div.dsmag.coefearly}$ instead of
+$\val{sens.cons.dsmag.coefearly}$, and they outweigh the positive ones for most of the time between
+$t\approx\val{sens.div.dsmag.tclip}$ and $33$: the coefficient is clipped at zero
+(Figure~\ref{fig:les-forms}b) and the closure is switched off while the instability grows. Only when the
+amplitudes have become large enough for strong shocks to form does the coefficient return to its
+usual level, after which the excess energy is removed. The dynamic procedure reads the numerical
+artefact as backscatter.
+
+Conservation of energy by the convective scheme is thus a precondition for everything else in this
+paper, and a closure, least of all a dynamic one, cannot be relied upon to stabilise a scheme without
+it.
 
 \subsection{Model constants}
 \label{sec:constants}

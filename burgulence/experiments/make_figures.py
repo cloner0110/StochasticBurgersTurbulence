@@ -1141,6 +1141,15 @@ def fig_cs_sweep():
         if key in dyn:
             ax.plot([np.sqrt(dyn["coef_mean"])], [dyn[key]], color=STYLE["dsmag"]["color"], marker="^", ms=7, ls="none", **RING,
                     label="dynamic Smagorinsky")
+        xk, yk = [], []
+        for ck, name in ((0.1, f"les{N_LES}_fd4rk4_tke"), (0.25, f"les{N_LES}_fd4rk4_tke_ck025")):
+            r = les.get(name, {})
+            if key in r:
+                xk.append((ck**3 / 0.7) ** 0.25)  # Smagorinsky constant of the model in local equilibrium
+                yk.append(r[key])
+        if xk:
+            ax.plot(xk, yk, color=STYLE["tke"]["color"], marker="v", ms=6, ls="none", **RING,
+                    label="Deardorff, $C_k=0.1$ and $0.25$")
         if "fd4_trap" in shock:
             ax.axvline(shock["fd4_trap"]["cs_fixed"], color=INK2, lw=0.9, ls=(0, (4, 3)))
         if key == "ke_ratio":
@@ -1151,7 +1160,10 @@ def fig_cs_sweep():
         ax.set_ylabel(title)
         ax.set_xlim(-0.03, 0.63)
         panel_label(ax, f"({lab})")
-    axes[0].legend(loc="upper right", fontsize=6.5)
+    h, l = axes[0].get_legend_handles_labels()
+    h.append(Line2D([], [], color=INK2, lw=0.9, ls=(0, (4, 3))))
+    l.append("fixed point of the dynamic procedure")
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=7, columnspacing=1.4, bbox_to_anchor=(0.5, 0.94), frameon=False)
     savefig(fig, "les_cs_sweep")
 
 
@@ -1182,6 +1194,59 @@ def fig_schemes():
     axes[0].set_ylabel(r"$E_{\rm LES}(k)/E_{\rm DNS}(k)$")
     axes[0].legend(loc="center left", fontsize=7)
     savefig(fig, "les_schemes")
+
+
+def fig_forms():
+    """Energy history and dynamic coefficient for the three forms of the convective term."""
+    forms = (("", "-", "conservative (2/3, 1/3)"), ("_div", (0, (5, 1.5)), "divergence"), ("_adv", (0, (1, 1)), "advective"))
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.6), gridspec_kw=dict(wspace=0.3))
+    ax = axes[0]
+    ok = False
+    for model in ("none", "dsmag"):
+        col = STYLE[model]["color"]
+        for suffix, lsty, _ in forms:
+            a = les_arrays(f"les{N_LES}_fd4rk4_{model}{suffix}")
+            if a is None or "ke" not in a:
+                continue
+            ok = True
+            t, ke = a["t"], a["ke"]
+            good = np.isfinite(ke) & (ke > 0)
+            ax.semilogy(t[good], 1e4 * ke[good], color=col, ls=lsty, lw=1.1)
+            if good.sum() < t.size or t[good][-1] < T1 - 1.0:  # the run diverged: mark where it stops
+                ax.plot(t[good][-1], 1e4 * ke[good][-1], marker="x", color=col, ms=5, mew=1.2)
+    if not ok:
+        plt.close(fig)
+        return
+    ax.set_xlabel("$t$")
+    ax.set_ylabel("$10^4\\,K^R$")
+    ax.set_xlim(0, 200)
+    ax.set_ylim(0.1, None)
+    handles = [Line2D([], [], color=STYLE[m]["color"], lw=1.3, label=STYLE[m]["label"]) for m in ("none", "dsmag")]
+    handles += [Line2D([], [], color=INK2, ls=lsty, lw=1.1, label=lab) for _, lsty, lab in forms]
+    handles.append(Line2D([], [], color=INK2, marker="x", ls="none", ms=5, mew=1.2, label="simulation diverges"))
+    fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=7, columnspacing=1.4, handlelength=2.8,
+               bbox_to_anchor=(0.5, 0.94), frameon=False)
+    panel_label(ax, "(a)")
+    log_minor(ax, "y")
+
+    ax = axes[1]
+    for suffix, lsty, _ in forms[:2]:
+        a = les_arrays(f"les{N_LES}_fd4rk4_dsmag{suffix}")
+        if a is None or "coef" not in a:
+            continue
+        # averages over one time unit (ten samples)
+        m = (a["coef"].size - 1) // 10
+        tb = a["t"][1 : 10 * m + 1].reshape(m, 10).mean(axis=1)
+        cb = a["coef"][1 : 10 * m + 1].reshape(m, 10).mean(axis=1)
+        ax.plot(tb, cb, color=STYLE["dsmag"]["color"] if not suffix else INK, ls=lsty, lw=1.0,
+                label="conservative" if not suffix else "divergence")
+    ax.set_xlabel("$t$")
+    ax.set_ylabel("$C_s^2$ (dynamic Smagorinsky)")
+    ax.set_xlim(0, 200)
+    ax.set_ylim(0, None)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 0.0), fontsize=7)  # clear of the two dips of the dashed curve
+    panel_label(ax, "(b)")
+    savefig(fig, "les_forms")
 
 
 def fig_sync():
@@ -1331,6 +1396,7 @@ FIGURES = {
     "les_budget": fig_budget,
     "les_cs_sweep": fig_cs_sweep,
     "les_schemes": fig_schemes,
+    "les_forms": fig_forms,
     "sync": fig_sync,
     "shock_theory": fig_shock,
 }

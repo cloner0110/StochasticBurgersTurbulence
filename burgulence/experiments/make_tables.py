@@ -403,6 +403,7 @@ def les_numbers(name, s):
     put(f"{p}.flat", s["grad_flatness"], "{:.1f}")
     put(f"{p}.wall", s["walltime"], "{:.0f}")
     put(f"{p}.amp", s.get("shock_amp"), "{:.4f}")
+    put(f"{p}.amp2", 100 * s["shock_amp"] if "shock_amp" in s else None, "{:.2f}")
     put(f"{p}.corramp", s.get("corr_coef_amp"), "{:.2f}")
     put(f"{p}.theta", s.get("theta_ratio"), "{:.3f}")
     put(f"{p}.thetaeff", s.get("theta_eff"), "{:.3f}")
@@ -578,6 +579,20 @@ def numbers_sensitivity(les):
                 put(f"{p}.tkemax", r["t_ke_max"], "{:.1f}")
                 put(f"{p}.umax", r["umax_all"], "{:.1f}")
                 put(f"{p}.clip", 100 * r.get("clip_frac_all", 0.0), "{:.0f}")
+    # largest deviation of the resolved energy of the dynamic models from the reference (finite differences)
+    devs = [abs(get(f"les{n}_{t}_{m}{sfx}", "ke_ratio") - 1.0) for t in ("fd2ab2", "fd2rk4", "fd4rk4", "fd6rk4")
+            for m in dyn for sfx in ("", "_stag") if get(f"les{n}_{t}_{m}{sfx}", "ke_ratio")]
+    if devs:
+        put("sens.dynke.maxdev", 100 * max(devs), "{:.0f}")
+        put("sens.dynke.n", len(devs), "{:d}")
+    # sign of the contributions to the numerator of the dynamic procedure
+    for tag, run in (("cons", f"les{n}_fd4rk4_dsmag"), ("div", f"les{n}_fd4rk4_dsmag_div")):
+        r = les.get(run) or {}
+        put(f"sens.{tag}.dsmag.lmneg", 100 * r["lm_neg_ratio"] if "lm_neg_ratio" in r else None, "{:.0f}")
+        put(f"sens.{tag}.dsmag.lmnegearly", 100 * r["lm_neg_ratio_early"] if "lm_neg_ratio_early" in r else None, "{:.0f}")
+        put(f"sens.{tag}.dsmag.lmnegclip", r.get("lm_neg_ratio_clipped"), "{:.1f}")
+        put(f"sens.{tag}.dsmag.coefearly", r.get("coef_early"), "{:.2f}")
+        put(f"sens.{tag}.dsmag.tclip", r.get("t_clip_first"), "{:.0f}")
     # sensitivity of the dynamic Smagorinsky coefficient to the numerical choices
     c4 = get(f"les{n}_fd4rk4_dsmag", "coef_mean")
     if c4:
@@ -888,14 +903,29 @@ def table_apriori_step():
 
 
 def table_sweep():
-    lines = [r"\begin{tabular}{l" + "c" * len(SWEEP_N) + "}", r"\toprule",
-             "Closure & " + " & ".join(f"$N={n}$" for n in SWEEP_N) + r" \\", r"\midrule"]
-    for model in MODELS + ("weno5",):
-        vals = []
-        for n in SWEEP_N:
-            run = f"les{n}_weno5_none" if model == "weno5" else f"les{n}_fd4rk4_{model}"
-            vals.append(cell(f"{run}.err"))
-        lines.append(MODEL_NAME[model] + " & " + " & ".join(vals) + r" \\")
+    """Resolution sweep with the fourth-order scheme: errors and dynamic coefficients."""
+    ncol = len(SWEEP_N)
+    lines = [r"\begin{tabular}{l" + "c" * ncol + "}", r"\toprule",
+             " & " + " & ".join(f"$N={n}$" for n in SWEEP_N) + r" \\"]
+
+    def block(title, rows):
+        lines.extend([r"\midrule", rf"\multicolumn{{{ncol + 1}}}{{l}}{{\emph{{{title}}}}} \\"])
+        for label, fn in rows:
+            lines.append(label + " & " + " & ".join(fn(n) for n in SWEEP_N) + r" \\")
+
+    def run(model, n):
+        return f"les{n}_weno5_none" if model == "weno5" else f"les{n}_fd4rk4_{model}"
+
+    for key, title in (("err", "Pointwise error $e_u$"), ("spec", "Spectral error $e_E$"),
+                       ("keratio", r"Resolved energy $K^R/K^R_{\rm DNS}$")):
+        block(title, [(MODEL_NAME[m], lambda n, m=m, key=key: cell(f"{run(m, n)}.{key}")) for m in MODELS + ("weno5",)])
+    block("Dynamic coefficients", [
+        (r"Dynamic Smagorinsky, $C_s^2$", lambda n: cell(f"les{n}_fd4rk4_dsmag.coef")),
+        (r"Dynamic mixed, $C$", lambda n: cell(f"les{n}_fd4rk4_dgrad.coef")),
+        (r"Dynamic Wong--Lilly, $10^2\,C_{\rm WL}$", lambda n: cell(f"les{n}_fd4rk4_dwl.coefp")),
+        (r"\quad effective amplitude $10^2\,a_{\rm eff}$", lambda n: cell(f"les{n}_fd4rk4_dwl.amp2")),
+        (r"\quad $\theta=C_{\rm WL}h^{1/3}/a_{\rm eff}$", lambda n: cell(f"les{n}_fd4rk4_dwl.theta")),
+    ])
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_table("table_sweep", lines)
 
@@ -980,6 +1010,8 @@ def numbers_campaign():
 
     names = list(campaign.RUNS)
     put("campaign.nruns", len(names), "{:d}")
+    put("campaign.ndns", sum(1 for k in names if campaign.RUNS[k].model == "none" and campaign.RUNS[k].n >= 8192), "{:d}")
+    put("campaign.nles", sum(1 for k in names if not (campaign.RUNS[k].model == "none" and campaign.RUNS[k].n >= 8192)), "{:d}")
     walls = dict((load_json("campaign") or {}).get("walltime", {}))
     for name in names:
         log = campaign.RAW / f"{name}.log"
