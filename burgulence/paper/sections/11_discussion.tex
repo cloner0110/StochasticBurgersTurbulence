@@ -57,7 +57,7 @@ $\val{ap.box_fd4.512.csdiss}$ and $\val{ap.box_fd2.512.csdiss}$. The dynamic pro
 $\Cs=\val{les512_fd6rk4_dsmag.cs}$ to $\val{les512_fd2rk4_dsmag.cs}$, depending on the order of
 the scheme, and the static model performs best with $\Cs\approx\val{sens.cs.best}$
 (Section~\ref{sec:constants}). All of these values are about two to three times the
-three-dimensional one, which amounts to a factor of three to eight in the eddy viscosity. The same holds for the Deardorff model:
+three-dimensional one, which amounts to a factor of three to nine in the eddy viscosity. The same holds for the Deardorff model:
 its standard constants correspond to $\Cs=0.19$, and with $C_k=0.25$, which corresponds to
 $\Cs=0.39$, it performs like the dynamic models.
 
@@ -119,8 +119,8 @@ convective term is a precondition: with the divergence or the advective form the
 with or without a closure (Section~\ref{sec:form-results}), so that a closure cannot be relied upon to
 stabilise a scheme that does not conserve energy. Given a conservative scheme, the step from no
 closure to a closure with adequate dissipation removes more than half of the error. Raising the order
-from two to four removes about a third of what remains and the compact stencil a further fifth to a
-quarter, the two gains being independent; the test filter changes the error by up to
+from two to four removes a quarter to a third of what remains and the compact stencil a further fifth to
+a quarter, the two gains being independent; the test filter changes the error by up to
 $\val{sens.filtererr.max}\,\%$; the choice among the three dynamic closures matters least, and the
 time-integration scheme not at all.
 
@@ -139,7 +139,7 @@ Solutions of the randomly forced Burgers equation are slaved to the realisation 
 simulations confirm this for the LES as well as for the DNS (Section~\ref{sec:seeds}). Driving the LES
 with the force of the DNS, restricted to the wavenumbers of the coarse grid, turns the comparison into
 a deterministic one. The gain in precision is large. The resolved energy of the dynamic models
-differs from the reference by one or two per cent, whereas the mean energy over the statistics window
+differs from the reference by $\val{sens.dynke.maxdev}\,\%$ at most, whereas the mean energy over the statistics window
 varies by $\val{dnsseeds.kecv}\,\%$ from one realisation of the force to another
 (Section~\ref{sec:dns-flow}); differences of this size between closures could not be established from
 independent realisations without averaging over a hundred times longer. With a common realisation

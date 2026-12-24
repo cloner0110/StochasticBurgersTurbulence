@@ -25,7 +25,8 @@
 % ---------------------------------------------------------------------------
 \makeatletter
 \input{generated/numbers}
-\newcommand{\val}[1]{\ifcsname burg@#1\endcsname\csname burg@#1\endcsname\else\textbf{??}\fi}
+\newcommand{\val}[1]{\ifcsname burg@#1\endcsname\csname burg@#1\endcsname\else
+  \typeout{Missing number: #1}\textbf{??}\fi}
 \makeatother
 
 % ---------------------------------------------------------------------------

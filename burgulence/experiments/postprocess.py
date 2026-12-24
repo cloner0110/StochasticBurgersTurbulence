@@ -621,6 +621,41 @@ def les_statistics(name, refs: Reference):
         j = int(np.argmax(np.where(finite, res.ke, -np.inf)))
         scal.update(ke_max_all=float(res.ke[j]), t_ke_max=float(res.t[j]), umax_all=float(np.nanmax(res.umax)),
                     clip_frac_all=float(np.nanmean(res.clip_frac)))
+    if cfg.model == "dsmag" and cfg.method == "fd" and getattr(res, "snap_u", None) is not None and np.size(res.snap_u):
+        # Numerator <L M> of the dynamic procedure: share of the points that contribute with the wrong sign.
+        # A filtered variance L is never negative, and M is positive in compression and negative in expansion.
+        prm = cfg.params()
+        g = K.G
+        neg, pos = np.zeros(res.snap_t.size), np.zeros(res.snap_t.size)
+        for i, u in enumerate(res.snap_u):
+            if not np.all(np.isfinite(u)):
+                neg[i] = pos[i] = np.nan
+                continue
+            sg = K.ddx(K.pad(u, g), n, prm.h, prm.order)
+            uh = K.tfilter(u, prm.filt)
+            lm = K.tfilter(u * u, prm.filt) - uh * uh
+            sh = K.tfilter(sg, prm.filt)
+            mm = K.tfilter(np.abs(sg) * sg, prm.filt) - prm.alpha**2 * np.abs(sh) * sh
+            prod = lm * mm
+            neg[i], pos[i] = -np.minimum(prod, 0.0).mean(), np.maximum(prod, 0.0).mean()
+        ok = np.isfinite(pos) & (pos > 0) & (res.snap_t >= 5.0)
+        if ok.any():
+            ratio = neg[ok] / pos[ok]
+            ts = res.snap_t[ok]
+            win = ts >= T0 - 1e-9
+            scal["lm_neg_ratio_all"] = float(ratio.mean())
+            scal["lm_neg_ratio_max"] = float(ratio.max())
+            if win.any():
+                scal["lm_neg_ratio"] = float(ratio[win].mean())
+            # the same ratio while the coefficient is clipped at zero
+            cz = np.interp(ts, res.t, res.coef_mean) <= 1e-12
+            if cz.any():
+                scal["lm_neg_ratio_clipped"] = float(ratio[cz].mean())
+                scal["t_clip_first"], scal["t_clip_last"] = float(ts[cz][0]), float(ts[cz][-1])
+            early = (ts >= 5.0) & (ts <= 12.0)
+            if early.any():
+                scal["lm_neg_ratio_early"] = float(ratio[early].mean())
+                scal["coef_early"] = float(np.mean(res.coef_mean[(res.t >= 5.0) & (res.t <= 12.0)]))
     if res.diverged or res.t[-1] < T1 - 1e-6:
         return scal, arr
     scal.update(
