@@ -40,8 +40,8 @@ them motivated studies in the manuscript).
   from a central difference, a five-point stencil that does not see the
   shortest (`2h`) wave.  `burgulence` reproduces this choice
   (`sgs_stencil="collocated"`) and adds a compact alternative
-  (`"staggered"`); the difference turned out to matter (Sect. 9 of the
-  manuscript).
+  (`"staggered"`); the difference turned out to matter (see the sensitivity
+  studies in the manuscript).
 * The stresses are evaluated from the solution at the beginning of the step
   in all stages.
 * A message box is opened in every time step.

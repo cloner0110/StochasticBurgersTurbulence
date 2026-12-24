@@ -19,6 +19,12 @@ J.~W. Deardorff.
 \newblock \emph{J. Fluid Mech.}, 41\penalty0 (2):\penalty0 453--480, 1970.
 \newblock \doi{10.1017/S0022112070000691}.
 
+\bibitem[Pope(2000)]{Pope2000}
+S.~B. Pope.
+\newblock \emph{Turbulent Flows}.
+\newblock Cambridge University Press, Cambridge, 2000.
+\newblock \doi{10.1017/CBO9780511840531}.
+
 \bibitem[Sagaut(2006)]{Sagaut2006}
 P.~Sagaut.
 \newblock \emph{Large Eddy Simulation for Incompressible Flows: An
@@ -26,12 +32,6 @@ P.~Sagaut.
 \newblock Scientific Computation. Springer, Berlin, Heidelberg, 3 edition,
   2006.
 \newblock \doi{10.1007/b137536}.
-
-\bibitem[Pope(2000)]{Pope2000}
-S.~B. Pope.
-\newblock \emph{Turbulent Flows}.
-\newblock Cambridge University Press, Cambridge, 2000.
-\newblock \doi{10.1017/CBO9780511840531}.
 
 \bibitem[Bateman(1915)]{Bateman1915}
 H.~Bateman.
@@ -58,39 +58,19 @@ F.~Hayot and C.~Jayaprakash.
 \newblock \emph{Phys. Rev. E}, 54\penalty0 (5):\penalty0 4681--4684, 1996.
 \newblock \doi{10.1103/PhysRevE.54.4681}.
 
-\bibitem[Frisch and Bec(2001)]{Frisch2001}
-U.~Frisch and J.~Bec.
-\newblock Burgulence.
-\newblock In M.~Lesieur, A.~Yaglom, and F.~David, editors, \emph{New Trends in
-  Turbulence. Turbulence: nouveaux aspects}, volume~74 of \emph{Les Houches --
-  {\'E}cole d'{\'E}t{\'e} de Physique Th{\'e}orique}, pages 341--383. Springer
-  / EDP Sciences, Berlin, Heidelberg, 2001.
-\newblock \doi{10.1007/3-540-45674-0_7}.
+\bibitem[Duraisamy et~al.(2019)Duraisamy, Iaccarino, and Xiao]{Duraisamy2019}
+K.~Duraisamy, G.~Iaccarino, and H.~Xiao.
+\newblock Turbulence modeling in the age of data.
+\newblock \emph{Annu. Rev. Fluid Mech.}, 51:\penalty0 357--377, 2019.
+\newblock \doi{10.1146/annurev-fluid-010518-040547}.
 
-\bibitem[Love(1980)]{Love1980}
-M.~D. Love.
-\newblock Subgrid modelling studies with {B}urgers' equation.
-\newblock \emph{J. Fluid Mech.}, 100\penalty0 (1):\penalty0 87--110, 1980.
-\newblock \doi{10.1017/S0022112080001024}.
-
-\bibitem[Basu(2009)]{Basu2009}
-S.~Basu.
-\newblock Can the dynamic eddy-viscosity class of subgrid-scale models capture
-  inertial-range properties of {B}urgers turbulence?
-\newblock \emph{J. Turbul.}, 10:\penalty0 N12, 2009.
-\newblock \doi{10.1080/14685240902852719}.
-
-\bibitem[E et~al.(2000)E, Khanin, Mazel, and Sinai]{E2000a}
-W.~E, K.~Khanin, A.~Mazel, and Y.~Sinai.
-\newblock Invariant measures for {B}urgers equation with stochastic forcing.
-\newblock \emph{Ann. Math.}, 151\penalty0 (3):\penalty0 877--960, 2000.
-\newblock \doi{10.2307/121126}.
-
-\bibitem[von Neumann and Richtmyer(1950)]{VonNeumann1950}
-J.~von Neumann and R.~D. Richtmyer.
-\newblock A method for the numerical calculation of hydrodynamic shocks.
-\newblock \emph{J. Appl. Phys.}, 21\penalty0 (3):\penalty0 232--237, 1950.
-\newblock \doi{10.1063/1.1699639}.
+\bibitem[Sanderse et~al.(2025)Sanderse, Stinis, Maulik, and
+  Ahmed]{Sanderse2024}
+B.~Sanderse, P.~Stinis, R.~Maulik, and S.~E. Ahmed.
+\newblock Scientific machine learning for closure models in multiscale
+  problems: a review.
+\newblock \emph{Found. Data Sci.}, 7\penalty0 (1):\penalty0 298--337, 2025.
+\newblock \doi{10.3934/fods.2024043}.
 
 \bibitem[Hopf(1950)]{Hopf1950}
 E.~Hopf.
@@ -110,6 +90,15 @@ J.~Bec and K.~Khanin.
 \newblock {B}urgers turbulence.
 \newblock \emph{Phys. Rep.}, 447\penalty0 (1--2):\penalty0 1--66, 2007.
 \newblock \doi{10.1016/j.physrep.2007.04.002}.
+
+\bibitem[Frisch and Bec(2001)]{Frisch2001}
+U.~Frisch and J.~Bec.
+\newblock Burgulence.
+\newblock In M.~Lesieur, A.~Yaglom, and F.~David, editors, \emph{New Trends in
+  Turbulence. Turbulence: nouveaux aspects}, volume~74 of \emph{Les Houches --
+  {\'E}cole d'{\'E}t{\'e} de Physique Th{\'e}orique}, pages 341--383. Springer
+  / EDP Sciences, Berlin, Heidelberg, 2001.
+\newblock \doi{10.1007/3-540-45674-0_7}.
 
 \bibitem[Chekhlov and Yakhot(1995{\natexlab{b}})]{Chekhlov1995b}
 A.~Chekhlov and V.~Yakhot.
@@ -201,6 +190,12 @@ F.~Hayot and C.~Jayaprakash.
 \newblock \emph{Phys. Rev. E}, 56\penalty0 (1):\penalty0 227--230,
   1997{\natexlab{b}}.
 \newblock \doi{10.1103/PhysRevE.56.227}.
+
+\bibitem[E et~al.(2000)E, Khanin, Mazel, and Sinai]{E2000a}
+W.~E, K.~Khanin, A.~Mazel, and Y.~Sinai.
+\newblock Invariant measures for {B}urgers equation with stochastic forcing.
+\newblock \emph{Ann. Math.}, 151\penalty0 (3):\penalty0 877--960, 2000.
+\newblock \doi{10.2307/121126}.
 
 \bibitem[Meneveau and Katz(2000)]{Meneveau2000}
 C.~Meneveau and J.~Katz.
@@ -333,18 +328,18 @@ D.~Mehta, Y.~Zhang, A.~van Zuijlen, and H.~Bijl.
 \newblock \emph{Energies}, 12\penalty0 (1):\penalty0 129, 2019.
 \newblock \doi{10.3390/en12010129}.
 
-\bibitem[Lund(1997)]{Lund1997}
-T.~S. Lund.
-\newblock On the use of discrete filters for large eddy simulation.
-\newblock In \emph{Annual Research Briefs 1997}, pages 83--95. Center for
-  Turbulence Research, NASA Ames/Stanford University, Stanford, CA, 1997.
-
 \bibitem[Najjar and Tafti(1996)]{Najjar1996}
 F.~M. Najjar and D.~K. Tafti.
 \newblock Study of discrete test filters and finite difference approximations
   for the dynamic subgrid-scale stress model.
 \newblock \emph{Phys. Fluids}, 8\penalty0 (4):\penalty0 1076--1088, 1996.
 \newblock \doi{10.1063/1.868887}.
+
+\bibitem[Lund(1997)]{Lund1997}
+T.~S. Lund.
+\newblock On the use of discrete filters for large eddy simulation.
+\newblock In \emph{Annual Research Briefs 1997}, pages 83--95. Center for
+  Turbulence Research, NASA Ames/Stanford University, Stanford, CA, 1997.
 
 \bibitem[Mittal and Moin(1997)]{Mittal1997}
 R.~Mittal and P.~Moin.
@@ -410,6 +405,19 @@ P.~Sol{\'a}n-Fustero, A.~Navas-Montilla, E.~Ferrer, J.~Manzanero, and
   schemes.
 \newblock \emph{J. Comput. Phys.}, 435:\penalty0 110246, 2021.
 \newblock \doi{10.1016/j.jcp.2021.110246}.
+
+\bibitem[Love(1980)]{Love1980}
+M.~D. Love.
+\newblock Subgrid modelling studies with {B}urgers' equation.
+\newblock \emph{J. Fluid Mech.}, 100\penalty0 (1):\penalty0 87--110, 1980.
+\newblock \doi{10.1017/S0022112080001024}.
+
+\bibitem[Basu(2009)]{Basu2009}
+S.~Basu.
+\newblock Can the dynamic eddy-viscosity class of subgrid-scale models capture
+  inertial-range properties of {B}urgers turbulence?
+\newblock \emph{J. Turbul.}, 10:\penalty0 N12, 2009.
+\newblock \doi{10.1080/14685240902852719}.
 
 \bibitem[Das and Moser(2002)]{Das2002}
 A.~Das and R.~D. Moser.
@@ -504,20 +512,6 @@ R.~Maulik and O.~San.
 \newblock \emph{J. Comput. Appl. Math.}, 327:\penalty0 12--40, 2018.
 \newblock \doi{10.1016/j.cam.2017.06.003}.
 
-\bibitem[Duraisamy et~al.(2019)Duraisamy, Iaccarino, and Xiao]{Duraisamy2019}
-K.~Duraisamy, G.~Iaccarino, and H.~Xiao.
-\newblock Turbulence modeling in the age of data.
-\newblock \emph{Annu. Rev. Fluid Mech.}, 51:\penalty0 357--377, 2019.
-\newblock \doi{10.1146/annurev-fluid-010518-040547}.
-
-\bibitem[Sanderse et~al.(2025)Sanderse, Stinis, Maulik, and
-  Ahmed]{Sanderse2024}
-B.~Sanderse, P.~Stinis, R.~Maulik, and S.~E. Ahmed.
-\newblock Scientific machine learning for closure models in multiscale
-  problems: a review.
-\newblock \emph{Found. Data Sci.}, 7\penalty0 (1):\penalty0 298--337, 2025.
-\newblock \doi{10.3934/fods.2024043}.
-
 \bibitem[Bar-Sinai et~al.(2019)Bar-Sinai, Hoyer, Hickey, and
   Brenner]{BarSinai2019}
 Y.~Bar-Sinai, S.~Hoyer, J.~Hickey, and M.~P. Brenner.
@@ -584,6 +578,12 @@ M.~Sharifi.
 \newblock Large-eddy simulations of stochastic {B}urgers turbulence using fully
   conservative higher-order schemes, 2024.
 \newblock arXiv:2410.16753.
+
+\bibitem[von Neumann and Richtmyer(1950)]{VonNeumann1950}
+J.~von Neumann and R.~D. Richtmyer.
+\newblock A method for the numerical calculation of hydrodynamic shocks.
+\newblock \emph{J. Appl. Phys.}, 21\penalty0 (3):\penalty0 232--237, 1950.
+\newblock \doi{10.1063/1.1699639}.
 
 \bibitem[Vreman et~al.(1994)Vreman, Geurts, and Kuerten]{Vreman1994}
 B.~Vreman, B.~Geurts, and H.~Kuerten.

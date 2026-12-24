@@ -553,7 +553,7 @@ def numbers_les():
 
 
 def numbers_sensitivity(les):
-    """Derived numbers of the sensitivity studies (Section 9)."""
+    """Derived numbers of the section on sensitivity studies."""
     if not les:
         return
     n = N_LES
