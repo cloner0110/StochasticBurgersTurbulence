@@ -112,11 +112,11 @@ DOT = (0, (1.0, 2.0))
 
 # One colour and one marker per closure, fixed throughout the paper.
 STYLE = {
-    "none":  dict(color=RED,    marker="o", ms=MS,        ls="-", label="No model"),
+    "none":  dict(color=RED,    marker="o", ms=MS,        ls="-", label="No closure"),
     "smag":  dict(color=BLUE,   marker="s", ms=MS - 0.3,  ls="-", label="Smagorinsky"),
     "dsmag": dict(color=VIOLET, marker="^", ms=MS + 0.4,  ls="-", label="Dynamic Smagorinsky"),
     "dwl":   dict(color=ORANGE, marker="v", ms=MS + 0.4,  ls="-", label="Dynamic Wong\u2013Lilly"),
-    "tke":   dict(color=TEAL,   marker="D", ms=MS - 0.5,  ls="-", label="Deardorff TKE"),
+    "tke":   dict(color=TEAL,   marker="D", ms=MS - 0.5,  ls="-", label="Deardorff"),
     "dgrad": dict(color=MAROON, marker="p", ms=MS + 0.6,  ls="-", label="Dynamic mixed"),
     "grad":  dict(color=GREEN,  marker="X", ms=MS + 0.6,  ls="-", label="Gradient"),
     "weno5": dict(color=NAVY,   marker="*", ms=MS + 1.8,  ls=DASH, label="WENO5 (implicit LES)"),
@@ -246,6 +246,20 @@ def subcaption(ax, text, x=0.5, pad=None, span=False):
     note = ax.annotate(text, xy=(x, 0.0), xytext=(0.0, -pad), **opts)
     note.set_in_layout(not span)
     return note
+
+
+def align_subcaptions(fig, notes):
+    """Put the sub-captions of one row of panels on a common baseline.
+
+    A sub-caption hangs below the label of its x-axis, so that a label with
+    sub- and superscripts pushes it lower than its neighbours; all captions
+    are moved down to the lowest one.
+    """
+    fig.canvas.draw()
+    tops = [note.get_window_extent().y1 for note in notes]
+    for note, top in zip(notes, tops):
+        dx, dy = note.xyann
+        note.xyann = (dx, dy - (top - min(tops)) * 72.0 / fig.dpi)
 
 
 def key(ax, *args, outside=True, **kw):

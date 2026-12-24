@@ -189,6 +189,13 @@ def dns_statistics(name, full=True):
     w[0] = w[-1] = 1.0
     l_int = float(np.sum(w[1:] * e[1:] / k[1:]) / np.sum(w[1:] * e[1:]))
     grad = dg.gradient_moments(snaps)
+    # Jump of the strongest shock, located by the largest compression rate in the stored fields: difference
+    # between the averages of the velocity over eight spacings of the 8192-point grid on either side of it,
+    # leaving out two spacings next to it.  The gradient itself cannot be used to infer the jump as
+    # (8 nu |u_x|)^(1/2): a shock thinner than the grid spacing has a gradient that is limited by the grid.
+    isnap, ix = np.unravel_index(np.argmin(ux), ux.shape)
+    fine = max(n // 8192, 1)
+    jump = dg.jump_across(snaps[isnap], ix, cells=8 * fine, gap=2 * fine)
     scal = {
         "n": n, "nu": nu, "h": h, "eps_in": res.eps_in, "walltime": res.walltime, "diverged": res.diverged,
         "nsnap": int(snaps.shape[0]),
@@ -201,10 +208,11 @@ def dns_statistics(name, full=True):
         "integral_scale": l_int, "re_integral": float(urms * l_int / nu), "turnover_time": float(l_int / urms),
         "grad_skewness": grad["skewness"], "grad_flatness": grad["flatness"],
         "grad_min": float(ux.min()), "grad_max": float(ux.max()),
-        # strongest shock: u = -(a/2) tanh(a x / 4 nu) has max |u_x| = a^2 / (8 nu) and thickness 4 nu / a
-        "shock_jump_max": float(np.sqrt(8.0 * nu * -ux.min())),
-        "shock_thickness_min": float(4.0 * nu / np.sqrt(8.0 * nu * -ux.min())),
-        "h_over_shock_thickness": float(h * np.sqrt(8.0 * nu * -ux.min()) / (4.0 * nu)),
+        # strongest shock: the steady profile u = -(a/2) tanh(a x / 4 nu) has the thickness 4 nu / a
+        "shock_jump_max": jump,
+        "shock_jump_time": float(res.snap_t[(res.snap_t >= T0 - 1e-9) & (res.snap_t <= T1 + 1e-9)][isnap]),
+        "shock_thickness_min": float(4.0 * nu / jump),
+        "h_over_shock_thickness": float(h * jump / (4.0 * nu)),
         "budget_ratio": float((res.eps_visc[sel].mean() + res.eps_conv[sel].mean()) / res.eps_in),
     }
     # spectral slopes in several ranges
@@ -377,6 +385,10 @@ def task_dns():
             selr = ref.t >= T0 - 1e-9
             entry["ke_ratio"] = float(res.ke[sel].mean() / ref.ke[selr].mean())
             entry["eps_ratio"] = float(res.eps_visc[sel].mean() / ref.eps_visc[selr].mean())
+            # moments of the velocity gradient (differences over one grid spacing) in the common fields
+            ga, gb = dg.gradient_moments(ref.snap_u[ia]), dg.gradient_moments(res.snap_u[ib])
+            entry.update(grad_skewness=gb["skewness"], grad_flatness=gb["flatness"],
+                         grad_skewness_ref=ga["skewness"], grad_flatness_ref=ga["flatness"], nfields=int(common_t.size))
             conv[other] = entry
             print(f"  convergence {other}: {entry}", flush=True)
     summary["convergence"] = conv
@@ -672,9 +684,15 @@ def les_statistics(name, refs: Reference):
     scal["budget_ratio"] = (scal["eps_visc"] + scal["eps_sgs"] + scal["eps_conv"]) / res.eps_in
     if cfg.model == "tke" and getattr(res, "snap_k", None) is not None and np.size(res.snap_k):
         # how often the SGS energy sits at its lower limit (1e-14), and its typical magnitude
-        ks = res.snap_k[res.snap_t >= T0 - 1e-9]
+        ks = res.snap_k[res.snap_t >= T0 - 1e-9].astype(np.float64)
         scal.update(ksgs_floor_frac=float(np.mean(ks <= 1.01e-14)), ksgs_median=float(np.median(ks)),
                     ksgs_snap_mean=float(np.mean(ks)), tke_advection=cfg.tke_advection)
+        # Budget of the SGS energy.  Transport and diffusion are in conservation form, so that the mean of
+        # k_s changes only by the production (equal to eps_sgs), the dissipation C_eps k^(3/2)/Delta and
+        # the energy that the lower limit adds where the transport term has made k_s negative.
+        ksgs_diss = cfg.ceps * float(np.mean(np.maximum(ks, 0.0) ** 1.5)) / cfg.delta
+        ksgs_rate = float(ks[-1].mean() - ks[0].mean()) / (T1 - T0)
+        scal.update(ksgs_diss=ksgs_diss, ksgs_limiter=ksgs_diss + ksgs_rate - scal["eps_sgs"])
     snaps = res.window(T0, T1)
     e, e_err = dg.mean_spectrum(snaps)
     arr.update(k=dg.wavenumbers(n), E=e, E_err=e_err)
@@ -691,6 +709,16 @@ def les_statistics(name, refs: Reference):
     wsel = res.snap_t >= T0 - 1e-9
     arr.update(amp_t=res.snap_t, amp=amp, amp_max=jump.max(axis=1))
     scal.update(shock_amp=float(amp[wsel].mean()), shock_amp_max=float(jump.max(axis=1)[wsel].mean()))
+    if cfg.model == "dsmag" and cfg.method == "fd":
+        # speed of the shocks relative to the grid, 2|c|/a, with the weight a^4 of the averages of the
+        # dynamic procedure
+        ratio, jumps = dg.shock_speed_ratio(snaps, 0.5 * float(np.sqrt(np.mean(snaps**2))))
+        if ratio.size:
+            w4 = jumps**4
+            scal.update(speed_ratio_median=dg.weighted_quantile(ratio, w4, 0.5),
+                        speed_ratio_q1=dg.weighted_quantile(ratio, w4, 0.25),
+                        speed_ratio_q3=dg.weighted_quantile(ratio, w4, 0.75),
+                        speed_ratio_below_half=float(w4[ratio < 0.5].sum() / w4.sum()))
     if cfg.model in ("dsmag", "dwl", "dgrad"):
         coef_s = np.interp(res.snap_t, res.t, res.coef_mean)
         scal["corr_coef_amp"] = float(np.corrcoef(coef_s[wsel], amp[wsel])[0, 1])

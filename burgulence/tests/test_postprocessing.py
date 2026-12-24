@@ -196,3 +196,38 @@ def test_khm_viscous_term_from_spectrum_matches_structure_function():
     assert forc0[0] == pytest.approx(-12.0 * eps_in * 1e-4, rel=1e-3)
     with pytest.raises(ValueError):
         dg.khm_third_order(r, 0.01, 1e-6, -0.75, 100)
+
+
+def test_jump_and_speed_of_a_moving_shock():
+    """A sawtooth with a single shock: jump, speed ratio and weighted quantile."""
+    n, amp, speed = 256, 0.8, 0.3
+    x = np.arange(n) * 2.0 * np.pi / n
+    # u = c + A*phi/pi on (-pi, pi]: one shock of jump 2A at phi = pi, moving at the speed c
+    u = speed + amp * (((x + np.pi) % (2.0 * np.pi)) - np.pi) / np.pi
+    i_shock = int(np.argmin(np.roll(u, -1) - np.roll(u, 1)))
+    jump = dg.jump_across(u, i_shock, cells=8, gap=2)
+    slope = 2.0 * amp / n
+    # the averages lie 2 + 4.5 cells from the shock on either side of it
+    assert jump == pytest.approx(2.0 * amp - slope * 13.0, abs=slope)
+
+    ratio, a = dg.shock_speed_ratio(u, threshold=0.5 * amp)
+    assert ratio.size == 1 and a.size == 1
+    assert a[0] == pytest.approx(2.0 * amp - slope * 6.0, abs=slope)
+    # the ratio of the sawtooth itself, 2|c|/(2A), to within the slope of the ramps over a few cells
+    assert ratio[0] == pytest.approx(speed / amp, rel=0.02)
+    # no shock above the threshold: nothing is returned
+    assert dg.shock_speed_ratio(u, threshold=4.0 * amp)[0].size == 0
+    # several snapshots are treated independently
+    ratio2, _ = dg.shock_speed_ratio(np.vstack([u, u - speed]), threshold=0.5 * amp)
+    assert ratio2.size == 2 and ratio2[1] == pytest.approx(0.0, abs=0.02)
+
+    values = np.array([3.0, 1.0, 2.0, 5.0, 4.0])
+    assert dg.weighted_quantile(values, np.ones(5), 0.5) == pytest.approx(np.median(values))
+    assert dg.weighted_quantile(values, np.ones(5), 0.3) == pytest.approx(2.0)
+    # all the weight on one value; a heavier value pulls the median towards it; the scale of the weights is immaterial
+    assert dg.weighted_quantile(values, np.array([0.0, 0.0, 1.0, 0.0, 0.0]), 0.5) == pytest.approx(2.0)
+    weights = np.array([1.0, 1.0, 1.0, 4.0, 1.0])
+    heavy = dg.weighted_quantile(values, weights, 0.5)
+    assert 3.0 < heavy <= 5.0
+    assert dg.weighted_quantile(values, 7.0 * weights, 0.5) == pytest.approx(heavy)
+    assert dg.weighted_quantile(values, weights, 0.0) == 1.0 and dg.weighted_quantile(values, weights, 1.0) == 5.0

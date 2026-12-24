@@ -30,28 +30,28 @@ We call these the fully conservative schemes FC2, FC4 and FC6. The divergence an
 the same stencils, which conserve momentum only, are available for comparison, and the viscous term
 uses central stencils of the same order. A Fourier pseudo-spectral method, with the products
 (including $|S|S$) dealiased by the $3/2$ rule \citep{Orszag1971,Canuto2006}, plays the role of an
-infinite-order scheme for the DNS and for LES with the Smagorinsky, dynamic Smagorinsky and dynamic
-Wong--Lilly closures. The fifth-order WENO scheme of \citet{Jiang1996} with global Lax--Friedrichs
-splitting is used without closure as an implicit LES; the small parameter of its smoothness
+infinite-order scheme for the DNS and for LES without a closure and with the Smagorinsky, dynamic
+Smagorinsky and dynamic Wong--Lilly closures. The fifth-order WENO scheme of \citet{Jiang1996} (WENO5)
+with global Lax--Friedrichs splitting is used without closure as an implicit LES; the small parameter of its smoothness
 indicators is scaled with $\max|u|^4$, since with the customary $10^{-6}$ the nonlinear weights would
 be switched off for the small velocities of this problem.
 
 \subsection{Discretisation of the SGS term}
 \label{sec:stencils}
 
-The SGS force $-\tfrac12\partial_x\tau$ involves two first derivatives. With the \emph{wide}
+The SGS force $F_{\rm sgs}=-\tfrac12\partial_x\tau$ involves two first derivatives. With the \emph{wide}
 (collocated) stencil the gradient, the stress and its divergence are evaluated at the nodes with the
 central difference of the scheme; for second order and a constant eddy viscosity this gives
 $\nu_t(u_{i+2}-2u_i+u_{i-2})/(4h^2)$. It is what applying one derivative routine twice produces, but it vanishes for the grid-scale mode
 $u_i\propto(-1)^i$: the SGS term neither sees nor damps the shortest resolved wave. With the
 \emph{compact} (staggered) stencil the gradient and the stress are evaluated at the mid-points,
-$S_{i+1/2}=(u_{i+1}-u_i)/h$ at second order and four- and six-point formulas at higher order, and the
-divergence is taken back to the nodes with the adjoint operator. For second order and constant eddy
+with $S_{i+1/2}=(u_{i+1}-u_i)/h$ at second order and with four- and six-point formulas at higher order,
+and the divergence is taken back to the nodes with the adjoint operator. For second order and constant eddy
 viscosity this is the three-point Laplacian, with maximum damping at the grid scale, and the energy
 removed by an eddy-viscosity closure, $\avg{\nu_tS_{i+1/2}^2}$, is non-negative exactly. In both
 variants the recorded SGS dissipation is the discrete quantity $-\avg{u\,F_{\rm sgs}}$, and the dynamic
-coefficients are computed from nodal quantities. The wide stencil is the baseline, as the literal
-translation of the reference procedure.
+coefficients are computed from nodal quantities. The wide stencil, the form that a
+straightforward implementation takes, is the baseline.
 
 \subsection{Time integration, forcing and test filters}
 \label{sec:time}
@@ -68,8 +68,8 @@ so that different grids are driven by different forces. We draw the Fourier coef
 $\hat\eta_k$ directly: each octave band $2^b\le k<2^{b+1}$ owns a random-number stream whose seed
 depends only on the master seed and on $b$, and a band is always drawn completely. Simulations that
 share the master seed and the time step are then driven by the same realisation on all wavenumbers
-that both resolve, and the force of an LES is the sharp truncation of the DNS force at $k_f=N/2-1$. By
-the ``one force, one solution'' property, an LES and the DNS, both started from rest, approximate the
+that they have in common, and the force of an LES is the sharp truncation of the DNS force at $k_f=N/2-1$. By
+the `one force, one solution' property, an LES and the DNS, both started from rest, approximate the
 same solution and can be compared point by point, without sampling noise from the force. The
 variability between realisations is assessed with four master seeds.
 
@@ -78,7 +78,7 @@ $\tf f_i=w\,f_{i-1}+(1-2w)f_i+w\,f_{i+1}$ with the trapezoidal weight $w=1/4$ or
 $w=1/6$, whose widths by the second moment are $\sqrt6\,h$ and $2h$ \citep{Lund1997}. The baseline, the
 trapezoidal filter with the nominal ratio $\alpha=2$, is widespread but inconsistent in this sense;
 the consistent alternatives, the Simpson filter with $\alpha=2$ and the trapezoidal filter with
-$\alpha=\sqrt6$, are examined in Section~\ref{sec:testfilter}. The Fourier solver can also use the sharp cut-off at $k_c/\alpha$.
+$\alpha=\sqrt6$, are examined in Section~\ref{sec:testfilter}. The Fourier solver can also use the sharp cut-off at the wavenumber $N/(2\alpha)$.
 
 \subsection{Software, campaign and diagnostics}
 \label{sec:software}
@@ -93,8 +93,7 @@ DNS.
 \centering
 \caption{The simulation campaign. FC$p$: fully conservative scheme of order $p$; closures: none (N),
 Smagorinsky (S), dynamic Smagorinsky (DS), dynamic Wong--Lilly (DWL), Deardorff (TKE), gradient (G),
-dynamic mixed (DM). Unless noted: wide SGS stencil, trapezoidal test filter with $\alpha=2$, RK4,
-forcing seed~1.}
+dynamic mixed (DM). Unless noted: wide SGS stencil, trapezoidal test filter ($\alpha=2$), RK4, seed~1.}
 \label{tab:campaign}
 \footnotesize
 \begin{tabular}{@{}p{3.1cm}p{12.4cm}r@{}}
@@ -105,14 +104,14 @@ Reference DNS & $N=8192$: FC4 with four forcing seeds; FC2, FC6 and Fourier with
   $N=16384$: FC4, same forced band as $N=8192$ & 8 \\
 Baseline LES, $N=512$ & \{FC2+AB2, FC2+RK4, FC4+RK4, FC6+RK4\} $\times$ \{N, S, DS, DWL, TKE, DM\}; FC4 with G;
   Fourier with N, S, DS, DWL (cut-off test filter) and DS (trapezoidal) & 30 \\
-Convective form & FC4 stencils in divergence and advective form $\times$ \{N, DS\} & 4 \\
+Convective form & fourth-order stencils in divergence and advective form $\times$ \{N, DS\} & 4 \\
 Compact SGS stencil & \{FC2, FC4\} $\times$ \{S, DS, DWL, TKE, DM\} & 10 \\
-Transport of $k_s$ & FC4 $\times$ TKE with first-order upwind transport of $k_s$, wide and compact stencil & 2 \\
+Transport of $k_s$ & FC4 $\times$ TKE with first-order upwind transport of $k_s$: both stencils, $C_k=0.1$ and $0.25$ & 4 \\
 Test filter & FC4 $\times$ \{DS, DWL, DM\} $\times$ \{Simpson with $\alpha=2$, trapezoidal with $\alpha=\sqrt6$\} & 6 \\
 Model constants & FC4: Smagorinsky with $\Cs=0.1,\,0.2,\dots,0.6$; Deardorff with $C_k=0.25$, wide and compact stencil & 8 \\
-Resolution & $N=64,128,256,1024,2048$: FC4 $\times$ six closures; FC2 $\times$ \{N, DS\} & 40 \\
+Resolution & $N=64,128,256,1024,2048$: FC4 $\times$ \{N, S, DS, DWL, TKE, DM\}; FC4 $\times$ DS (compact); FC2 $\times$ \{N, DS\} & 45 \\
 Implicit LES & WENO5 without closure, $N=64,\dots,2048$ & 6 \\
-Forcing realisation & seeds 2--4: FC4 $\times$ six closures at $N=128$ and $512$ & 36 \\
+Forcing realisation & seeds 2--4: FC4 $\times$ \{N, S, DS, DWL, TKE, DM\} at $N=128$ and $512$ & 36 \\
 Forcing exponent & $\beta=-\tfrac12,-1,-\tfrac32$: DNS ($N=8192$) and LES ($N=512$; N, DS, DWL) & 12 \\
 Synchronisation & random initial condition, forcing seed 1: DNS; LES with N and DS & 3 \\
 \midrule
@@ -122,14 +121,16 @@ Total & & \val{campaign.nruns} \\
 \end{table}
 
 \label{sec:diagnostics}Every $1000$ steps ($0.1$ time units) the energy, its budget and the velocity
-are stored, and statistics are taken over $100\le t\le200$, from $1001$ fields. The budget is recorded
-as the resolved viscous dissipation $\epsnu=-\nu\avg{u\,\delta^2u}$, the SGS dissipation
+are stored, and statistics are taken over $100\le t\le200$, from $1001$ fields ($501$ for the forcing exponents other
+than $-3/4$ and $101$ for the DNS on $16384$ points). The budget is recorded
+as the resolved viscous dissipation $\epsnu=-\nu\avg{u\,\delta^2u}$, with $\delta^2$ the discrete second
+derivative, the SGS dissipation
 $\epssgs=-\avg{u\,F_{\rm sgs}}$ and the energy removed by the convective scheme, which vanishes for the
-FC schemes. Each DNS field is filtered and sampled on the LES grid, unless stated otherwise with the
-sharp cut-off that retains $|k|<N/2$, the filter implied by the truncation of the force. With
+FC schemes. Each DNS field is filtered (unless stated otherwise, with the sharp cut-off that retains
+$|k|<N/2$, the filter implied by the truncation of the force) and sampled on the LES grid. With
 $\tilde u$ the filtered DNS field, the measures, averaged over the window, are the relative pointwise
 error $e_u=\|u-\tilde u\|_2/\|\tilde u\|_2$ and the correlation coefficient $\rho$ of $u$ and
 $\tilde u$; the energy ratio $K^R/K^R_{\rm DNS}$; the spectral error
 $e_E=\big\langle[\log_{10}E(k)-\log_{10}E_{\rm DNS}(k)]^2\big\rangle_k^{1/2}$ over $1\le k\le N/2-1$
-($e_E=0.1$ is a typical factor of $1.26$); the skewness $\mathrm{Sk}$ and the flatness of the resolved
-gradient; and the total variation $\sum_i|u_{i+1}-u_i|$, which is sensitive to grid-scale oscillations.
+($e_E=0.1$ corresponds to a typical factor of $1.26$); the skewness $\mathrm{Sk}$ and the flatness of the resolved
+gradient; and the total variation $\sum_i|u_{i+1}-u_i|$, a measure of grid-scale oscillations.

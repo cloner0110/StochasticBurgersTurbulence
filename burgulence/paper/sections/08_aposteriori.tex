@@ -3,8 +3,7 @@
 
 The two baseline configurations on $N=512$ points are FC2 with AB2 and FC4 with RK4, each without a
 closure and with the Smagorinsky ($\Cs=0.16$), dynamic Smagorinsky, dynamic Wong--Lilly, Deardorff and
-dynamic mixed models, driven by the forcing realisation of the reference DNS restricted to the
-wavenumbers of the LES grid. All twelve runs remained stable to $t=200$
+dynamic mixed models, driven by the force of the reference DNS truncated to the LES grid. All twelve runs remained stable to $t=200$
 (Table~\ref{tab:les-baseline}).
 
 \begin{table}[t]
@@ -33,8 +32,8 @@ standard deviation in time of $\Cs^2$, $\Cwl$ and $C$ of \eqref{eq:mixed}).}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{les_zoom}
-\caption{The neighbourhood of the strongest shock at $t=200$ (17 points of the LES grid) for the six
-baseline closures.}
+\caption{The neighbourhood of the strongest shock at $t=200$ (17 points of the LES grid) in the six
+baseline runs with each scheme.}
 \label{fig:les-zoom}
 \end{figure}
 
@@ -43,10 +42,11 @@ the positions of the shocks (Figure~\ref{fig:les-fields}); the differences are a
 a closure the solution carries grid-scale oscillations whose amplitude is a sizeable fraction of the
 shock amplitudes, and the dynamic Smagorinsky model removes most of them. The close-up of the
 strongest shock shows where the remaining error resides (Figure~\ref{fig:les-zoom}). In the filtered
-DNS the shock occupies one to two cells. Without a closure, and with the Smagorinsky and Deardorff
-models at their standard constants, it is followed by an oscillation that in the FC2 runs is as large
-as the shock itself. The three dynamic models capture the shock over one to two cells, with an
-undershoot behind it and a damped wave of three to four grid spacings in length; FC4 reduces both
+DNS the shock occupies one to two cells. Without a closure it is surrounded by oscillations that in the
+FC2 run are as large as the shock itself, and with the Smagorinsky model at its standard constant the
+undershoot behind it is nearly as large. The Deardorff model and the three dynamic models capture the
+shock over one to two cells, with a smaller undershoot behind it and a damped oscillation that extends
+over a few grid spacings; FC4 reduces both
 (Section~\ref{sec:wave-train}).
 
 In all measures of the velocity field and for both schemes the closures fall into two groups
@@ -72,56 +72,58 @@ filtered DNS, in per cent of the time mean of the latter.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{les_spectra}
-\caption{Energy spectra averaged over $100\le t\le200$ and their ratio to the spectrum of the DNS.}
+\caption{Energy spectra averaged over $100\le t\le200$ and their ratio to that of the DNS
+(for $k>12$ averaged over logarithmic bands).}
 \label{fig:les-spectra}
 \end{figure}
 
 All runs reproduce the slow variations of the energy, which are imposed by the forcing of the largest
 scales (Figure~\ref{fig:les-energy}). Without a closure the energy is too high throughout, on average
-by \val{les512_fd4rk4_none.kepct}\,\% (FC4) and \val{les512_fd2ab2_none.kepct}\,\% (FC2), because energy that should leave
+by $\val{les512_fd4rk4_none.kepct}\,\%$ (FC4) and $\val{les512_fd2ab2_none.kepct}\,\%$ (FC2), because energy that should leave
 through the cut-off accumulates in the smallest resolved scales until the molecular viscosity can
 remove it; the Smagorinsky and Deardorff models reduce the excess by a fifth to two fifths. With the
 dynamic Smagorinsky and dynamic mixed models the mean energy is within about one per cent of that of
-the filtered DNS with FC4 and three per cent with FC2, and the root-mean-square difference of the
-unit-interval averages over the whole run is \val{les512_fd4rk4_dsmag.keblock}\,\% and
-\val{les512_fd4rk4_dgrad.keblock}\,\% of the mean (FC4). The dynamic Wong--Lilly model is the only
+the filtered DNS with FC4 and three to four per cent above it with FC2, and the root-mean-square difference of the
+unit-interval averages over the whole run is $\val{les512_fd4rk4_dsmag.keblock}\,\%$ and
+$\val{les512_fd4rk4_dgrad.keblock}\,\%$ of the mean (FC4). The dynamic Wong--Lilly model is the only
 closure that removes too much energy: with FC4 its resolved energy is below the reference on average
-and falls below it from $t\approx60$ on, when the energy and the shock amplitudes are largest.
+and, almost without interruption, from $t\approx53$ on.
 
 \label{sec:les-spectra}The spectra locate the excess energy (Figure~\ref{fig:les-spectra}). Up to
-$k\approx30$ all runs agree with the DNS, except that without a closure the energy of individual low
-wavenumbers falls to \val{les512_fd2ab2_none.spec.rlowmin} (FC2) and
-\val{les512_fd4rk4_none.spec.rlowmin} (FC4) of that of the DNS: the error of the small scales reaches
-the large ones. Beyond $k\approx30$ the spectra of the runs without a closure and with fixed constants
+$k\approx20$ the runs with dynamic closures stay within some $10\,\%$ of the DNS. Without a closure the
+energy of individual low wavenumbers falls to \val{les512_fd2ab2_none.spec.rlowmin} (FC2) and
+\val{les512_fd4rk4_none.spec.rlowmin} (FC4) of that of the DNS, and with the fixed constants to
+\val{les512_fd2ab2_smag.spec.rlowmin} to \val{les512_fd2ab2_tke.spec.rlowmin} (FC2) and
+\val{les512_fd4rk4_smag.spec.rlowmin} (FC4): the error of the small scales reaches the large ones. Beyond $k\approx30$ the spectra of the runs without a closure and with fixed constants
 leave the $k^{-3/2}$ range and flatten. At half the cut-off wavenumber ($k=128$) the FC4 spectrum is
 too high by factors of \val{les512_fd4rk4_none.spec.rhalf} (no closure),
 \val{les512_fd4rk4_smag.spec.rhalf} (Smagorinsky) and \val{les512_fd4rk4_tke.spec.rhalf} (Deardorff),
 and at the last resolved wavenumber by \val{les512_fd4rk4_none.spec.rkc},
 \val{les512_fd4rk4_smag.spec.rkc} and \val{les512_fd4rk4_tke.spec.rkc}: since the convective scheme
 conserves energy, the nonlinear term cannot remove what the closure fails to remove. With the dynamic
-Smagorinsky model and FC4 the spectrum stays within 25\,\% of that of the DNS up to
+Smagorinsky model and FC4 the spectrum stays within $25\,\%$ of that of the DNS up to
 $k=\val{les512_fd4rk4_dsmag.spec.k25}$, nearly two thirds of the resolved range, and exceeds it by a
 factor of \val{les512_fd4rk4_dsmag.spec.rkc} at the cut-off ($e_E=\val{les512_fd4rk4_dsmag.speclow}$
 over the lower half of the wavenumbers and \val{les512_fd4rk4_dsmag.spechigh} over the upper half);
 with FC2 the departure begins at $k=\val{les512_fd2ab2_dsmag.spec.k25}$. The dynamic mixed model gives
 nearly the same spectrum. That of the dynamic Wong--Lilly model falls \emph{below} the DNS at
 intermediate wavenumbers, to \val{les512_fd4rk4_dwl.spec.rmin} of the DNS value at
-$k\approx\val{les512_fd4rk4_dwl.spec.kmin}$ with FC4, and rises above it only close to the cut-off, the
-signature of an eddy viscosity that is uniform in space. A pile-up of energy near the cut-off remains
+$k\approx\val{les512_fd4rk4_dwl.spec.kmin}$ with FC4, and rises above it only over the last third of the
+resolved wavenumbers, the signature of an eddy viscosity that is uniform in space. A pile-up of energy near the cut-off remains
 in all runs; it is the spectral image of the oscillations behind the shocks, and the reason why the
-pointwise error of the best runs is still about 20\,\%.
+pointwise error of the best runs is still about $20\,\%$.
 
 \subsection{Energy budget and gradient statistics}
 \label{sec:les-budget}
 
-In the DNS \val{dnsflux.512.fluxfrac}\,\% of the energy injected into the resolved scales crosses the
-cut-off of the baseline grid and \val{dnsflux.512.dissfrac}\,\% is dissipated by viscosity in the
+In the DNS $\val{dnsflux.512.fluxfrac}\,\%$ of the energy injected into the resolved scales crosses the
+cut-off of the baseline grid and $\val{dnsflux.512.dissfrac}\,\%$ is dissipated by viscosity in the
 resolved range (Table~\ref{tab:dns-cutoff}). The dynamic models come close to this division, whereas
 the Smagorinsky model with $\Cs=0.16$ and the Deardorff model supply a third to a half of what is
-required with FC4 and less with FC2 (Table~\ref{tab:les-baseline}; the two fractions add up to \val{les512_fd4rk4_dsmag.budget}
-and not to one, because the injection realised in the window and the change of the energy over the
+required with FC4 and less with FC2 (Table~\ref{tab:les-baseline}; the two fractions add up to $0.97$ to $0.99$,
+\val{les512_fd4rk4_dsmag.budget} for the dynamic Smagorinsky model with FC4, and not to one, because the injection realised in the window and the change of the energy over the
 window each differ from their expectation by a few per cent). The gradient model without an
-eddy-viscosity part, run with FC4 only, supplies \val{les512_fd4rk4_grad.sgsfrac}\,\% of the injection,
+eddy-viscosity part, run with FC4 only, supplies $\val{les512_fd4rk4_grad.sgsfrac}\,\%$ of the injection,
 and its error, $e_u=\val{les512_fd4rk4_grad.err}$, is hardly smaller than that of the run without a
 closure.
 
@@ -146,43 +148,48 @@ DNS has \val{les.ref.flat}.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{les_coefficients}
-\caption{Dynamic coefficients in the baseline LES: (a--c)~values at every sampling time (thin lines) and
-averages over five time units (thick lines), with the single-shock fixed points of
-Section~\ref{sec:dyn-shock} and, in (c), the effective shock amplitude \eqref{eq:aeff} of the
-fourth-order run; (d)~all fields with $t\ge5$.}
+\caption{Dynamic coefficients in the baseline LES: (a--c)~averages over $0.1$ (thin lines) and five time units (thick lines), in (a,b) with the single-shock fixed points of
+Section~\ref{sec:dyn-shock} (dashed) and in (c) with $\theta\,a_{\rm eff}h^{-1/3}$ for the effective
+amplitude \eqref{eq:aeff} of the FC4 run and its mean $\theta=\val{les512_fd4rk4_dwl.theta}$ (dotted);
+(d)~$\Cwl$ against $a_{\rm eff}$ in all fields with $t\ge5$, with the same relation for the fixed point
+$\theta^*=\val{shock.fd4_trap.theta}$ (dashed) and for the mean $\theta$ (dotted).}
 \label{fig:les-coefficients}
 \end{figure}
 
 Figure~\ref{fig:les-coefficients} shows the histories of the three dynamic coefficients
 (Table~\ref{tab:les-baseline}); four observations are recorded here and explained in
 Section~\ref{sec:shock}. \emph{(i) The Smagorinsky coefficient is large.} After a transient of about
-ten time units it settles at $\Cs=\val{les512_fd4rk4_dsmag.cs}$ with FC4 and
-\val{les512_fd2ab2_dsmag.cs} with FC2, an eddy viscosity \val{les512_fd4rk4_dsmag.nutfac} and
-\val{les512_fd2ab2_dsmag.nutfac} times that of $\Cs=0.16$; it was never negative, so that the clipping
-was not active. A priori the dynamic procedure returned \val{ap.box_fd4.512.cs2dyn} and
-\val{ap.box_fd2.512.cs2dyn}. \emph{(ii) The coefficient depends on the scheme.} It is
-\val{les.dsmag.orderratio} times larger with FC2 than with FC4, although the flow, the grid, the filter
+ten time units it varies slowly; its mean over the statistics window is $\Cs=\val{les512_fd4rk4_dsmag.cs}$
+with FC4 and \val{les512_fd2ab2_dsmag.cs} with FC2, an eddy viscosity \val{les512_fd4rk4_dsmag.nutfac} and
+\val{les512_fd2ab2_dsmag.nutfac} times that of $\Cs=0.16$; after the first time unit it was never negative, so
+that the clipping was not active. A priori the dynamic procedure returned
+$\Cs=\val{ap.box_fd4.512.csdyn}$ and \val{ap.box_fd2.512.csdyn}
+($\Cs^2=\val{ap.box_fd4.512.cs2dyn}$ and \val{ap.box_fd2.512.cs2dyn}). \emph{(ii) The coefficient depends
+on the scheme.} $\Cs^2$ is \val{les.dsmag.orderratio} times larger with FC2 than with FC4, although the flow, the grid, the filter
 width and the test filter are the same. \emph{(iii) The mixed model returns a smaller coefficient and
 the same solution.} The coefficient of its Smagorinsky part is lower than that of the dynamic
 Smagorinsky model by \val{les.mixdiff.fd4} (FC4) and \val{les.mixdiff.fd2} (FC2), close to the
-$1/24=0.042$ of \eqref{eq:mixed-identity}, its history is a shifted copy of that of the Smagorinsky
-coefficient, and the solutions of the two models are correspondingly close in every measure. In the
+$1/24=0.042$ of \eqref{eq:mixed-identity}; its history is a shifted copy of that of the Smagorinsky
+coefficient; and the solutions of the two models are correspondingly close in every measure. In the
 compressions the gradient term is thus compensated by the dynamic procedure. In the expansions, where
 it acts as a negative eddy viscosity with $\Cs^2=-1/24$, the sum of the two parts corresponds to
 $\Cs^2\approx\val{les.mixexp.fd4}$: the mixed model as used here does not return energy to the
-resolved scales, it is merely about half as dissipative as the dynamic Smagorinsky model where the
+resolved scales; it is merely about half as dissipative as the dynamic Smagorinsky model where the
 flow expands. \emph{(iv) The Wong--Lilly coefficient is not a constant.} Its standard deviation in
-time is \val{les512_fd4rk4_dwl.coefcv}\,\% of its mean, against \val{les512_fd4rk4_dsmag.coefcv}\,\% for
+time is $\val{les512_fd4rk4_dwl.coefcv}\,\%$ of its mean, against $\val{les512_fd4rk4_dsmag.coefcv}\,\%$ for
 the Smagorinsky coefficient, and within the statistics window it varies between
 $\val{les512_fd4rk4_dwl.coefpmin}\times10^{-2}$ and $\val{les512_fd4rk4_dwl.coefpmax}\times10^{-2}$. The
 variations follow the amplitude of the shocks that are present: the correlation between $\Cwl(t)$ and
-the effective amplitude $a_{\rm eff}(t)$ of \eqref{eq:aeff}, evaluated from the velocity jumps over two
-cells of the LES field, is \val{les512_fd4rk4_dwl.corramp} with FC4 and \val{les512_fd2ab2_dwl.corramp}
-with FC2, whereas it is \val{les512_fd4rk4_dsmag.corramp} for the Smagorinsky coefficient. The ratio
-$\theta=\Cwl h^{1/3}/a_{\rm eff}$ is
-$\val{les512_fd4rk4_dwl.thetaeff}\pm\val{les512_fd4rk4_dwl.thetaeffstd}$, compared with
+the effective amplitude $a_{\rm eff}=\sum_ja_j^3/\sum_ja_j^2$ of the shocks present
+(\eqref{eq:aeff} in Section~\ref{sec:wl-shock}), evaluated from the velocity jumps over two cells of the
+LES field, is \val{les512_fd4rk4_dwl.corramp} with FC4 and \val{les512_fd2ab2_dwl.corramp}
+with FC2, whereas it is \val{les512_fd4rk4_dsmag.corramp} for the Smagorinsky coefficient. The instantaneous
+ratio $\theta=\Cwl h^{1/3}/a_{\rm eff}$ is
+$\val{les512_fd4rk4_dwl.thetaeff}\pm\val{les512_fd4rk4_dwl.thetaeffstd}$ (\val{les512_fd4rk4_dwl.theta}
+from the mean values, as in the tables), compared with
 $\theta^*=\val{shock.fd4_trap.theta}$ for one shock (Section~\ref{sec:wl-shock}). The highest values
-of the coefficient, near $t=64$ and $t=83$, coincide with the maxima of the effective amplitude, and
-this is when the resolved energy of this model falls below the reference.
+of the coefficient, near $t=64$ and $t=82$, coincide with the maxima of the effective amplitude, and
+the deficit of resolved energy of this model follows the coefficient (their correlation over unit
+intervals is $\val{les512_fd4rk4_dwl.corrke}$).
 
 

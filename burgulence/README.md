@@ -15,12 +15,12 @@ Burgers turbulence.
 
 ## Main findings of the study
 
-The manuscript ([`paper/main.pdf`](paper/main.pdf)) compares 153 coarse simulations on
+The manuscript ([`paper/main.pdf`](paper/main.pdf)) compares 160 coarse simulations on
 64 to 2048 points with a DNS on 8192 points that is driven by the same
 realisation of the force, and explains the results by an analysis of a single
 shock.
 
-* The transfer of energy to the subgrid scales is confined to the shocks, and
+* The transfer of energy to the subgrid scales is concentrated in the shocks, and
   an LES of this flow is a shock-capturing computation. The Smagorinsky
   constant that dissipates the energy of a shock is 0.29 for a resolved
   filtered shock and 0.5 to 0.7 on a grid of the filter width; the customary
@@ -29,7 +29,8 @@ shock.
   coefficient is the fixed point at which a shock is spread over one grid
   spacing: a number set by the difference stencil and the test filter
   (C_s^2 = 0.169, 0.149, 0.145 for orders two, four and six), not by an
-  inertial range. The simulations return these values to within 14 %.
+  inertial range. The simulations return these values to within 14 % on
+  512 points and to within 21 % over all resolutions and forcing exponents.
 * The numerical method matters more than the choice among the dynamic
   closures: on 512 points the order of the scheme changes the pointwise error
   by 18 to 34 %, the stencil of the SGS term by 22 % and the test filter by
@@ -38,10 +39,12 @@ shock.
 * A static Smagorinsky model with a constant of 0.4 to 0.5 performs like the
   dynamic model, so that the model with the standard constant is a weak
   baseline for new closures.
-* A fifth-order WENO scheme without a closure has the smallest pointwise error
-  on coarse grids but removes most of the small-scale energy; the dynamic
-  Smagorinsky model is as accurate on 512 points and more accurate on finer
-  grids, and its spectrum is closer to that of the DNS at every resolution.
+* On coarse grids a fifth-order WENO scheme without a closure has a smaller
+  pointwise error than any closure discretised with the wide stencil, but it
+  removes most of the small-scale energy. With the compact stencil the dynamic
+  Smagorinsky model is more accurate on every grid (by 13 to 58 %), with the
+  wide stencil from 512 points, and its spectrum is closer to that of the DNS
+  at every resolution.
 
 ## What is in the package
 
@@ -121,8 +124,8 @@ SGS stencil and the deterministic verification case (Moin's Example 6.8) are in
 ## Reproducing the results of the paper
 
 All scripts are in [`experiments/`](experiments/). The complete campaign
-(165 simulations, among them eleven on 8192 points and one on 16384) took
-about 14 core hours with Numba.
+(172 simulations, among them eleven on 8192 points and one on 16384) took
+about 15 core hours with Numba.
 
 ```bash
 python experiments/campaign.py list '*'             # all runs and their state
@@ -152,8 +155,8 @@ already started; `--reverse` starts with the cheapest runs.
 
 The plotting conventions are defined once, in `experiments/common.py`: 8 pt
 sans-serif lettering, boxed axes with inward ticks, a dotted grid, one colour
-and marker per closure in all figures (filled symbols for the wide SGS stencil
-and for LES, open symbols for the compact stencil and for a priori values),
+and marker per closure in all figures (where one panel shows both stencils of
+the SGS term, filled symbols mark the wide and open symbols the compact one),
 keys outside the plot where there is room, and a roman sub-caption under every
 panel. Every figure is drawn at its final size, the text width of the
 manuscript (`WIDTH = 6.85` inches in `experiments/make_figures.py`), and is

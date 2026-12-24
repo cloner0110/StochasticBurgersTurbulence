@@ -1,114 +1,120 @@
-\section{Discussion and conclusions}
+\section{Conclusions}
 \label{sec:discussion}
 
-We have re-examined a widely used test problem for subgrid-scale closures, the one-dimensional Burgers
-equation driven by a random force with a power-law spectrum, with a reference DNS on $8192$ points,
-$\val{campaign.nles}$ coarse simulations driven by the same realisations of the force, and an analysis
-of an isolated shock. The findings are the following.
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=3pt,parsep=0pt]
-\item \emph{The subgrid problem of this flow is a shock-capturing problem.} In the filtered DNS one per
-cent of the grid points carry $\val{ap.box.diss1}\,\%$ of the transfer to the subgrid scales, the
-transfer is one-signed there, and the exact stress has the Smagorinsky form. The Smagorinsky closure
-therefore correlates with the exact stress at the level of $\val{ap.box_fd4.512.corr.stress.smag}$ and
-with the exact transfer at $\val{ap.box_fd4.512.corr.transfer.smag}$ to
-$\val{ap.cut_spec.512.corr.transfer.smag}$, far above the levels known from three-dimensional
+This study set out to establish what the stochastically forced Burgers equation tests when it is used
+as a benchmark for subgrid-scale closures. DNS on $8192$ points and $\val{campaign.nles}$ LES driven
+by the same realisations of the force were compared point by point, and the observations were traced
+to the behaviour of each closure at an isolated shock.
+
+The subgrid problem of this flow is one of shock capturing. In the filtered DNS one per cent of the
+grid points carry $\val{ap.box.diss1}\,\%$ of the transfer to the subgrid scales; the transfer is
+one-signed there and the exact stress has the Smagorinsky form, so that the Smagorinsky closure
+correlates with the exact stress at the level of $\val{ap.box_fd4.512.corr.stress.smag}$ and with the
+exact transfer at $\val{ap.box_fd4.512.corr.transfer.smag}$ to
+$\val{ap.cut_spec.512.corr.transfer.smag}$, far above the levels of three-dimensional
 turbulence. Backscatter is frequent but weak, and the mixed model, which could represent it, arrives
-at the solution of the purely dissipative Smagorinsky model. The closure of such an LES is an
-artificial viscosity in the sense of \citet{VonNeumann1950}.
-\item \emph{Constants calibrated for three-dimensional turbulence are too small.} The argument of
-\citet{Lilly1967}, applied to a field of shocks instead of a $k^{-5/3}$ spectrum
-(Appendix~\ref{app:step}), gives $\Cs=1/\sqrt{12}\approx0.29$ for any filter width if the gradient is
-evaluated exactly, and $0.5$ to $0.7$ if it is taken by central differences on a grid whose spacing
-equals the filter width. The static model performs best with $\Cs$ between $0.4$ and $0.6$, and the
-dynamic procedure settles at $\Cs=\val{les512_fd6rk4_dsmag.cs}$ to $\val{les512_fd2rk4_dsmag.cs}$,
-depending on the order of the scheme. With $\Cs=0.16$, or with the Deardorff model and its standard
-constants, which is equivalent to $\Cs=0.19$ here, the eddy viscosity is four to six times smaller
-than the one that the dynamic procedure selects: the closure carries
+at the solution of the purely dissipative Smagorinsky model. The closure is thus an artificial
+viscosity in the sense of \citet{VonNeumann1950}, for which constants calibrated for three-dimensional
+turbulence are too small. The argument of \citet{Lilly1967}, applied to a field of shocks
+(Appendix~\ref{app:step}), gives $\Cs=1/\sqrt{12}\approx0.29$ if the gradient is evaluated exactly and
+$0.5$ to $0.7$ if it is taken by central differences; the static model performs best with
+$\Cs$ between $0.4$ and $0.6$, depending on the measure, and the dynamic procedure settles at
+$\Cs=\val{les512_fd6rk4_dsmag.cs}$ to $\val{les512_fd2rk4_dsmag.cs}$. With $\Cs=0.16$, or with the
+Deardorff model and its standard constants ($\Cs=0.19$ in local equilibrium), the eddy viscosity is
+four to eight times smaller: in the baseline LES the closure carries
 $\val{les512_fd4rk4_smag.sgsfrac}$ to $\val{les512_fd4rk4_tke.sgsfrac}\,\%$ of the dissipation, where
-$\val{dnsflux.512.fluxfrac}\,\%$ of the energy crosses the cut-off in the DNS, and the LES is only
-moderately better than a simulation without closure; with a suitable constant both closures perform
-like the dynamic models. Constants obtained from this problem say nothing about three-dimensional
-turbulence, and the Smagorinsky model with $\Cs=0.16$ is a weak baseline, which a new closure can
-outperform merely by being more dissipative.
-\item \emph{The dynamic procedure is a self-calibrating artificial viscosity.} A discontinuity has no
-scale and looks the same at the grid-filter and test-filter levels, so that the coefficient is a pure
-number fixed by the difference stencil and the test filter; coupled to the solution, the procedure settles at the coefficient for which a shock is spread over one grid spacing.
-This fixed point, which contains no adjustable parameter, reproduces the coefficients of the
-turbulent simulations to within $\val{shockcmp.les.maxdev}\,\%$, with their dependence on the order of
-the scheme ($\Cs^2=\val{les512_fd2rk4_dsmag.coef}$, $\val{les512_fd4rk4_dsmag.coef}$ and
-$\val{les512_fd6rk4_dsmag.coef}$ for FC2, FC4 and FC6, a change of $\val{sens.orderfac}\,\%$), on the
-stencil of the SGS term ($\val{sens.stagfac}\,\%$) and on the test filter (a factor of
-$\val{sens.filterfac}$). The value $\Cs^2\approx0.16$ of the dynamic Smagorinsky model in this problem
-is a property of the discretisation and not of an inertial range, and it is not an optimum: with the
-wide stencil a larger static coefficient gives smaller errors.
-\item \emph{The three dynamic closures are nearly equivalent, for identifiable reasons.} In compression
-the gradient model is a Smagorinsky model, so that the dynamic mixed model returns a coefficient lower
-by $1/24$ and the same solution. The dynamic Wong--Lilly model, whose scaling is that of an inertial
-range and not of a shock, compensates through a coefficient that is proportional to the amplitude of
-the strongest shocks, varies in time by a factor of eight and changes with the resolution; its eddy
-viscosity, uniform in space, smears the weaker shocks. A dynamic procedure corrects the magnitude of a
-model with an unsuitable scaling, not its distribution in space.
-\item \emph{The numerical method matters more than the choice among adequate closures.} Since the
-closure acts at the scale of the grid, the closure \emph{is} its discretisation. With an
-energy-conserving scheme, raising the order from two to four lowers the pointwise error of the
-dynamic models by a quarter to a third, and a compact discretisation of the SGS term by a further
-fifth to a quarter, independently; the same closure discretised in two ways differs more than
-different closures discretised in the same way. The test filter changes the error by up to
+$\val{dnsflux.512.fluxfrac}\,\%$ of the energy crosses the cut-off in the DNS, and the pointwise error
+is a fifth to a quarter below that of a simulation without closure, against more than a half for the
+dynamic models. With a suitable constant the Smagorinsky model performs like the dynamic models, and
+the Deardorff model nearly so.
+
+The dynamic procedure acts in this flow as a self-calibrating artificial viscosity. A discontinuity
+has no scale and looks the same at the grid-filter and test-filter levels, so that the coefficient is
+a pure number fixed by the difference stencil and the test filter; coupled to the solution, the
+procedure settles at the coefficient for which a shock is spread over one grid spacing. This fixed
+point, which contains no adjustable parameter, reproduces the coefficients of the dynamic Smagorinsky
+model in the turbulent simulations to within $\val{shockcmp.les.maxdev}\,\%$ on $512$ points and
+$\val{shockcmp.les.maxdevall}\,\%$ at all resolutions and forcing exponents, with their dependence on
+the order of the scheme ($\Cs^2=\val{les512_fd2rk4_dsmag.coef}$, $\val{les512_fd4rk4_dsmag.coef}$ and
+$\val{les512_fd6rk4_dsmag.coef}$ for FC2, FC4 and FC6, the first two differing by
+$\val{sens.orderfac}\,\%$) and on the test filter (a factor of $\val{sens.filterfac}$); the dependence
+on the stencil of the SGS term ($\val{sens.stagfac}$ to $\val{sens.stagfac2}\,\%$) is reproduced by
+simulations of a single shock, where it stems from the short waves that a central scheme leaves behind
+a moving discontinuity. The value $\Cs^2\approx0.16$ of the dynamic Smagorinsky model in this problem
+is therefore a property of the discretisation and not of an inertial range, and it is not an optimum:
+with the wide stencil a larger static coefficient gives smaller errors. The three dynamic closures are
+nearly equivalent for the same reason. In compression the gradient model is a Smagorinsky model, so
+that the dynamic mixed model returns a coefficient lower by $1/24$ and the same solution. The dynamic
+Wong--Lilly model, whose scaling is that of an inertial range, compensates through a coefficient that
+is proportional to the amplitude of the strongest shocks, varies in time by a factor of eight and
+changes with the resolution, while its eddy viscosity, uniform in space, smears the weaker shocks: a
+dynamic procedure corrects the magnitude of a model with an unsuitable scaling, not its distribution
+in space.
+
+Because the closure acts at the scale of the grid, it cannot be separated from its discretisation.
+With an energy-conserving scheme, raising the order from two to four lowers the pointwise error of the
+dynamic models by a quarter to a third, and a compact discretisation of the SGS term lowers it by a
+further fifth to a quarter, independently: by this measure the same closure discretised in two ways
+differs more than different dynamic closures discretised in the same way, whereas the spectral error
+separates the closures as much as the discretisations. The test filter changes the error by up to
 $\val{sens.filtererr.max}\,\%$, the time-integration scheme not at all, and non-conservative forms of
-the convective term fail with or without a closure. That numerical errors rival the SGS term when
-the filter width equals the grid spacing is known for the Navier--Stokes equations
-\citep{Ghosal1996,Kravchenko1997,Chow2003,Meyers2003,Vire2009}; here, with no separation at all
-between the shocks and the grid, rankings of closures cannot be transferred from one code to
-another unless the numerical method is the same, down to the stencil of the SGS term and the test
-filter.
-\item \emph{The comparison can be made pointwise.} Since perturbations of a solution decay, an LES
-driven by the force of the DNS from the same initial state can be compared with the filtered DNS field
-by field. This removes the statistical uncertainty, which for the kinetic energy amounts to
-$\val{dnsseeds.kecv}\,\%$ between realisations over the present averaging window, and makes
-differences of a few per cent between closures significant (the resolved energy of the dynamic models
-differs from the reference by $\val{sens.dynke.maxdev}\,\%$ at most). The property is special to this
-problem: the closures are not tested for their effect on a chaotic dynamics.
-\item \emph{Capturing the shocks is not the whole task.} On grids whose spacing is some seventy shock
-thicknesses or more, a fifth-order WENO scheme without a closure has a smaller pointwise error than
-any closure on a central scheme. It obtains it by removing up to
+the convective term fail with or without a closure. That numerical errors rival the SGS term when the
+filter width equals the grid spacing is known for the Navier--Stokes equations
+\citep{Ghosal1996,Kravchenko1997,Chow2003,Meyers2003,Vire2009}; here, with no separation between the
+shocks and the grid, rankings of closures cannot be transferred from one code to another unless the
+numerical method is the same, down to the stencil of the SGS term and the test filter.
+
+The pointwise comparison is possible because perturbations of a solution decay, so that an LES driven
+by the force of the DNS from the same initial state can be compared with the filtered DNS field by
+field. This removes most of the statistical uncertainty: over the averaging window the kinetic energy
+has a standard deviation of $\val{dnsseeds.kecv}\,\%$ between realisations, whereas on $512$ points
+the resolved energy of a dynamic model relative to its own DNS varies by
+$\val{seeds.512.dynkespread}$ percentage points and its pointwise error by about
+$\pm\val{sum.seeds.eu}\,\%$, so that differences of a few per cent between closures are significant
+(the resolved energy of the dynamic models differs from the reference by $\val{sens.dynke.maxdev}\,\%$
+at most there). The property is special to this problem, however: the closures are not tested for
+their effect on a chaotic dynamics. Nor is capturing the shocks the whole task. On grids whose spacing
+is some eighty shock thicknesses or more, a fifth-order WENO scheme without a closure has a smaller
+pointwise error than any closure discretised with the wide stencil, but it removes up to
 $\val{les64_weno5_none.convfrac}\,\%$ of the injected energy numerically, which leaves about a third
 of the variance of the resolved gradient and a spectral error that exceeds that of every dynamic
-closure at every resolution. The dynamic Smagorinsky model is as accurate on $\val{sweep.cross.eu}$
-points and all dynamic closures are more accurate on finer grids, where the errors of the dynamic
-Smagorinsky and dynamic mixed models decrease as $N^{-1/2}$ while the shocks are far from resolved and
-about as $N^{-1}$ thereafter. On the finest grids these closures dissipate more than the flux that
-reaches the cut-off, because the coefficient is tied to the shape of a shock on the grid and not to
-the energy that is to be removed.
-\end{enumerate}
+closure at every resolution. With the compact stencil the dynamic Smagorinsky model is the more
+accurate on every grid by the pointwise measure as well (by $\val{sweep.stag.belowweno.min}$ to
+$\val{sweep.stag.belowweno.max}\,\%$), and with the wide stencil from $\val{sweep.cross.eu}$ points;
+its error decreases as $N^{-\val{sweep.dsmag.ratecoarse}}$ (wide) or
+$N^{-\val{sweep.dsmagstag.ratecoarse}}$ (compact) between $128$ and $512$ points, where the shocks are
+far from resolved, and as $N^{-\val{sweep.dsmag.ratefine}}$ or $N^{-\val{sweep.dsmagstag.ratefine}}$
+beyond. On the finest grids the dynamic closures dissipate
+more than the flux that reaches the cut-off, because the coefficient is tied to the shape of a shock
+on the grid and not to the energy to be removed.
 
-\paragraph{Use of the benchmark.}
-The problem is well suited to verify an implementation (the conservation properties, the energy
-bookkeeping of a closure, and the dynamic coefficients, for which the single-shock problem provides
-reference values), to study the interplay between a closure and the discretisation at the scale of the
-grid, and to test the robustness of a closure in the presence of discontinuities. It is not suited to
-calibrate constants, to rank closures for flows with a cascade, or to assess the representation of
-backscatter: success here demonstrates the ability to regularise shocks on the grid in use. For
+Success on this benchmark thus demonstrates the ability to regularise shocks on the grid in use. The
+problem is well suited to verifying an implementation (conservation, the energy bookkeeping of a
+closure, and the dynamic coefficients, for which the single-shock problem provides reference values),
+to studying the interplay between a closure and the discretisation at the scale of the grid, and to
+testing robustness at discontinuities. It is not suited to calibrating constants, to
+ranking closures for flows with a cascade, or to assessing models of backscatter. For
 data-driven closures trained on this problem
-\citep[e.g.][]{BarSinai2019,Subel2021,Shankar2023,vanGastelen2024} this suggests a comparison with a
-demanding conventional baseline (the dynamic Smagorinsky model with its discretisation stated, or the
-static model with $\Cs$ between $0.4$ and $0.5$) and a check of generalisation: the viscosity required
-at a shock scales as the product of the shock amplitude and the grid spacing, which the Smagorinsky
-form has built in and which a learnt model has to acquire from data that cover the range. For
-comparisons on this benchmark we recommend an energy-conserving scheme of at least fourth order, a
-compact discretisation of the SGS term, a stated test filter, the same realisation of the force and
-the same initial state for DNS and LES, the simulation without closure and an implicit LES among the
-baselines, a spectral measure next to the pointwise error, and a grid much coarser than the shocks.
+\citep[e.g.][]{BarSinai2019,Subel2021,Shankar2023,vanGastelen2024}, the Smagorinsky model with
+$\Cs=0.16$ is a weak baseline, which a new closure can outperform merely by being more dissipative; a
+demanding one is the dynamic Smagorinsky model with its discretisation stated, or the static model
+with $\Cs$ between $0.4$ and $0.5$. Generalisation should also be checked, since the viscosity
+required at a shock scales as the product of the shock amplitude and the grid spacing, which the
+Smagorinsky form has built in and a learned model must acquire from data that cover the range. For
+such comparisons we recommend an energy-conserving scheme of at least fourth order, a
+compact discretisation of the SGS term, a stated test filter, the same force and initial state for DNS
+and LES, the run without closure and an implicit LES among the baselines, a spectral measure next to
+the pointwise error, and a grid much coarser than the shocks.
 
-\paragraph{Limitations and extensions.}
-The filter was implicit, with a width equal to the grid spacing; an explicit filter wider than the
-grid spacing would separate the numerical from the modelling error
-\citep{Lund2003,Gullbrand2003,Bose2010}, and the dynamic coefficient would no longer depend on the
+The study has limitations. The filter was implicit, of the width of the grid spacing; a wider,
+explicit filter would separate the numerical from the modelling error
+\citep{Lund2003,Gullbrand2003,Bose2010}, and the dynamic coefficient should then depend less on the
 difference stencil. One viscosity and one forcing amplitude were considered, so that the ratio of the
-shock thickness to the grid spacing was varied through the resolution only. The theory treats an
+shock thickness to the grid spacing was varied mainly through the resolution. The theory treats an
 isolated, steady shock, whereas in the turbulent field shocks of many amplitudes move, merge and are
 continuously created. The Deardorff model was used in its simplest form; one-equation models with
-dynamic coefficients \citep{Ghosal1995,Kim1995} were not examined. The statistics rest on four
-realisations of the force and on windows of six turnover times, which affects the one-point
-statistics of the DNS but not the pointwise comparison. Natural extensions are explicit filtering,
-closures designed for this flow, for instance an eddy viscosity based on the velocity jump across a
-cell, and the two-dimensional Burgers equation, in which shocks are curved and interact obliquely.
+dynamic coefficients \citep{Ghosal1995,Kim1995} were not examined. The statistics rest on windows of
+six turnover times and, for the six FC4 baseline cases, on four realisations of the force, which limits
+the one-point statistics of the DNS more than the pointwise comparison. Natural extensions are
+explicit filtering, closures designed for this flow, e.g.\ an eddy viscosity based on the velocity
+jump across a cell, and the two-dimensional Burgers equation, where shocks are curved.

@@ -9,18 +9,18 @@ one-dimensional Burgers equation \citep{Bateman1915,Burgers1948} has therefore l
 inexpensive surrogate. It retains the quadratic nonlinearity and the transfer of energy to small
 scales, and when it is driven by a random force with a power-law spectrum it develops a power-law
 energy spectrum and intermittent small-scale statistics \citep{Chekhlov1995a,Hayot1996}; a fully resolved reference solution is obtained in minutes, and every term of the filtered equation can be evaluated
-exactly. In recent years the forced Burgers equation has also become a standard first test of
-data-driven closures \citep{Duraisamy2019,Sanderse2024}. What such a result says about a closure depends,
-however, on what the benchmark tests.
+exactly. In recent years data-driven closures \citep{Duraisamy2019,Sanderse2024} have
+commonly been tested first on the forced Burgers equation. What the outcome of such a test says about a closure
+depends, however, on what the benchmark tests.
 
 The flow itself is well understood. The Cole--Hopf transformation maps the unforced equation onto the
 heat equation \citep{Hopf1950,Cole1951}, and for vanishing viscosity the solution consists of ramps
-separated by shocks \citep{Bec2007}; in this ``burgulence'' \citep{Frisch2001} there is no pressure
+separated by shocks \citep{Bec2007}; in this `burgulence' \citep{Frisch2001} there is no pressure
 and no vortex stretching. \citet{Chekhlov1995a,Chekhlov1995b} drove the equation with a white-in-time
-force with a $k^{-1}$ spectrum and found $E(k)\propto k^{-5/3}$ together with ``biscaling'' of the
+force with a $k^{-1}$ spectrum and found $E(k)\propto k^{-5/3}$ together with `biscaling' of the
 structure functions, $S_p(r)=\avg{|u(x+r)-u(x)|^p}\propto r^{p/3}$ for $p\le3$ and $S_p\propto r$ for
 $p>3$. \citet{Hayot1996,Hayot1997} varied the exponent $\beta$ of the noise variance,
-$\avg{|\hat\eta(k)|^2}\propto|k|^{\beta}$ \citep[see also][]{Medina1989}: for $-1<\beta<0$ the
+$\avg{|\hat\eta_k|^2}\propto|k|^{\beta}$ \citep[see also][]{Medina1989}: for $-1<\beta<0$ the
 low-order exponents remain $\zeta_p=-p\beta/3$, the high orders are dominated by shocks, and
 $E(k)\sim k^{-1+2\beta/3}$ \citep{Hayot2000}. \citet{Mitra2005} showed that apparent multiscaling at
 intermediate orders is an artefact of slow cross-overs, so that bifractal scaling,
@@ -32,7 +32,7 @@ $\avg{[u(x+r)-u(x)]^3}=-12\,\varepsilon\,r$ for large-scale forcing \citep{Frisc
 with power-law forcing the right-hand side becomes an integral of the forcing correlation
 \citep{Hayot1997b,Mitra2005}. Furthermore, for a force that is periodic in space and white in time,
 almost every realisation has a unique solution that attracts all others driven by the same force
-\citep{E2000a}; this ``one force, one solution'' property permits pointwise comparisons between
+\citep{E2000a}; this `one force, one solution' property permits pointwise comparisons between
 simulations.
 
 The conventional closures applied to this flow were developed for three-dimensional turbulence
@@ -65,7 +65,7 @@ $\beta=-3/4$, for which $E\propto k^{-3/2}$ and the scaling exponents cross over
 introduced to LES by \citet{Basu2009}, who found that the dynamic Smagorinsky and dynamic Wong--Lilly
 models preserve the inertial-range properties of the flow whereas a simulation without closure does
 not. Optimal LES \citep{Das2002}, the filter shape \citep{DeStefano2002} and implicit modelling by
-deconvolution \citep{Adams2004} have since been studied on this equation, further closures have been
+deconvolution \citep{Adams2004} have also been studied on this equation, further closures have been
 tested \citep{LaBryer2015,Bayona2018,Dolaptchiev2013a,Dolaptchiev2013b,Ross2023,ZhaoYin2024,Sun2025},
 and explicit and implicit closures have been compared \citep{Li2016,Heinz2016,Maulik2018}. Among the
 data-driven approaches, \citet{BarSinai2019} learned discretisations that remain accurate on coarse
@@ -77,7 +77,7 @@ and \citet{vanGastelen2024} embedded known closures and discrete energy conserva
 models. The dynamic Smagorinsky model is the baseline in several of these studies
 \citep{Subel2021,TabeJamaat2022}. Closest to the present work are the code PyBurgers
 \citep{Gibbs_pyBurgers}, which follows \citet{Basu2009} and offers the Smagorinsky, dynamic
-Smagorinsky, dynamic Wong--Lilly and Deardorff closures, and the preprint of \citet{Sharifi2024}, who
+Smagorinsky, dynamic Wong--Lilly and Deardorff closures, and the study of \citet{Sharifi2024}, who
 combined these and two further closures with second- and fourth-order conservative schemes and
 reported that the second-order scheme amplifies the fluctuations of the dynamic coefficients.
 
@@ -94,32 +94,31 @@ The present work addresses these points. We compare $\val{campaign.nles}$ LES on
 points with DNS on $8192$ points, the accuracy of which is established with other schemes and a finer
 grid. The LES vary the closure, the convective scheme (fully conservative finite differences of order two, four and six, a
 Fourier method, and a WENO scheme as an implicit LES), the discretisation of the SGS term, the test
-filter, the model constants and the forcing exponent. Each LES is driven by the realisation of the
+filter, the time integration, the model constants, and the realisation and the exponent of the forcing. Each LES is driven by the realisation of the
 force of its DNS, truncated to the resolved wavenumbers, and starts from the same state, so that the
-two can be compared point by point, without statistical uncertainty. The closures are
+two can be compared point by point and not only statistically. The closures are
 examined a priori and a posteriori, and the observations are then traced to the behaviour of each
 closure at a single shock.
 
 The main result is that the subgrid problem of this flow is a shock-capturing problem. The transfer
-to the subgrid scales is confined to the shocks, where the exact stress has the Smagorinsky form, and
+to the subgrid scales is concentrated in the shocks, where the exact stress has the Smagorinsky form, and
 in compression the one-dimensional Smagorinsky closure is the artificial viscosity of
 \citet{VonNeumann1950}. The dynamic procedure is a self-calibrating version of it: its coefficient is
 the fixed point at which the coefficient computed on the steady shock of the model reproduces that
 shock, a number set by the difference stencil and the test filter and not by an inertial range. This
-argument has no adjustable parameter and reproduces the coefficients of the turbulent simulations to
-within $\val{shockcmp.les.maxdev}\,\%$, including their dependence on the scheme and the test filter.
+argument has no adjustable parameter and reproduces the dynamic Smagorinsky coefficients of the
+turbulent simulations to within $\val{shockcmp.les.maxdev}\,\%$ on the baseline grid and
+$\val{shockcmp.les.maxdevall}\,\%$ overall, including their dependence on the order of the scheme and
+the test filter.
 In keeping with this, the constants of three-dimensional turbulence give an eddy viscosity several
 times too small, static closures with a suitable constant perform like dynamic ones, and the order of
-the scheme and the discretisation of the SGS term change the error more than the choice among the
-dynamic closures. The benchmark thus tests shock capturing on the given grid rather than the
+the scheme and the discretisation of the SGS term change the pointwise error more than the choice
+among the dynamic closures. The benchmark thus tests shock capturing on the given grid rather than the
 modelling of a cascade. The solver, \burg, and the processed results are openly available.
 
-The paper is organised as follows. Section~\ref{sec:formulation} formulates the problem, the
-filtered equation and the closures, and Section~\ref{sec:numerics} describes the numerical method and
-the simulation campaign; the code is verified in Section~\ref{sec:verification}. Section~\ref{sec:dns} presents the
-reference DNS and Section~\ref{sec:apriori} the a priori analysis. The baseline LES are compared in
-Section~\ref{sec:aposteriori}, and their sensitivity to the numerical method, the model constants,
-the resolution and the forcing is examined in Section~\ref{sec:sensitivity}.
-Section~\ref{sec:shock} analyses the closures at a single shock, and
-Section~\ref{sec:discussion} summarises the findings and their implications for the use of the
-benchmark.
+Sections~\ref{sec:formulation} and~\ref{sec:numerics} set out the problem, the closures and the
+numerical method, verified in Section~\ref{sec:verification}. Section~\ref{sec:dns} presents
+the DNS, Section~\ref{sec:apriori} the a priori analysis, Section~\ref{sec:aposteriori} the
+baseline LES and Section~\ref{sec:sensitivity} their sensitivity to the numerical method, the
+constants, the resolution and the forcing. Section~\ref{sec:shock} analyses the closures at a single
+shock, and Section~\ref{sec:discussion} concludes.

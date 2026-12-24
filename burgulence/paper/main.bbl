@@ -29,7 +29,7 @@ S.~B. Pope.
 P.~Sagaut.
 \newblock \emph{Large Eddy Simulation for Incompressible Flows: An
   Introduction}.
-\newblock Scientific Computation. Springer, Berlin, Heidelberg, 3 edition,
+\newblock Scientific Computation. Springer, Berlin, Heidelberg, 3rd edition,
   2006.
 \newblock \doi{10.1007/b137536}.
 
@@ -68,7 +68,7 @@ K.~Duraisamy, G.~Iaccarino, and H.~Xiao.
   Ahmed]{Sanderse2024}
 B.~Sanderse, P.~Stinis, R.~Maulik, and S.~E. Ahmed.
 \newblock Scientific machine learning for closure models in multiscale
-  problems: a review.
+  problems: {A} review.
 \newblock \emph{Found. Data Sci.}, 7\penalty0 (1):\penalty0 298--337, 2025.
 \newblock \doi{10.3934/fods.2024043}.
 
@@ -465,7 +465,7 @@ S.~I. Dolaptchiev, U.~Achatz, and I.~Timofeyev.
 \bibitem[Dolaptchiev et~al.(2013{\natexlab{b}})Dolaptchiev, Timofeyev, and
   Achatz]{Dolaptchiev2013b}
 S.~I. Dolaptchiev, I.~Timofeyev, and U.~Achatz.
-\newblock Subgrid-scale closure for the inviscid {B}urgers-{H}opf equation.
+\newblock Subgrid-scale closure for the inviscid {B}urgers--{H}opf equation.
 \newblock \emph{Commun. Math. Sci.}, 11\penalty0 (3):\penalty0 757--777,
   2013{\natexlab{b}}.
 \newblock \doi{10.4310/CMS.2013.v11.n3.a5}.
@@ -570,14 +570,16 @@ G.~{Tabe Jamaat} and Y.~Hattori.
 \bibitem[Gibbs(2026)]{Gibbs_pyBurgers}
 J.~A. Gibbs.
 \newblock {PyBurgers}: {1D} stochastic {B}urgers equation solver.
-\newblock Zenodo, version 2.1.0, doi:10.5281/zenodo.19560805, 2026.
+\newblock Zenodo, version 2.1.0, \doi{10.5281/zenodo.19560805}, 2026.
 \newblock URL \url{https://github.com/jeremygibbs/pyburgers}.
 
 \bibitem[Sharifi(2024)]{Sharifi2024}
 M.~Sharifi.
 \newblock Large-eddy simulations of stochastic {B}urgers turbulence using fully
-  conservative higher-order schemes, 2024.
-\newblock arXiv:2410.16753.
+  conservative higher-order schemes.
+\newblock \emph{J. Math. Tech. Comput. Math.}, 3\penalty0 (10):\penalty0 1--14,
+  2024.
+\newblock \href{https://arxiv.org/abs/2410.16753}{arXiv:2410.16753}.
 
 \bibitem[von Neumann and Richtmyer(1950)]{VonNeumann1950}
 J.~von Neumann and R.~D. Richtmyer.
@@ -585,16 +587,18 @@ J.~von Neumann and R.~D. Richtmyer.
 \newblock \emph{J. Appl. Phys.}, 21\penalty0 (3):\penalty0 232--237, 1950.
 \newblock \doi{10.1063/1.1699639}.
 
-\bibitem[Vreman et~al.(1994)Vreman, Geurts, and Kuerten]{Vreman1994}
+\bibitem[Vreman et~al.(1994)Vreman, Geurts, and
+  Kuerten]{Vreman1994Realizability}
 B.~Vreman, B.~Geurts, and H.~Kuerten.
-\newblock On the formulation of the dynamic mixed subgrid-scale model.
-\newblock \emph{Phys. Fluids}, 6\penalty0 (12):\penalty0 4057--4059, 1994.
-\newblock \doi{10.1063/1.868333}.
+\newblock Realizability conditions for the turbulent stress tensor in
+  large-eddy simulation.
+\newblock \emph{J. Fluid Mech.}, 278:\penalty0 351--362, 1994.
+\newblock \doi{10.1017/S0022112094003745}.
 
 \bibitem[Majda and Timofeyev(2002)]{Majda2002}
 A.~J. Majda and I.~Timofeyev.
 \newblock Statistical mechanics for truncations of the {B}urgers--{H}opf
-  equation: a model for intrinsic stochastic behavior with scaling.
+  equation: {A} model for intrinsic stochastic behavior with scaling.
 \newblock \emph{Milan J. Math.}, 70\penalty0 (1):\penalty0 39--96, 2002.
 \newblock \doi{10.1007/s00032-002-0003-9}.
 
@@ -651,14 +655,14 @@ C.~R. Harris, K.~J. Millman, S.~J. van~der Walt, et~al.
 \bibitem[Virtanen et~al.(2020)Virtanen, Gommers, Oliphant,
   et~al.]{Virtanen2020}
 P.~Virtanen, R.~Gommers, T.~E. Oliphant, et~al.
-\newblock {SciPy} 1.0: fundamental algorithms for scientific computing in
+\newblock {SciPy} 1.0: {F}undamental algorithms for scientific computing in
   {P}ython.
 \newblock \emph{Nat. Methods}, 17\penalty0 (3):\penalty0 261--272, 2020.
 \newblock \doi{10.1038/s41592-019-0686-2}.
 
 \bibitem[Lam et~al.(2015)Lam, Pitrou, and Seibert]{Lam2015}
 S.~K. Lam, A.~Pitrou, and S.~Seibert.
-\newblock Numba: a {LLVM}-based {P}ython {JIT} compiler.
+\newblock Numba: {A} {LLVM}-based {P}ython {JIT} compiler.
 \newblock In \emph{Proceedings of the Second Workshop on the {LLVM} Compiler
   Infrastructure in {HPC} ({LLVM} '15)}, pages 1--6. Association for Computing
   Machinery, 2015.
@@ -674,7 +678,7 @@ J.~D. Hunter.
 \bibitem[Moin(2010)]{Moin2010}
 P.~Moin.
 \newblock \emph{Fundamentals of Engineering Numerical Analysis}.
-\newblock Cambridge University Press, Cambridge, 2 edition, 2010.
+\newblock Cambridge University Press, Cambridge, 2nd edition, 2010.
 \newblock \doi{10.1017/CBO9780511781438}.
 
 \bibitem[Liu et~al.(1994)Liu, Meneveau, and Katz]{Liu1994}
@@ -688,7 +692,7 @@ S.~Liu, C.~Meneveau, and J.~Katz.
 R.~D. Richtmyer and K.~W. Morton.
 \newblock \emph{Difference Methods for Initial-Value Problems}.
 \newblock Number~4 in Interscience Tracts in Pure and Applied Mathematics.
-  Interscience Publishers, New York, 2 edition, 1967.
+  Interscience Publishers, New York, 2nd edition, 1967.
 
 \bibitem[Meyers et~al.(2003)Meyers, Geurts, and Baelmans]{Meyers2003}
 J.~Meyers, B.~J. Geurts, and M.~Baelmans.

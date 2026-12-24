@@ -50,7 +50,8 @@ def exact(x, t, amp, speed):
 
 
 def run_case(model, n=256, amp=1.0, order=4, stencil="collocated", test_filter="trapezoid", alpha=2.0,
-             cs=0.16, filter_ratio=1.0, speed=None, cfl=0.05, crossings=1.0, scheme="rk4", clip=True, nu=0.0):
+             cs=0.16, filter_ratio=1.0, speed=None, cfl=0.05, crossings=1.0, scheme="rk4", clip=True, nu=0.0,
+             tke_advection="central"):
     """Integrate the single-shock problem and return its statistics.
 
     The run lasts until the shock has travelled ``crossings`` domain lengths;
@@ -63,7 +64,8 @@ def run_case(model, n=256, amp=1.0, order=4, stencil="collocated", test_filter="
     nsteps = int(round(t_end / dt))
     dt = t_end / nsteps
     cfg = Config(n=n, nu=nu, dt=dt, t_end=t_end, scheme=scheme, order=order, model=model, forcing=False,
-                 sgs_stencil=stencil, test_filter=test_filter, alpha=alpha, cs=cs, filter_ratio=filter_ratio, clip=clip)
+                 sgs_stencil=stencil, test_filter=test_filter, alpha=alpha, cs=cs, filter_ratio=filter_ratio, clip=clip,
+                 tke_advection=tke_advection)
     prm = cfg.params()
     x = cfg.length * np.arange(n) / n
     y = np.zeros((cfg.nvar, n))
@@ -185,6 +187,16 @@ def cases():
     for model in ("tke", "grad"):
         out[f"{model}_fd4"] = dict(model=model)
     out["tke_fd4_stag"] = dict(model="tke", stencil="staggered")
+    # (7) Deardorff model with donor-cell transport of the SGS energy, which needs no limiter, and at a
+    #     shock that is resolved on the grid (Delta = 8 h)
+    out["tke_fd4_upw"] = dict(model="tke", tke_advection="upwind")
+    out["tke_fd4_stag_upw"] = dict(model="tke", stencil="staggered", tke_advection="upwind")
+    out["tke_wide"] = dict(model="tke", filter_ratio=8.0, n=512)
+    # (8) is the state reached after one crossing stationary?  Twice the duration for the two cases
+    #     in which it is not
+    out["grad_fd4_x2"] = dict(model="grad", crossings=2.0)
+    out["dsmag_fd2_trap_c4_x2"] = dict(model="dsmag", order=2, speed=4.0, crossings=2.0)
+    out["dsmag_fd2_trap_stag_c4_x2"] = dict(model="dsmag", order=2, stencil="staggered", speed=4.0, crossings=2.0)
     return out
 
 

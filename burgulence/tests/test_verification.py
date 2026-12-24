@@ -78,3 +78,28 @@ def test_finite_differences_converge_to_spectral_solution():
     e4 = np.abs(bg.run(bg.Config(order=4, **kw)).u - ref).max()
     e6 = np.abs(bg.run(bg.Config(order=6, **kw)).u - ref).max()
     assert e6 < e4 < 1e-2
+
+
+def _entropy_energy(t):
+    """Energy of the entropy solution for u0 = sin x (t > 1), in units of the initial energy.
+
+    The shock stands at x = pi and has absorbed the characteristics that start beyond x0,
+    where x0 + t sin x0 = pi.
+    """
+    from scipy.optimize import brentq
+
+    x0 = brentq(lambda x: x + t * np.sin(x) - np.pi, 1e-12, np.pi - 1e-12)
+    return ((x0 / 2 - np.sin(2 * x0) / 4) + t * np.sin(x0) ** 3 / 3) / (2 * np.pi) / 0.25
+
+
+def test_weno_energy_approaches_entropy_solution():
+    # inviscid decay of u0 = sin x: the energy of the captured solution lies below that of the entropy
+    # solution by an amount proportional to the grid spacing (5 per cent on 64 points)
+    deficit = []
+    for n in (64, 128):
+        steps = 5000 * n // 64
+        res = bg.run(bg.Config(n=n, nu=0.0, dt=5.0 / steps, t_end=5.0, forcing=False, ic="sine", ic_amplitude=1.0,
+                               scheme="rk4", convection="weno5", sample_every=steps))
+        deficit.append(1.0 - res.ke[-1] / res.ke[0] / _entropy_energy(5.0))
+    assert 0.045 < deficit[0] < 0.055
+    assert 1.7 < deficit[0] / deficit[1] < 2.1

@@ -13,6 +13,9 @@ __all__ = [
     "energy_spectrum",
     "mean_spectrum",
     "block_average",
+    "jump_across",
+    "shock_speed_ratio",
+    "weighted_quantile",
     "spectral_derivative",
     "energy_flux",
     "structure_functions",
@@ -69,6 +72,59 @@ def block_average(t, q, width=1.0):
     tb = width * np.arange(1, nb + 1)
     qb = np.array([q[idx == j].mean(axis=0) for j in range(1, nb + 1)])
     return tb, qb
+
+
+def jump_across(u, i, cells=8, gap=2):
+    """Velocity drop across grid point ``i`` of a periodic field.
+
+    The drop is the difference between the averages of ``u`` over ``cells``
+    points on either side of ``i``, leaving out ``gap`` points next to it, so
+    that neither the transition itself nor the grid-scale oscillations next
+    to a shock that is thinner than the grid spacing enter.  It is positive
+    for a shock (a compression).
+    """
+    u = np.asarray(u, dtype=float)
+    n = u.size
+    left = u[(i - gap - np.arange(1, cells + 1)) % n].mean()
+    right = u[(i + gap + np.arange(1, cells + 1)) % n].mean()
+    return float(left - right)
+
+
+def shock_speed_ratio(snapshots, threshold, near=(2, 4)):
+    """Speed of the shocks of periodic fields relative to the grid, in units of half their jump.
+
+    A shock is a local minimum of the velocity difference over two cells,
+    ``u[i+1] - u[i-1]``, that lies below ``-threshold``.  Its outer states are
+    the averages of ``u`` over the cells ``near[0]`` to ``near[1]`` on either
+    side, its amplitude ``a`` is their difference and its speed ``c`` their
+    mean (the Rankine-Hugoniot condition of the Burgers equation).
+
+    Returns the arrays ``2|c|/a`` and ``a`` of all shocks of all fields.
+    """
+    u = np.atleast_2d(np.asarray(snapshots, dtype=float))
+    two = np.roll(u, -1, axis=-1) - np.roll(u, 1, axis=-1)
+    is_shock = (two < np.roll(two, 1, axis=-1)) & (two <= np.roll(two, -1, axis=-1)) & (two < -threshold)
+    cells = range(near[0], near[1] + 1)
+    left = sum(np.roll(u, k, axis=-1) for k in cells) / len(cells)
+    right = sum(np.roll(u, -k, axis=-1) for k in cells) / len(cells)
+    amp = (left - right)[is_shock]
+    speed = 0.5 * (left + right)[is_shock]
+    ok = amp > 0.0
+    return 2.0 * np.abs(speed[ok]) / amp[ok], amp[ok]
+
+
+def weighted_quantile(x, weights, q):
+    """Quantile ``q`` (0 to 1) of the values ``x`` with the given weights.
+
+    Each value sits at the middle of its share of the total weight, and the
+    quantile is interpolated linearly between the values; for equal weights
+    the median of an odd number of values is the middle one.
+    """
+    x, weights = np.asarray(x, dtype=float), np.asarray(weights, dtype=float)
+    order = np.argsort(x)
+    w = weights[order]
+    position = np.cumsum(w) - 0.5 * w
+    return float(np.interp(q * w.sum(), position, x[order]))
 
 
 def spectral_derivative(u, length=2.0 * np.pi, order=1):

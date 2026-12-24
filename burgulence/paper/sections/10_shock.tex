@@ -30,20 +30,21 @@ $80\,\%$ of the jump takes place over
 \end{equation}
 Unlike the thickness $4\nu/a$ of a viscous shock, this width does \emph{not} depend on the amplitude,
 because the eddy viscosity at the centre of the shock, $\nu_t=\Cs\Delta\,a/(2\sqrt2)$, is proportional
-to it. A shock width that is a fixed multiple of the mesh size for shocks of any strength is the
-property for which \citet{VonNeumann1950} introduced their quadratic artificial viscosity, and in
-compression the one-dimensional Smagorinsky term has the same form \citep[see also][]{Richtmyer1967}.
+to it. A shock width that is a fixed multiple of the mesh size at any shock strength is the
+property for which \citet{VonNeumann1950} introduced their quadratic artificial viscosity; in
+compression the Smagorinsky term has that form \citep[see also][]{Richtmyer1967}.
 The equation also has the scaling symmetry $u\to\lambda u$, $t\to t/\lambda$.
 
-Such statements are tested in isolation with the inviscid equation and the travelling-wave force
+These properties are tested on an isolated shock, with the inviscid equation and the travelling-wave force
 $f=(A^2/4)\sin(x-ct)$, whose entropy solution is
 \begin{equation}
   u(x,t)=c+A\sin(\phi/2),\qquad \phi=x-ct\in(-\pi,\pi] ,
   \label{eq:single-shock}
 \end{equation}
-a single shock of amplitude $a=2A$ that sweeps the grid at the speed $c$. It is solved on $256$ points
-with FC4, RK4 and \emph{no} molecular viscosity until the shock has crossed the domain once, and
-statistics are taken in the frame of the shock: the dynamic coefficient, the phase-averaged profile,
+a single shock of amplitude $a=2A$ that sweeps the grid at the speed $c$. The problem is solved on $256$ points ($512$ for $\Delta=8h$)
+with FC4, RK4 and \emph{no} molecular viscosity until the shock has crossed the domain once (a quarter
+of it for $2|c|/a\le0.1$), and statistics are taken over the last two thirds of the run in the frame of
+the shock: the dynamic coefficient, the phase-averaged profile,
 its $80\,\%$ width and the largest overshoot beyond the outer states. The ratio $2|c|/a$ of the shock
 speed to half the jump is $0.5$ unless stated otherwise.
 
@@ -55,12 +56,14 @@ speed to half the jump is $0.5$ unless stated otherwise.
 \eqref{eq:smag-shock} with the fixed-point coefficient; (c)~coefficient of the dynamic Smagorinsky
 model, with the fixed points of Table~\ref{tab:shock} and the mean and standard deviation in the
 turbulent LES on $512$ points (diamonds); (d)~largest overshoot, the Deardorff model being placed at
-its equilibrium constant \eqref{eq:tke-equilibrium}. Filled symbols: wide stencil; open symbols:
-compact stencil.}
+its equilibrium constant \eqref{eq:tke-equilibrium}. In (a) $\Delta=8h$ on $512$ points, with
+$\Cs=0.16$ (filled symbols) and $0.4$ (open); in (c,d) filled symbols denote the wide stencil and open
+symbols the compact one.}
 \label{fig:shock}
 \end{figure}
 
-For a filter width of eight grid spacings, for which the shock is resolved, the simulations confirm
+For a filter width of eight grid spacings on $512$ points, for which the shock is resolved, the
+simulations confirm
 \eqref{eq:smag-shock} (Figure~\ref{fig:shock}a): the measured widths are
 $\val{ss.smag_wide_cs016.width}\,h$ for $\Cs=0.16$ and $\val{ss.smag_wide_cs040.width}\,h$ for
 $\Cs=0.4$, against $3.36\,h$ and $8.39\,h$ from \eqref{eq:w80}. For an LES with $\Delta=h$ the
@@ -111,8 +114,7 @@ profile that $\Cs=0.16$ would produce, the procedure returns $\Cs^2=\val{shock.f
 discontinuity; `fixed point': solution of \eqref{eq:fixed-point} and its analogues; `single-shock
 LES': time average in problem \eqref{eq:single-shock} with $2|c|/a=0.5$; `turbulent LES': average over
 $100\le t\le200$ on $512$ points. For the Wong--Lilly model $\theta=\nu_t/(a_{\rm eff}h)$, with the
-amplitude of the single shock or the effective amplitude \eqref{eq:aeff}. A dash marks a combination
-that was not simulated or a value that is not defined.}
+amplitude of the single shock or the effective amplitude \eqref{eq:aeff}. A dash: not simulated or not defined.}
 \label{tab:shock}
 \footnotesize
 \input{generated/table_shock}
@@ -121,33 +123,39 @@ that was not simulated or a value that is not defined.}
 In the single-shock problem (Table~\ref{tab:shock}) the baseline gives
 $\Cs^2=\val{ss.dsmag_fd4_trap.coef}\pm\val{ss.dsmag_fd4_trap.coefstd}$ with the wide stencil and
 $\val{ss.dsmag_fd4_trap_stag.coef}\pm\val{ss.dsmag_fd4_trap_stag.coefstd}$ with the compact stencil,
-and the measured shock widths are $\val{ss.dsmag_fd4_trap.width}\,h$ and
-$\val{ss.dsmag_fd4_trap_stag.width}\,h$. As the scaling symmetry requires, the coefficient does not
-depend on the amplitude of the shock (it is the same to four digits for $A$ between $0.25$ and $4$),
+with shock widths of $\val{ss.dsmag_fd4_trap.width}\,h$ and
+$\val{ss.dsmag_fd4_trap_stag.width}\,h$. By the scaling symmetry, the coefficient does not
+depend on the amplitude of the shock (the same to four digits for $A$ between $0.25$ and $4$),
 nor on the resolution ($\val{ss.dsmag.nmin}$ to $\val{ss.dsmag.nmax}$ for $64\le N\le1024$). The fixed
-point reproduces the trends with the order of the scheme and with the test filter in all cases, and
-the values obtained with the compact stencil to within $8\,\%$; those obtained with the wide stencil
-are $6$ to $23\,\%$ larger (Section~\ref{sec:wave-train}).
+point reproduces the trends of $\Cs^2$ with the order of the scheme and the test filter in all cases, and
+the values with the compact stencil to within $\val{ss.fixed.compactmax}\,\%$; those with the wide
+stencil are $\val{ss.fixed.widemin}$ to $\val{ss.fixed.widemax}\,\%$ larger
+(Section~\ref{sec:wave-train}).
 
-The coefficients of the turbulent LES are close to these values: in the $\val{shockcmp.les.n}$
+The coefficients of the turbulent LES are close to these values: in the \val{shockcmp.les.nword}
 configurations of Table~\ref{tab:shock} they differ from the fixed points by between
 $\val{shockcmp.les.widemin}$ and $\val{shockcmp.les.widemax}\,\%$ with the wide stencil and by
-$\val{shockcmp.les.compactmax}\,\%$ with the compact stencil. Shocks dominate the averages in \eqref{eq:dyn} because $\mathcal L M$ and $M^2$
+$\val{shockcmp.les.compactmax}\,\%$ with the compact stencil. Over all $\val{shockcmp.les.nall}$ LES
+with this model and a conservative finite-difference scheme, at any resolution and with any forcing
+(Section~\ref{sec:sensitivity}), the difference lies between $\val{shockcmp.les.allmin}\,\%$ (compact
+stencil on $64$ points) and $\val{shockcmp.les.allmax}\,\%$ ($\beta=-3/2$). Shocks dominate the averages in \eqref{eq:dyn} because $\mathcal L M$ and $M^2$
 scale with the fourth power of the velocity jump over a few grid spacings.
 
 \subsection{Moving shocks, wave trains and the stencil of the SGS term}
 \label{sec:wave-train}
 
 A central scheme leaves a train of short waves behind a moving discontinuity, on the side from which
-the shock comes (Figure~\ref{fig:shock}b), with a wavelength between $2.3\,h$ and $2.8\,h$, depending
-on the order. These waves are part of the field from which the dynamic procedure computes its
+the shock comes (Figure~\ref{fig:shock}b), with a wavelength between $2.3\,h$ and $2.8\,h$ for $2|c|/a=0.5$,
+depending on the order, and longer for faster shocks. These waves are part of the field from which the dynamic procedure computes its
 coefficient, and they are the reason why the coefficient of the single-shock problem differs from the
 fixed point and depends on how fast the shock moves across the grid (Figure~\ref{fig:shock}c). With
 the compact stencil and FC4 the coefficient stays within $10\,\%$ of the fixed point for
 $2|c|/a\le2$. With the wide stencil it rises to $\val{ss.dsmag_fd4_trap_c0.05.coef}$ (FC4) and
 $\val{ss.dsmag_fd2_trap_c0.05.coef}$ (FC2) for slowly moving shocks, and for fast shocks, $2|c|/a=4$,
-FC2 fails altogether: the wave train fills the domain and the coefficient collapses to
-$\val{ss.dsmag_fd2_trap_c4.coef}$.
+FC2 fails altogether, with either stencil: the wave train fills the domain and the coefficient
+decays, to $\val{ss.dsmag_fd2_trap_c4.coef}$ (wide) and $\val{ss.dsmag_fd2_trap_stag_c4.coef}$
+(compact) after one crossing of the domain and to $\val{ss.dsmag_fd2_trap_c4_x2.coef}$ and
+$\val{ss.dsmag_fd2_trap_stag_c4_x2.coef}$ after two.
 
 The difference between the stencils has a simple origin. For a uniform eddy viscosity and second-order
 differences the wide stencil applies the factor $\sin^2(kh)/h^2$ to a Fourier mode and the compact
@@ -157,12 +165,18 @@ central scheme generates at a shock. In the single-shock problem the overshoot i
 $\val{ss.dsmag_fd4_trap.over}$ of the jump with the wide and $\val{ss.dsmag_fd4_trap_stag.over}$ with
 the compact stencil, and the error in the smooth part of the solution, more than half a unit of length
 away from the shock, is $\val{ss.dsmag_fd4_trap.smooth}\,A$ and
-$\val{ss.dsmag_fd4_trap_stag.smooth}\,A$. In a turbulent field the shock speed is the mean of the
-velocities on either side and the amplitude their difference, so that $2|c|/a$ is of order one; for
-this value the single-shock coefficients are $\val{ss.dsmag_fd4_trap_c1.coef}$ (wide) and
-$\val{ss.dsmag_fd4_trap_stag_c1.coef}$ (compact) for FC4 and $\val{ss.dsmag_fd2_trap_c1.coef}$ and
-$\val{ss.dsmag_fd2_trap_stag_c1.coef}$ for FC2, close to the means of the turbulent simulations in
-Table~\ref{tab:shock}.
+$\val{ss.dsmag_fd4_trap_stag.smooth}\,A$. In the turbulent simulations the strong shocks move slowly: with speed and amplitude
+taken as the mean and the difference of the velocities two to four cells on either side of a shock,
+and with the weight $a^4$ of the averages in \eqref{eq:dyn}, the median of $2|c|/a$ in the baseline LES
+is $\val{les512_fd4rk4_dsmag.speedmed}$ (quartiles $\val{les512_fd4rk4_dsmag.speedq1}$ and
+$\val{les512_fd4rk4_dsmag.speedq3}$). Between $2|c|/a=0.25$ and
+$1$ the single-shock coefficients fall from $\val{ss.dsmag_fd4_trap_c0.25.coef}$ to
+$\val{ss.dsmag_fd4_trap_c1.coef}$ (wide) and from $\val{ss.dsmag_fd4_trap_stag_c0.25.coef}$ to
+$\val{ss.dsmag_fd4_trap_stag_c1.coef}$ (compact) for FC4, and from
+$\val{ss.dsmag_fd2_trap_c0.25.coef}$ to $\val{ss.dsmag_fd2_trap_c1.coef}$ and from
+$\val{ss.dsmag_fd2_trap_stag_c0.25.coef}$ to $\val{ss.dsmag_fd2_trap_stag_c1.coef}$ for FC2. The turbulent means of Table~\ref{tab:shock} depend on the stencil and the order in the same
+way but lie $\val{shockcmp.slow.defmin}$ to $\val{shockcmp.slow.defmax}\,\%$ below the values for
+$2|c|/a=0.25$, an effect of the field between the shocks (Section~\ref{sec:beta}).
 
 \subsection{The Wong--Lilly model at a shock}
 \label{sec:wl-shock}
@@ -202,24 +216,32 @@ makes three predictions, which Sections~\ref{sec:aposteriori} and~\ref{sec:sensi
 $\Cwl(t)$ follows the amplitude of the strongest shocks present and therefore fluctuates much more
 than the Smagorinsky coefficient; its mean increases with the resolution, as $N^{1/3}$ for a given
 effective amplitude; and the model is more dissipative at small scales than the dynamic Smagorinsky
-model. In the turbulent LES the effective $\theta$ is about $\val{shockcmp.theta.def}\,\%$ below
-$\theta^*$ (Table~\ref{tab:shock}).
+model. In the baseline LES the effective $\theta$ is about $\val{shockcmp.theta.def}\,\%$ below
+$\theta^*$, and in the other \val{shockcmp.theta.notherword} configurations of Table~\ref{tab:shock}
+$\val{shockcmp.theta.defmin}$ to $\val{shockcmp.theta.defmax}\,\%$ below it.
 
 \subsection{The mixed, Deardorff and gradient models at a shock}
 \label{sec:other-shock}
 
 A shock is a region of compression, so that relation (ii) of Section~\ref{sec:exact} applies: the
 dynamic mixed model has the same shock as the dynamic Smagorinsky model, with a coefficient smaller by
-$c_g/2=0.042$. The single-shock values of Table~\ref{tab:shock} differ by $\val{ss.mixdiff.min}$ in all six cases (three orders, both stencils), and the turbulent values by
+$c_g/2=0.042$. The single-shock values of Table~\ref{tab:shock} differ by $\val{ss.mixdiff.min}$ in all six cases (three orders, both stencils), and the turbulent values, before rounding, by
 $\val{les.mixdiff.min}$ to $\val{les.mixdiff.max}$. For the Deardorff model, the resolved flow in the
-frame of a shock converges on the shock from both sides, so that the subgrid energy produced there is
+frame of a shock converges on the shock from both sides, so that the SGS energy produced there is
 not carried away: integrating \eqref{eq:tke} across a steady shock, with negligible $k_s$ outside,
 shows that production and dissipation balance over the shock as a whole, and in that balance the
-model is a Smagorinsky model with $\Cs=0.19$ (relation iii), too small by a factor of two. In the
-single-shock problem its overshoot, $\val{ss.tke_fd4.over}$ (wide) and $\val{ss.tke_fd4_stag.over}$
-(compact), is indeed that of the Smagorinsky model with $\Cs=0.2$, $\val{ss.smag_fd4_cs020.over}$ and
-$\val{ss.smag_fd4_cs020_stag.over}$ (Figure~\ref{fig:shock}d). The gradient model is in compression a
-Smagorinsky model with $\Cs=0.204$ (relation i), again too small, and in expansion its eddy viscosity
+model is a Smagorinsky model with $\Cs=0.19$, by relation (iii), too small by a factor of two. A shock that is
+resolved on the grid ($\Delta=8h$) confirms this: its $80\,\%$ width is
+$\val{ss.tke_wide.widthdelta}\,\Delta$, the value of \eqref{eq:w80} for $\Cs=\val{ss.tke_wide.cseq}$.
+With $\Delta=h$ the overshoot is $\val{ss.tke_fd4.over}$ (wide) and $\val{ss.tke_fd4_stag.over}$
+(compact), a little less than the $\val{ss.smag_fd4_cs020.over}$ and
+$\val{ss.smag_fd4_cs020_stag.over}$ of the Smagorinsky model with $\Cs=0.2$
+(Figure~\ref{fig:shock}d), and with donor-cell transport of $k_s$ it is $\val{ss.tke_fd4_upw.over}$
+and $\val{ss.tke_fd4_stag_upw.over}$, between these and the $\val{ss.smag_fd4_cs016.over}$ and
+$\val{ss.smag_fd4_cs016_stag.over}$ for $\Cs=0.16$: at an unresolved shock the limiter of $k_s$ adds
+SGS energy (Appendix~\ref{app:deardorff}). The gradient model is in compression a
+Smagorinsky model with $\Cs=0.204$, by relation (i), again too small, and in expansion its eddy viscosity
 is negative: the wave train behind a shock contains expansions, which the model amplifies, and in the
-single-shock problem the overshoot grows to $\val{ss.grad_fd4.over}$ times the jump. On its own the
+single-shock problem the overshoot keeps growing, to $\val{ss.grad_fd4.over}$ times the jump after one
+crossing of the domain and $\val{ss.grad_fd4_x2.over0}$ times after two. On its own the
 model does not regularise a shock.

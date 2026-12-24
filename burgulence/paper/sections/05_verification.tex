@@ -8,7 +8,7 @@
   \label{eq:colehopf}
 \end{equation}
 with $I_n$ the modified Bessel functions. For $A=10$ and $\nu=1$ the sine wave steepens into a thin
-viscous layer at $x=\pi$ around $t\approx0.2$ and then decays; this is Example~6.8 of \citet{Moin2010},
+viscous layer at $x=\pi$ at $t\approx0.2$ and then decays; this is Example~6.8 of \citet{Moin2010},
 with $N=32$ and $\Delta t=0.005$ (Figure~\ref{fig:verif-moin}). The layer is resolved by two to three
 points, and the maximum error over the five instants shown is $\val{ver.moin.fd2_ab2}$ for FC2 with
 AB2 ($\val{ver.moin.fd2_rk2}$ with RK2, so that it is a spatial error), $\val{ver.moin.fd4_rk4}$ for
@@ -48,8 +48,9 @@ $\val{ver.drift.rate}$ and $\val{ver.drift.ratelast}$, Figure~\ref{fig:verif-con
 the fifth-order contribution, the leading one for a linear system, has the larger coefficient here.
 With the same stencils the divergence and advective forms blow up between
 $t=\val{ver.blowup.adv2}$ and $t=\val{ver.blowup.div2}$ for all three orders. The energy of the WENO
-solution follows the decay law of the entropy solution, the sawtooth $u=x/(1+t)$ with energy
-$\pi^2/[6(1+t)^2]$.
+solution follows that of the entropy solution, which tends to the sawtooth $u=x/(1+t)$, $|x|<\pi$, with
+energy $\pi^2/[6(1+t)^2]$, and lies $\val{ver.weno.deficit}\,\%$ below it, a difference proportional to
+the grid spacing.
 
 \begin{figure}[t]
 \centering
@@ -59,11 +60,11 @@ in three forms and the WENO scheme; (b)~conservative schemes of order two, four 
 \label{fig:verif-conservation}
 \end{figure}
 
-\label{sec:verif-forcing}The sample variance of the Fourier coefficients of the force over $20\,000$
+\label{sec:verif-forcing}The sample variance of the Fourier coefficients of the force over $20000$
 steps agrees with \eqref{eq:forcing} (Figure~\ref{fig:verif-forcing}a): the ratio, averaged over the
 forced wavenumbers, is $\val{ver.forcing.mean}$ with a mode-to-mode scatter of $\val{ver.forcing.std}$,
-the expected sampling error. The force generated on $512$ points coincides with the force generated on
-$8192$ points and truncated to the wavenumbers of the coarse grid to within $\val{ver.forcing.trunc}$
+the expected sampling error. The force generated on $512$ points equals that generated on
+$8192$ points and truncated to the coarse grid to within $\val{ver.forcing.trunc}$
 in relative terms (Figure~\ref{fig:verif-forcing}b). The test suite also verifies the adjointness of
 the compact gradient and divergence, the energy bookkeeping of every closure to round-off, and the
 dynamic coefficients against an independent implementation.
@@ -71,7 +72,7 @@ dynamic coefficients against an independent implementation.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{verif_forcing}
-\caption{The force: (a)~variance of its Fourier coefficients for $N=512$; (b)~one realisation generated
-with the same seed on two grids (every fourth value of the coarse grid is marked).}
+\caption{The force: (a)~variance of its Fourier coefficients ($N=512$); (b)~one realisation, same
+seed, on two grids (every fourth coarse-grid value marked).}
 \label{fig:verif-forcing}
 \end{figure}

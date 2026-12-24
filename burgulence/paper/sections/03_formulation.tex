@@ -21,7 +21,8 @@ force is constant during a time step $\Delta t$, and $\delta(t-t')$ becomes $\de
 simulations run to $t=200$ with $\Delta t=10^{-4}$, unless stated otherwise.
 
 With the spectrum $E(k)=\tfrac12\avg{|\hat u_k|^2}$ for $k\ge0$, the energy is
-$K=\tfrac12\avg{u^2}=2\sum_{k\ge1}E(k)$; angular brackets denote averages over $x$ and, where indicated,
+$K=\tfrac12\avg{u^2}=2\sum_{k\ge1}E(k)$; angular brackets denote an average over
+realisations in \eqref{eq:forcing}, over time in $E(k)$, and otherwise over $x$ and, where indicated,
 time. Because the force is white in time, its injection rate does not depend on the solution:
 \begin{equation}
   \frac{\dd K}{\dd t} = \epsin - \varepsilon, \qquad
@@ -48,7 +49,7 @@ $\Pi(k)\propto k^{1+\beta}$. The Kolmogorov estimate $E(k)\sim\varepsilon(k)^{2/
   \label{eq:spectrum-law}
 \end{equation}
 the spectrum of \citet{Hayot2000}, $k^{-3/2}$ for $\beta=-3/4$, and the bifractal exponents of the
-structure functions $S_p(r)=\avg{|\delta u|^p}$, $\delta u=u(x+r)-u(x)$. For $\beta\le-1$ the flux is
+structure functions $S_p(r)=\avg{|\delta u|^p}$, $\delta u=u(x+r)-u(x)$. For $\beta<-1$ the flux is
 dominated by the largest scales, but the estimate can be expected to hold while it gives a spectrum
 less steep than the $k^{-2}$ of a field of shocks, i.e.\ for $\beta>-3/2$ (Section~\ref{sec:beta}).
 
@@ -84,7 +85,7 @@ with the SGS stress $\tau$, and the resolved energy $K^R=\tfrac12\avg{\ub^{\,2}}
 \end{equation}
 where $\epsin^R$ is the injection by the filtered force and $\Pi_\Delta$ the local transfer to the
 subgrid scales; negative values are backscatter. In one dimension $\tau$ is twice the SGS kinetic
-energy $k_s$, and it is non-negative for any filter with a non-negative kernel \citep{Vreman1994}.
+energy $k_s$, and it is non-negative for any filter with a non-negative kernel \citep{Vreman1994Realizability}.
 $\Pi_\Delta$ then has the sign of $-S$: the exact SGS term drains energy in compressions, i.e.\ in
 shocks, and returns it in expansions. This does not hold for the sharp spectral cut-off, whose kernel
 changes sign. In the simulations the filter is implicit and $\Delta=h=L/N$. The LES is compared with
@@ -94,7 +95,7 @@ of width $h$, and sampled on the LES grid (Section~\ref{sec:diagnostics}).
 \subsection{Subgrid-scale closures}
 \label{sec:closures}
 
-From here on the overbar is dropped, and $S=\partial_xu$ is the resolved gradient. Without a model,
+From here on the overbar is dropped, and $S=\partial_xu$ is the resolved gradient. Without a closure,
 $\tau=0$ and the LES is an under-resolved DNS. The \emph{Smagorinsky} model is
 \begin{equation}
   \tau = -2\,\nu_t\,S, \qquad \nu_t = (\Cs\Delta)^2\,|S| ,
@@ -110,7 +111,8 @@ $\mathcal L=C\,M$, and least squares with averaging over $x$ gives
   M = 2\Delta^2\left(\tf{|S|S} - \alpha^2\,|\tf S|\,\tf S\right) ,
   \label{eq:dyn}
 \end{equation}
-one number per time step, clipped at zero. The baseline test filter is the three-point trapezoidal
+one number per evaluation of the right-hand side, clipped at zero, as are the coefficients of the two
+dynamic models below. The baseline test filter is the three-point trapezoidal
 filter with $\alpha=2$. The \emph{dynamic Wong--Lilly} model \citep{Wong1994} uses the Kolmogorov
 scaling $\nu_t\propto\varepsilon^{1/3}\Delta^{4/3}$ and absorbs the dissipation rate in the coefficient,
 \begin{equation}
@@ -127,8 +129,7 @@ equation for $k_s$,
      + \pd{}{x}\!\left[(\nu+2\nu_t)\pd{k_s}{x}\right] - C_\varepsilon\,\frac{k_s^{3/2}}{\Delta} ,
   \label{eq:tke}
 \end{equation}
-with the customary constants $C_k=0.1$ and $C_\varepsilon=0.7$, those of PyBurgers
-\citep{Gibbs_pyBurgers}. The production $\nu_tS^2=-\tfrac12\tau S$ is exactly the energy removed from
+with the constants $C_k=0.1$ and $C_\varepsilon=0.7$ of \citet{Deardorff1980}. The production $\nu_tS^2=-\tfrac12\tau S$ is exactly the energy removed from
 the resolved scales; $k_s$ starts from $10^{-8}$ and is kept above $10^{-14}$
 (Appendix~\ref{app:deardorff}). The \emph{gradient} model is the leading term of the expansion of
 $\tau$ in the filter width \citep{Leonard1975,Clark1979}, and the \emph{dynamic mixed} model adds to it
@@ -149,7 +150,7 @@ $\Cs=0.204$; where $S>0$ it is the same model with a negative eddy viscosity. \e
 at all points of the test-filter stencil, $H=(c_g/2)\,M$ identically. If such regions dominate the
 averages of the dynamic procedure, the mixed model returns
 \begin{equation}
-  C_{\rm mixed} = \Cs^2\big|_{\rm dyn} - \frac1{24},
+    C = \Cs^2\big|_{\rm dyn} - \frac1{24},
   \label{eq:mixed-identity}
 \end{equation}
 and by (i) its total stress in compression is that of the dynamic Smagorinsky model; the two models

@@ -17,8 +17,8 @@ import sys
 import numpy as np
 
 from common import (BLUE, DASH, DOT, FIG, FILL, FONT, GREY, INK, LW, LW_REF, MAP, MODELS, MS, N_DNS, N_LES, ORANGE, RED,
-                    SEQUENCE, STYLE, SWEEP_N, T0, T1, TEAL, VIOLET, figkey, figure, key, load_json, load_npz, mk, savefig,
-                    seed_tag, setup_matplotlib, subcaption)
+                    SEQUENCE, STYLE, SWEEP_N, T0, T1, TEAL, VIOLET, align_subcaptions, figkey, figure, key, load_json,
+                    load_npz, mk, savefig, seed_tag, setup_matplotlib, subcaption)
 
 plt = setup_matplotlib()
 from matplotlib.lines import Line2D  # noqa: E402
@@ -28,9 +28,9 @@ WIDTH = 6.85  # text width of the manuscript (174 mm) in inches
 
 # discretisations (a second family of entities; as in the reference, the colours follow the order of accuracy)
 SCHEME = {
-    "fd2":  dict(color=RED,    marker="o", ms=MS,       label="2nd order"),
-    "fd4":  dict(color=BLUE,   marker="s", ms=MS - 0.3, label="4th order"),
-    "fd6":  dict(color=VIOLET, marker="^", ms=MS + 0.4, label="6th order"),
+    "fd2":  dict(color=RED,    marker="o", ms=MS,       label="FC2"),
+    "fd4":  dict(color=BLUE,   marker="s", ms=MS - 0.3, label="FC4"),
+    "fd6":  dict(color=VIOLET, marker="^", ms=MS + 0.4, label="FC6"),
     "spec": dict(color=ORANGE, marker="v", ms=MS + 0.4, label="Fourier"),
 }
 TIME = {
@@ -80,8 +80,8 @@ def fig_moin():
     ax.plot(d["moin_x"][0::2], d["moin_u_fd2_ab2"].T[0::2], **mk(SCHEME["fd2"], line=False, ms=MS - 0.4), zorder=3)
     ax.plot(d["moin_x"][1::2], d["moin_u_fd4_rk4"].T[1::2], **mk(SCHEME["fd4"], line=False, fill=False, ms=MS - 0.4), zorder=4)
     handles = [sample(label="Exact (Cole\u2013Hopf)"),
-               sample(color=RED, marker="o", ms=MS - 0.4, ls="none", label="2nd order, AB2"),
-               sample(color=BLUE, marker="s", ms=MS - 0.4, fill=False, ls="none", label="4th order, RK4")]
+               sample(color=RED, marker="o", ms=MS - 0.4, ls="none", label="FC2, AB2"),
+               sample(color=BLUE, marker="s", ms=MS - 0.4, fill=False, ls="none", label="FC4, RK4")]
     key(ax, handles=handles)
     ax.set_xlabel("$x$")
     ax.set_ylabel("$u(x,t)$")
@@ -92,8 +92,8 @@ def fig_moin():
     subcaption(ax, "(a) Solution at $t=0.1$, 0.2, 0.4, 0.6 and 1", x=0.72)
 
     ax = axes[1]
-    labels = {"fd2_ab2": ("2nd order, AB2", SCHEME["fd2"]), "fd4_rk4": ("4th order, RK4", SCHEME["fd4"]),
-              "fd6_rk4": ("6th order, RK4", SCHEME["fd6"]), "spec_rk4": ("Fourier, RK4", SCHEME["spec"])}
+    labels = {"fd2_ab2": ("FC2, AB2", SCHEME["fd2"]), "fd4_rk4": ("FC4, RK4", SCHEME["fd4"]),
+              "fd6_rk4": ("FC6, RK4", SCHEME["fd6"]), "spec_rk4": ("Fourier, RK4", SCHEME["spec"])}
     for tag, (lab, st) in labels.items():
         ax.semilogy(times, d[f"moin_err_{tag}"], **mk(st), label=lab)
     ax.set_xlabel("$t$")
@@ -159,7 +159,7 @@ def fig_convergence():
     xx = np.array([dts[-1], dts[-3]])
     guide(ax, xx, 3.0 * drift[-1] * (xx / dts[-1]) ** 4, r"$\Delta t^{4}$", at=(dts[-2], 9.0 * drift[-2]), ls=DOT, ha="right", va="bottom")
     ax.set_xlabel(r"$10^{3}\,\Delta t$")
-    ax.set_ylabel("Energy error, $\\max_t|E/E_0-1|$")
+    ax.set_ylabel("Energy error, $\\max_t|K/K_0-1|$")
     ax.set_xticks(dts)
     ax.set_xticklabels([f"{1e3 * v:g}" for v in dts])
     ax.xaxis.set_minor_locator(NullLocator())
@@ -185,11 +185,11 @@ def fig_conservation():
     saw = (np.pi**2 / (6.0 * (1.0 + t) ** 2)) / 0.25
     ax.semilogy(t[t > 3], saw[t > 3], color=INK, lw=LW_REF, ls=DASH, label="Sawtooth asymptote")
     ax.axvline(1.0, color=INK, lw=0.5)
-    ax.text(1.15, 4.2e-2, "shock forms", rotation=90, va="bottom", ha="left")
+    ax.text(0.86, 3.4e-2, "shock forms", rotation=90, va="bottom", ha="right")
     ax.set_ylim(3e-2, 30)
     ax.set_xlim(0, 10)
     ax.set_xlabel("$t$")
-    ax.set_ylabel("$E(t)/E(0)$")
+    ax.set_ylabel("$K(t)/K(0)$")
     key(ax)
     subcaption(ax, "(a) Energy for the forms of the convective term", x=0.78)
 
@@ -200,7 +200,7 @@ def fig_conservation():
         ax.semilogy(t, np.maximum(np.abs(d[f"cons_ke_skew{order}"][1:] - 1.0), 1e-17), **mk(st),
                     markevery=(order * 3, max(t.size // 8, 1)), label=st["label"])
     ax.set_xlabel("$t$")
-    ax.set_ylabel("$|E(t)/E(0)-1|$")
+    ax.set_ylabel("$|K(t)/K(0)-1|$")
     ax.set_xlim(0, 10)
     ax.set_ylim(1e-16, 1e-9)
     key(ax)
@@ -225,7 +225,7 @@ def fig_forcing():
 
     ax = axes[1]
     ax.plot(d["forcing_x8192"], d["forcing_f8192"], color=GREY, lw=0.3, label="$N=8192$")
-    ax.plot(d["forcing_x8192"][::16], d["forcing_f8192_filtered"], color=INK, lw=LW_REF, label="$N=8192$, truncated\nto 256 modes")
+    ax.plot(d["forcing_x8192"][::16], d["forcing_f8192_filtered"], color=INK, lw=LW_REF, label="$N=8192$, modes\n$|k|\\leq255$")
     ax.plot(d["forcing_x512"][::4], d["forcing_f512"][::4], **mk(SCHEME["fd2"], line=False, ms=MS - 0.6), label="$N=512$, same seed")
     ax.set_xlim(2.0, 3.0)
     lim = 1.25 * np.abs(d["forcing_f512"]).max()
@@ -255,7 +255,7 @@ def fig_dns_fields():
 
     from burgulence.filters import filter_cutoff
 
-    fig = plt.figure(figsize=(WIDTH, 3.2), layout="constrained")
+    fig = plt.figure(figsize=(WIDTH, 3.0), layout="constrained")
     fig.get_layout_engine().set(w_pad=0.025, h_pad=0.03, wspace=0.035, hspace=0.05)
     gs = fig.add_gridspec(2, 2, height_ratios=[1.12, 1.0], width_ratios=[1.35, 1.0])
     ax = fig.add_subplot(gs[0, :])
@@ -307,7 +307,7 @@ def fig_dns_fields():
         sp.set_edgecolor(RED)
         sp.set_linewidth(0.7)
     key(ax2, outside=False, loc="upper right", handlelength=1.8)
-    subcaption(ax2, "(c) Detail of the strongest shock")
+    subcaption(ax2, "(c) Steepest shock at $t=200$")
     savefig(fig, "dns_fields")
 
 
@@ -398,7 +398,7 @@ def fig_dns_spectrum():
     ax.set_xlim(1, 4096)
     ax.set_ylim(0, 1.6)
     log_minor(ax, "x")
-    key(ax, handles=[sample(label="Mean"), sample(color=GREY, lw=0.35, label="Realisations")], outside=False, loc="lower left")
+    key(ax, handles=[sample(label="Mean"), sample(color=GREY, lw=0.35, label="Realisations")], outside=False, loc="upper right")
     subcaption(ax, "(b) Compensated spectrum")
 
     ax = axes[2]
@@ -535,7 +535,7 @@ def fig_dns_pdfs():
     ax.set_xlabel(r"$\delta_r u/\sigma_r$")
     ax.set_ylabel("Probability density")
     key(ax)
-    subcaption(ax, "(a) Velocity increments", x=0.7)
+    notes = [subcaption(ax, "(a) Velocity increments", x=0.7)]
 
     ax = axes[1]
     g = d["gpdf_centres"]
@@ -552,7 +552,8 @@ def fig_dns_pdfs():
     ax.set_ylim(1e-8, 2)
     key(ax)
     log_minor(ax)
-    subcaption(ax, "(b) Velocity gradient", x=0.65)
+    notes.append(subcaption(ax, "(b) Velocity gradient", x=0.65))
+    align_subcaptions(fig, notes)
     savefig(fig, "dns_pdfs")
 
 
@@ -582,7 +583,7 @@ def fig_apriori_fields():
     d = load_npz("apriori")
     if d is None:
         return
-    fig, axes = figure(2, 2, height=3.35)
+    fig, axes = figure(2, 2, height=3.15)
     x = d["box_x"]
     # window around the largest stress
     i0 = int(np.argmax(d["box_tau"]))
@@ -629,11 +630,11 @@ def fig_apriori_fields():
     c = d["box_pi_centres"]
     for tag, lsty, lab in (("box", "-", "box"), ("cut", DASH, "cut-off")):
         m = d[f"{tag}_pi_pos"] > 0
-        ax.loglog(c[m], d[f"{tag}_pi_pos"][m], color=RED, ls=lsty, lw=LW, label=rf"$\Pi>0$, {lab}")
+        ax.loglog(c[m], d[f"{tag}_pi_pos"][m], color=RED, ls=lsty, lw=LW, label=rf"$\Pi_\Delta>0$, {lab}")
         m = d[f"{tag}_pi_neg"] > 0
         if m.sum() > 2:
-            ax.loglog(c[m], d[f"{tag}_pi_neg"][m], color=BLUE, ls=lsty, lw=LW, label=rf"$\Pi<0$, {lab}")
-    ax.set_xlabel(r"$|\Pi|/\langle\Pi\rangle$")
+            ax.loglog(c[m], d[f"{tag}_pi_neg"][m], color=BLUE, ls=lsty, lw=LW, label=rf"$\Pi_\Delta<0$, {lab}")
+    ax.set_xlabel(r"$|\Pi_\Delta|/\langle\Pi_\Delta\rangle$")
     ax.set_ylabel("Probability density")
     ax.set_xlim(1e-2, 3e3)
     key(ax)
@@ -646,7 +647,7 @@ def fig_apriori_correlations():
     js = load_json("apriori")
     if js is None:
         return
-    fig, axes = figure(2, 3, height=2.75, sharex=True, sharey=True)
+    fig, axes = figure(2, 3, height=2.60, sharex=True, sharey=True)
     levels = (("stress", "Stress"), ("force", "Force"), ("transfer", "Transfer"))
     letters = iter("abcdef")
     for row, (case, lab) in enumerate((("box_fd4", "box filter"), ("cut_spec", "cut-off filter"))):
@@ -675,7 +676,7 @@ def fig_coefficients():
     shock = load_json("shock") or {}
     if js is None:
         return
-    fig, axes = figure(1, 2, height=2.15)
+    fig, axes = figure(1, 2, height=1.95)
     ax = axes[0]
     c = js["cases"]["box_fd4"]
     cont = js.get("continuum", {})
@@ -723,7 +724,7 @@ def fig_coefficients():
 # ===========================================================================
 # a posteriori LES
 # ===========================================================================
-NUMERICS = {"fd2ab2": "2nd order, AB2", "fd4rk4": "4th order, RK4"}
+NUMERICS = {"fd2ab2": "FC2, AB2", "fd4rk4": "FC4, RK4"}
 
 
 def two_lines(label, limit=12):
@@ -748,7 +749,7 @@ def les_arrays(name):
 
 
 def fig_les_fields():
-    fig, axes = figure(2, 1, height=2.60, sharex=True, sharey=True)
+    fig, axes = figure(2, 1, height=2.45, sharex=True, sharey=True)
     ok = False
     for ax, (tag, title), lab in zip(axes, NUMERICS.items(), "ab"):
         ref = les_arrays(f"les{N_LES}_{tag}_dsmag")
@@ -771,7 +772,7 @@ def fig_les_fields():
     if not ok:
         plt.close(fig)
         return
-    figkey(fig, [sample(label="Filtered DNS"), sample(color=STYLE["none"]["color"], label="No model"),
+    figkey(fig, [sample(label="Filtered DNS"), sample(color=STYLE["none"]["color"], label="No closure"),
                  sample(color=STYLE["dsmag"]["color"], label="Dynamic\nSmagorinsky")])
     savefig(fig, "les_fields")
 
@@ -788,7 +789,7 @@ def fig_les_zoom():
     xc, half = xd[i0], 0.105
     sel = (x > xc - half) & (x < xc + half)
     seld = (xd > xc - half) & (xd < xc + half)
-    fig, axes = figure(2, 6, height=2.65, sharex=True, sharey=True)
+    fig, axes = figure(2, 6, height=2.50, sharex=True, sharey=True)
     fig.get_layout_engine().set(wspace=0.0, w_pad=0.015)
     for row, (tag, title) in enumerate(NUMERICS.items()):
         for col, model in enumerate(MODELS):
@@ -815,7 +816,7 @@ def fig_les_zoom():
 
 
 def fig_les_energy():
-    fig, axes = figure(2, 2, height=3.10, sharex=True, gridspec_kw=dict(height_ratios=[1.15, 1.0]))
+    fig, axes = figure(2, 2, height=2.95, sharex=True, gridspec_kw=dict(height_ratios=[1.15, 1.0]))
     ok = False
     for col, (tag, title) in enumerate(NUMERICS.items()):
         ref = les_arrays(f"les{N_LES}_{tag}_dsmag")
@@ -868,7 +869,7 @@ def fig_les_spectra():
     dns = load_npz("dns_fd4")
     if dns is None:
         return
-    fig, axes = figure(2, 2, height=3.25, sharex=True, gridspec_kw=dict(height_ratios=[1.25, 1.0]))
+    fig, axes = figure(2, 2, height=3.05, sharex=True, gridspec_kw=dict(height_ratios=[1.25, 1.0]))
     ok = False
     for col, (tag, title) in enumerate(NUMERICS.items()):
         ref = les_arrays(f"les{N_LES}_{tag}_dsmag")
@@ -914,7 +915,7 @@ def fig_les_coefficients():
     """Dynamic coefficients against time, and the Wong-Lilly coefficient against the shock amplitude."""
     shock = load_json("shock") or {}
     les = load_json("les") or {}
-    fig, axes = figure(2, 2, height=3.40)
+    fig, axes = figure(2, 2, height=3.20)
     spec = (("dsmag", "$C_s^2$", 1.0, axes[0, 0]), ("dgrad", "$C$", 1.0, axes[0, 1]),
             ("dwl", r"$10^{2}\,C_{\rm WL}$", 100.0, axes[1, 0]))
     ok = False
@@ -955,8 +956,7 @@ def fig_les_coefficients():
         nb = (ta.size - 1) // nblock
         tb = ta[1:1 + nblock * nb].reshape(nb, nblock).mean(axis=1)
         ab = amp[1:1 + nblock * nb].reshape(nb, nblock).mean(axis=1)
-        (line,) = ax.plot(tb, 100.0 * theta * ab * h ** (-1.0 / 3.0), color=INK, lw=LW_REF, ls=DOT)
-        key(ax, [line], [rf"${theta:.3f}\,a_{{\rm eff}}(t)\,h^{{-1/3}}$ (4th order)"], outside=False, loc="upper right")
+        ax.plot(tb, 100.0 * theta * ab * h ** (-1.0 / 3.0), color=INK, lw=LW_REF, ls=DOT)
     for tag, scheme in (("fd2ab2", "fd2"), ("fd4rk4", "fd4")):
         a = les_arrays(f"les{N_LES}_{tag}_dwl")
         if a is None:
@@ -966,16 +966,13 @@ def fig_les_coefficients():
         sel = a["amp_t"] >= 5.0
         ax2.plot(100.0 * a["amp"][sel], 100.0 * cs[sel], ls="none", marker="o", ms=1.4, color=st["color"], alpha=0.35,
                  mec="none", rasterized=True)
-    amax = 0.105
+    # all points lie inside the axes; the two lines are explained in the key of the figure and in the caption
+    amax = 0.14
     aa = np.array([0.0, amax])
-    hd, ld = [], []
     if theta_fp is not None:
-        hd += ax2.plot(100.0 * aa, 100.0 * theta_fp * aa * h ** (-1.0 / 3.0), color=INK, lw=LW_REF, ls=DASH)
-        ld.append(rf"$\theta^*={theta_fp:.3f}$, single shock")
+        ax2.plot(100.0 * aa, 100.0 * theta_fp * aa * h ** (-1.0 / 3.0), color=INK, lw=LW_REF, ls=DASH)
     if name in les:
-        hd += ax2.plot(100.0 * aa, 100.0 * les[name]["theta_ratio"] * aa * h ** (-1.0 / 3.0), color=INK, lw=LW_REF, ls=DOT)
-        ld.append(rf"$\theta={les[name]['theta_ratio']:.3f}$, LES mean")
-    key(ax2, hd, ld, outside=False, loc="upper left", title=r"$C_{\rm WL}=\theta\,a_{\rm eff}\,h^{-1/3}$")
+        ax2.plot(100.0 * aa, 100.0 * les[name]["theta_ratio"] * aa * h ** (-1.0 / 3.0), color=INK, lw=LW_REF, ls=DOT)
     ax2.set_xlabel(r"$10^{2}\,a_{\rm eff}$")
     ax2.set_ylabel(r"$10^{2}\,C_{\rm WL}$")
     ax2.set_xlim(0, 100.0 * amax)
@@ -984,9 +981,10 @@ def fig_les_coefficients():
     subcaption(axes[0, 1], "(b) Dynamic mixed")
     subcaption(axes[1, 0], "(c) Dynamic Wong\u2013Lilly")
     subcaption(axes[1, 1], "(d) Coefficient and shock amplitude")
-    figkey(fig, [sample(color=SCHEME["fd2"]["color"], lw=LW_REF, label="2nd order,\nAB2"),
-                 sample(color=SCHEME["fd4"]["color"], lw=LW_REF, label="4th order,\nRK4"),
-                 sample(lw=LW_REF, ls=DASH, label="Single-shock\nfixed point")])
+    figkey(fig, [sample(color=SCHEME["fd2"]["color"], lw=LW_REF, label="FC2, AB2"),
+                 sample(color=SCHEME["fd4"]["color"], lw=LW_REF, label="FC4, RK4"),
+                 sample(lw=LW_REF, ls=DASH, label="Single-shock\nfixed point"),
+                 sample(lw=LW_REF, ls=DOT, label=r"$\theta\,a_{\rm eff}\,h^{-1/3}$," + "\nLES mean " + r"$\theta$")])
     savefig(fig, "les_coefficients")
 
 
@@ -998,7 +996,8 @@ def fig_les_errors():
     numerics = (("fd2rk4", SCHEME["fd2"]), ("fd4rk4", SCHEME["fd4"]), ("fd6rk4", SCHEME["fd6"]), ("specrk4", SCHEME["spec"]))
     metrics = (("err_l2", "$e_u$", "Pointwise error"), ("spec_err", "$e_E$", "Spectral error"),
                ("ke_ratio", r"$K^R/K^R_{\rm DNS}$", "Resolved energy"))
-    fig, axes = figure(1, 3, height=2.15, sharey=True)
+    fig, axes = figure(1, 3, height=1.95, sharey=True)
+    notes = []
     for ax, (metric, xlabel, title), lab in zip(axes, metrics, "abc"):
         for j, model in enumerate(rows):
             for i, (tag, st) in enumerate(numerics):
@@ -1024,7 +1023,8 @@ def fig_les_errors():
             ax.xaxis.set_major_locator(MaxNLocator(4))
         else:
             ax.set_xlim(0, None)
-        subcaption(ax, f"({lab}) {title}")
+        notes.append(subcaption(ax, f"({lab}) {title}"))
+    align_subcaptions(fig, notes)
     handles = [sample(color=st["color"], marker=st["marker"], ms=st["ms"], ls="none", label=st["label"]) for _, st in numerics]
     handles += [sample(marker="o", ls="none", label="Wide SGS\nstencil"), sample(marker="o", ls="none", fill=False, label="Compact SGS\nstencil")]
     figkey(fig, handles)
@@ -1046,7 +1046,7 @@ def fig_sweep():
         return
     metrics = (("err_l2", "$e_u$", True, "Pointwise error"), ("spec_err", "$e_E$", True, "Spectral error"),
                ("ke_ratio", r"$K^R/K^R_{\rm DNS}$", False, "Resolved energy"))
-    fig, axes = figure(1, 3, height=2.00)
+    fig, axes = figure(1, 3, height=1.85)
     for ax, (metric, ylabel, logy, title), lab in zip(axes, metrics, "abc"):
         for model in MODELS + ("weno5",):
             st = STYLE[model]
@@ -1059,6 +1059,11 @@ def fig_sweep():
                     ys.append(r[metric])
             if xs:
                 ax.plot(xs, ys, **mk(model))
+            if model == "dsmag":  # the same closure with the compact stencil of the SGS term
+                pts = [(n, les[f"les{n}_fd4rk4_dsmag_stag"][metric]) for n in SWEEP_N
+                       if metric in les.get(f"les{n}_fd4rk4_dsmag_stag", {})]
+                if pts:
+                    ax.plot(*zip(*pts), **mk(model, fill=False, ls=DASH))
             if model != "weno5":  # range over the four realisations of the force
                 for n in (128, 512):
                     v = _seed_stats(les, n, model, metric)
@@ -1075,7 +1080,11 @@ def fig_sweep():
             ax.yaxis.set_minor_locator(NullLocator())
             ax.set_ylim(0.78, 7.0)
         subcaption(ax, f"({lab}) {title}")
-    figkey(fig, model_handles(MODELS + ("weno5",)))
+    handles = model_handles(MODELS + ("weno5",))
+    st = STYLE["dsmag"]
+    handles.insert(MODELS.index("dsmag") + 1, sample(color=st["color"], marker=st["marker"], ms=st["ms"], ls=DASH, fill=False,
+                                                     label="Same, compact\nSGS stencil"))
+    figkey(fig, handles)
     savefig(fig, "les_sweep")
 
 
@@ -1084,7 +1093,7 @@ def fig_budget():
     ap = load_json("apriori")
     if not les or ap is None:
         return
-    fig, axes = figure(1, 2, height=2.00)
+    fig, axes = figure(1, 2, height=1.85)
     ax = axes[0]
     for model in ("smag", "dsmag", "dwl", "tke", "dgrad"):
         xs, ys = [], []
@@ -1108,7 +1117,7 @@ def fig_budget():
     if xs:
         ax.plot(xs, ys, **mk("weno5"))
     n_axis(ax)
-    ax.set_ylabel(r"Modelled dissipation / $\varepsilon_{\rm in}(N)$")
+    ax.set_ylabel(r"Modelled dissipation / $\varepsilon_{\rm in}^R$")
     ax.set_ylim(0, 1.05)
     subcaption(ax, "(a) Share of the dissipation that is modelled")
 
@@ -1122,13 +1131,16 @@ def fig_budget():
                 ys.append(r["grad_variance_ratio"])
         if xs:
             ax.plot(xs, ys, **mk(model))
+    xs = [n for n in SWEEP_N if "grad_variance_ratio" in les.get(f"les{n}_weno5_none", {})]
+    if xs:
+        ax.plot(xs, [les[f"les{n}_weno5_none"]["grad_variance_ratio"] for n in xs], **mk("weno5"))
     ax.axhline(1.0, color=INK, lw=LW_REF, ls=DASH)
     n_axis(ax)
     ax.set_yscale("log")
     ax.set_ylabel(r"$\langle(\delta_x\bar u)^2\rangle\,/\,\langle(\delta_x\bar u)^2\rangle_{\rm DNS}$")
     subcaption(ax, "(b) Variance of the resolved gradient")
     handles = model_handles(MODELS)
-    handles.append(sample(color=STYLE["weno5"]["color"], marker="*", ms=STYLE["weno5"]["ms"], ls=DASH, label="WENO5: numerical\ndissipation"))
+    handles.append(sample(color=STYLE["weno5"]["color"], marker="*", ms=STYLE["weno5"]["ms"], ls=DASH, label="WENO5\n(implicit LES)"))
     handles.append(sample(marker="o", fill=False, label="DNS: flux\nthrough $k_c$"))
     figkey(fig, handles)
     savefig(fig, "les_budget")
@@ -1175,7 +1187,7 @@ def fig_cs_sweep():
         ax.set_ylabel(ylabel)
         ax.set_xlim(-0.03, 0.63)
         subcaption(ax, f"({lab}) {title}")
-    figkey(fig, [sample(color=STYLE["none"]["color"], marker="o", ls="none", label="No model"),
+    figkey(fig, [sample(color=STYLE["none"]["color"], marker="o", ls="none", label="No closure"),
                  sample(color=STYLE["smag"]["color"], marker="s", ms=STYLE["smag"]["ms"], label="Smagorinsky,\nfixed $C_s$"),
                  sample(color=STYLE["dsmag"]["color"], marker="^", ms=STYLE["dsmag"]["ms"] + 1.0, ls="none", label="Dynamic\nSmagorinsky"),
                  sample(color=STYLE["tke"]["color"], marker="D", ms=STYLE["tke"]["ms"] + 0.8, ls="none", label="Deardorff, $C_k=0.1$\nand $0.25$"),
@@ -1188,7 +1200,7 @@ def fig_schemes():
     fig, axes = figure(1, 3, height=1.85, sharey=True)
     numerics = (("fd2rk4", SCHEME["fd2"]), ("fd4rk4", SCHEME["fd4"]), ("fd6rk4", SCHEME["fd6"]), ("specrk4", SCHEME["spec"]))
     ok = False
-    for ax, (model, suffix, title), lab in zip(axes, (("none", "", "No model"), ("dsmag", "", "Dynamic Smagorinsky"),
+    for ax, (model, suffix, title), lab in zip(axes, (("none", "", "No closure"), ("dsmag", "", "Dynamic Smagorinsky"),
                                                        ("dsmag", "_stag", "Same, compact stencil")), "abc"):
         for j, (tag, st) in enumerate(numerics):
             a = les_arrays(f"les{N_LES}_{tag}_{model}{suffix}")
@@ -1228,7 +1240,7 @@ def fig_forms():
             t, ke = a["t"], a["ke"]
             good = np.isfinite(ke) & (ke > 0)
             ax.semilogy(t[good], 1e4 * ke[good], color=col, ls=lsty, lw=LW if lsty == "-" else LW_REF)
-            if good.sum() < t.size or t[good][-1] < T1 - 1.0:  # the run diverged: mark where it stops
+            if t[good][-1] < T1 - 1.0:  # the run diverged: mark where it stops
                 ax.plot(t[good][-1], 1e4 * ke[good][-1], marker="x", color=col, ms=4.5, mew=0.9)
     if not ok:
         plt.close(fig)
@@ -1268,7 +1280,7 @@ def fig_sync():
         return
     fig, ax = figure(1, 1, height=1.70, width=4.2)
     items = (("dns", INK, "DNS, $N=8192$"), ("les_dsmag", STYLE["dsmag"]["color"], "LES, dynamic\nSmagorinsky"),
-             ("les_none", STYLE["none"]["color"], "LES, no model"))
+             ("les_none", STYLE["none"]["color"], "LES, no closure"))
     for tag, col, lab in items:
         if f"{tag}_t" in d:
             ax.semilogy(d[f"{tag}_t"], d[f"{tag}_dist"] / d[f"{tag}_norm"], color=col, lw=LW, label=lab)
@@ -1293,7 +1305,7 @@ def fig_shock():
         return
     les = _les_summary()
     c4 = SCHEME["fd4"]["color"]
-    fig, axes = figure(2, 2, height=3.50)
+    fig, axes = figure(2, 2, height=3.15)
 
     # (a) resolved Smagorinsky shock against the closed-form profile
     ax = axes[0, 0]
@@ -1338,7 +1350,7 @@ def fig_shock():
         for stag, lsty, fill in (("", "-", True), ("_stag", DASH, False)):
             y = [js[f"dsmag_fd{order}_trap{stag}_c{r:g}"]["coef_mean"] for r in ratios]
             ax.semilogx(ratios, y, **mk(st, fill=fill, ls=lsty),
-                        label=f"{'2nd' if order == 2 else '4th'} order,\n{'compact' if stag else 'wide'} stencil")
+                        label=f"FC{order}, {'compact' if stag else 'wide'}\nstencil")
         ax.axhline(th[f"fd{order}_trap"]["cs2_fixed"], color=st["color"], lw=LW_REF, ls=DOT)
     # turbulent LES at the right margin
     xr = 9.0
@@ -1378,7 +1390,7 @@ def fig_shock():
     for name in ("tke_fd4", "tke_fd4_stag"):
         r = js[name]
         ax.plot([cs_tke], [r["overshoot"]], **mk("tke", fill="stag" not in name, line=False, ms=STYLE["tke"]["ms"] + 0.8),
-                label="Deardorff\nTKE" if name == "tke_fd4" else None, zorder=4)
+                label="Deardorff" if name == "tke_fd4" else None, zorder=4)
     ax.axvline(th["fd4_trap"]["cs_fixed"], color=INK, lw=LW_REF, ls=DOT)
     ax.set_xlabel("$C_s$")
     ax.set_ylabel("Overshoot / jump")

@@ -17,12 +17,13 @@ points, $S_0=S_1=-a/2h\equiv-s$, and the filtered quantities at the points $i=-1
  M_i=2\Delta^2\big(\tf{|S|S}_i-\alpha^2|\tf S_i|\tf S_i\big) & 0 & 3\Delta^2s^2 & 3\Delta^2s^2 & 0
 \end{array}
 \end{equation}
-and zero elsewhere. Hence $\mathcal L_i=C\,M_i$ holds exactly at every point with
+while $\mathcal L_i$, $\tf S_i$ and $M_i$ vanish at all other points. Hence $\mathcal L_i=C\,M_i$ holds
+exactly at every point with
 $C=(3a^2/16)/(3\Delta^2s^2)=\tfrac14(h/\Delta)^2=\tfrac14$, whatever the amplitude, the grid spacing
 and the position of the step between two grid points. That $M$ vanishes at the outer points and that
 the Germano identity holds pointwise are special features of this case; for other test filters and
-stencils the least-squares value \eqref{eq:dyn} is, for example, $175/1226\approx0.143$ for the Simpson
-filter with $\alpha=2$.
+stencils the least-squares value \eqref{eq:dyn} has to be used; for the Simpson filter with $\alpha=2$,
+for example, it is $175/1226\approx0.143$.
 
 \paragraph{A box-filtered shock.}
 Let $u=a/2$ for $x<\chi h$ and $u=-a/2$ for $x>\chi h$, with $-\tfrac12<\chi<\tfrac12$, so that the shock
@@ -45,11 +46,8 @@ $\tfrac{37}{60}$ for orders two, four and six, so that the nodal transfer $-\tfr
 averaged over $\chi$ and multiplied by $h$, is $\sigma a^3/12$. For second-order differences the
 gradients at the two neighbouring nodes are $S_{\pm1}=-(a/2h)(\tfrac12\pm\chi)$, and averaging over
 $\chi$ gives $h^3\sum_i|S_i|^3=\tfrac3{16}a^3$ and $h^2\sum_iS_i^2=\tfrac5{12}a^2$. The coefficients
-that reproduce the nodal transfer are therefore
-\begin{equation}
-  \Cs^2=\frac{1/24}{3/16}=\frac29,\qquad \nu_t=\frac{a^3/24}{5a^2/(12h)}=\frac{ah}{10},
-\end{equation}
-and the gradient model supplies the fraction $3/16$. The coefficients for which the model, evaluated
+that reproduce the nodal transfer are therefore $\Cs^2=(1/24)/(3/16)=2/9$ and
+$\nu_t=(a^3/24)/(5a^2/12h)=ah/10$, and the gradient model supplies the fraction $3/16$. The coefficients for which the model, evaluated
 at the nodes, dissipates the whole of $a^3/12$ are larger by the factor $1/\sigma$: $\Cs^2=4/9$ and
 $\nu_t=ah/5$. The values for the higher orders and those of the dynamic procedure in
 Table~\ref{tab:apriori-step} were obtained by evaluating the same sums numerically for 2000 positions
@@ -66,21 +64,35 @@ stencil and the average of the two adjacent mid-point values of $-\tfrac12\tau_{
 the compact stencil, so that $\sum_iP_i=-\sum_iu_iF_{{\rm sgs},i}$ to round-off: the energy removed
 from the resolved field is exactly the energy received by $k_s$. The eddy viscosity and the
 dissipation are evaluated with $\max(k_s,0)$, $k_s$ is limited from below by $10^{-14}$ after each time
-step, and it is advanced with the time-integration scheme of the velocity.
+step, and it is advanced with the time scheme of the velocity.
 
 The central discretisation of the transport term does not preserve the positivity of $k_s$. At the
-shocks it produces negative values, which the limiter removes: in the baseline simulation $k_s$ sits
+shocks it produces negative values, which the limiter removes: in the baseline simulation with FC4 $k_s$ sits
 at its lower limit at $\val{sens.tke.wide.floor}\,\%$ of the grid points and instants of the
-statistics window ($\val{sens.tke.compact.floor}\,\%$ with the compact stencil). The limiter adds
-subgrid energy, so that the bookkeeping of the total energy is not exact at these points; the
-resolved field is affected only through the eddy viscosity. As a check, the code offers a first-order
-donor-cell (upwind) discretisation of the transport term, which is conservative and keeps $k_s$
-positive. With it the
-limit is not reached at all, and the errors of the resolved field change little and for the worse:
-$e_u=\val{les512_fd4rk4_tke_upw.err}$ instead of $\val{les512_fd4rk4_tke.err}$ with the wide stencil
-and $\val{les512_fd4rk4_tke_stag_upw.err}$ instead of $\val{les512_fd4rk4_tke_stag.err}$ with the
-compact one, because the numerical diffusion of the donor-cell flux spreads $k_s$ away from the
-shocks, where the eddy viscosity is needed (the SGS dissipation falls from
+statistics window ($\val{sens.tke.compact.floor}\,\%$ with the compact stencil). In doing so the limiter adds
+SGS energy: the mean dissipation of $k_s$, $C_\varepsilon\avg{k_s^{3/2}}/\Delta$, is
+$\val{les512_fd4rk4_tke.ksdiss}\,\epsin^R$ and the production $\val{les512_fd4rk4_tke.ksprod}\,\epsin^R$,
+so that the limiter supplies $\val{les512_fd4rk4_tke.kslimprod}$ times the production
+($\val{les512_fd4rk4_tke_stag.kslimprod}$ times with the compact stencil,
+$\val{les512_fd4rk4_tke_ck025.kslimprod}$ and $\val{les512_fd4rk4_tke_stag_ck025.kslimprod}$ times with
+$C_k=0.25$, and $\val{sweep.tke.kslimprod.min}$ to $\val{sweep.tke.kslimprod.max}$ times on the other
+grids). The bookkeeping of the total energy is therefore not closed; the resolved field is affected
+only through the eddy viscosity, which the added SGS energy raises. As a check, the code offers a
+first-order donor-cell (upwind) discretisation of the transport term, which is conservative and keeps
+$k_s$ positive: the limit is then practically never reached, and production and dissipation of $k_s$
+balance. The model is then less dissipative (the SGS dissipation falls from
 $\val{les512_fd4rk4_tke.sgsfrac}$ to $\val{les512_fd4rk4_tke_upw.sgsfrac}\,\%$ of the injection with
-the wide stencil). The behaviour of the Deardorff model reported in this paper is therefore not
-caused by the limiter, and the central discretisation is retained.
+the wide stencil and from $\val{les512_fd4rk4_tke_stag.sgsfrac}$ to
+$\val{les512_fd4rk4_tke_stag_upw.sgsfrac}\,\%$ with the compact one) and equivalent, by its errors, SGS
+dissipation and resolved energy, to the Smagorinsky model with $\Cs=\val{sens.tke.cseq.upwind.min}$ to
+$\val{sens.tke.cseq.upwind.max}$ instead of $\val{sens.tke.cseq.central.min}$ to
+$\val{sens.tke.cseq.central.max}$. The pointwise error changes by $\val{sens.tke.upw.errmax}\,\%$ at
+most ($e_u=\val{les512_fd4rk4_tke_upw.err}$ instead of $\val{les512_fd4rk4_tke.err}$ with the wide
+stencil and $\val{les512_fd4rk4_tke_stag_upw.err}$ instead of $\val{les512_fd4rk4_tke_stag.err}$ with
+the compact one; with $C_k=0.25$, $\val{les512_fd4rk4_tke_upw_ck025.err}$ instead of
+$\val{les512_fd4rk4_tke_ck025.err}$ and $\val{les512_fd4rk4_tke_stag_upw_ck025.err}$ instead of
+$\val{les512_fd4rk4_tke_stag_ck025.err}$) and the spectral error by up to
+$\val{sens.tke.upw.specmax}\,\%$. The limiter thus makes the Deardorff model of this paper somewhat
+more dissipative than its equations; without it the model with its standard constants performs like
+the Smagorinsky model with $\Cs=0.16$ ($e_u=\val{les512_fd4rk4_smag.err}$) instead of slightly better.
+The central discretisation, that of the momentum equation, is retained.

@@ -39,11 +39,11 @@ _STENCILS = {"collocated": K.STENCIL_COLLOCATED, "staggered": K.STENCIL_STAGGERE
 
 #: Human-readable names of the closures (used in tables and figure legends).
 MODEL_LABELS = {
-    "none": "No model",
+    "none": "No closure",
     "smag": "Smagorinsky",
     "dsmag": "Dynamic Smagorinsky",
     "dwl": "Dynamic Wong-Lilly",
-    "tke": "Deardorff TKE",
+    "tke": "Deardorff",
     "grad": "Gradient",
     "dgrad": "Dynamic mixed (gradient)",
 }

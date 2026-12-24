@@ -120,6 +120,11 @@ def build_registry():
             continue
         for model in ("none", "dsmag"):
             add(f"les{n}_fd2rk4_{model}", n=n, model=model, order=2, scheme="rk4")
+    # the dynamic Smagorinsky model with the compact stencil on the other grids
+    for n in SWEEP_N:
+        if n == N_LES:
+            continue
+        add(f"les{n}_fd4rk4_dsmag_stag", n=n, model="dsmag", order=4, scheme="rk4", sgs_stencil="staggered")
 
     # ---- other forcing realisations ----------------------------------------------------
     for seed in SEEDS[1:]:
@@ -150,6 +155,9 @@ def build_registry():
         # constant for which the equilibrium Smagorinsky coefficient (C_k^3/C_eps)^(1/4) is 0.39,
         # the fixed point of the dynamic procedure at a shock
         add(f"les{N_LES}_fd4rk4_tke{tag}_ck025", n=N_LES, model="tke", order=4, scheme="rk4", sgs_stencil=stencil, ck=0.25)
+        # the same with donor-cell transport, which needs no limiter of the SGS energy
+        add(f"les{N_LES}_fd4rk4_tke{tag}_upw_ck025", n=N_LES, model="tke", order=4, scheme="rk4", sgs_stencil=stencil,
+            tke_advection="upwind", ck=0.25)
     return runs
 
 
