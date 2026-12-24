@@ -84,13 +84,14 @@ SGS stencil and the deterministic verification case (Moin's Example 6.8) are in
 | `test_filter`, `alpha` | `trapezoid`, 2 | test filter and assumed test-to-grid width ratio |
 | `filter_ratio` | 1 | filter width in grid spacings |
 | `cs`, `ck`, `ceps`, `cgrad` | 0.16, 0.1, 0.7, 1/12 | model constants |
+| `tke_advection` | `central` | transport of the subgrid energy in the Deardorff model: `central` or `upwind` (first order, keeps it positive) |
 | `seed` | 1 | seed of the forcing realisation |
 | `sample_every`, `snapshot_every` | 1000, 1 | output control |
 
 ## Reproducing the results of the paper
 
 All scripts are in [`experiments/`](experiments/). The complete campaign
-(161 simulations, among them eleven on 8192 points and one on 16384) takes
+(163 simulations, among them eleven on 8192 points and one on 16384) takes
 several hours on four cores.
 
 ```bash

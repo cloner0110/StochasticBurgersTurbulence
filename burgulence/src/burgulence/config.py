@@ -98,6 +98,7 @@ class Config:
     cs: float = 0.16  #: Smagorinsky constant of the static model
     ck: float = 0.1  #: Deardorff eddy-viscosity constant
     ceps: float = 0.7  #: Deardorff dissipation constant
+    tke_advection: str = "central"  #: transport of the SGS energy (Deardorff): central | upwind
     cgrad: float = 1.0 / 12.0  #: gradient-model constant
     clip: bool = True  #: clip negative dynamic coefficients
     sgs_stencil: str = "collocated"  #: collocated | staggered
@@ -124,6 +125,8 @@ class Config:
             raise ValueError("visc_order must be 2, 4 or 6")
         if self.sgs_stencil not in _STENCILS:
             raise ValueError("sgs_stencil must be 'collocated' or 'staggered'")
+        if self.tke_advection not in ("central", "upwind"):
+            raise ValueError("tke_advection must be 'central' or 'upwind'")
         if self.method == "fd" and self.test_filter not in _FILTERS:
             raise ValueError("test_filter must be 'trapezoid' or 'simpson' for the fd method")
         if self.method == "spectral" and self.test_filter not in ("trapezoid", "simpson", "cutoff"):
@@ -179,6 +182,7 @@ class Config:
             cgrad=float(self.cgrad),
             clip=bool(self.clip),
             kmin=1.0e-14,
+            kadv=K.KADV_UPWIND if self.tke_advection == "upwind" else K.KADV_CENTRAL,
         )
 
     @property

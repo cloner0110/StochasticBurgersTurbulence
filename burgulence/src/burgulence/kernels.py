@@ -56,6 +56,10 @@ FILTER_SIMPSON = 1  #: (1/6, 2/3, 1/6)
 STENCIL_COLLOCATED = 0  #: nodal stress, central difference of the stress
 STENCIL_STAGGERED = 1  #: mid-point stress, compact divergence
 
+# transport of the SGS kinetic energy (Deardorff model)
+KADV_CENTRAL = 0  #: central difference of u k (order of the scheme)
+KADV_UPWIND = 1  #: first-order donor-cell flux (keeps k positive)
+
 # time-integration schemes
 SCHEME_EULER = 0
 SCHEME_AB2 = 1
@@ -83,6 +87,7 @@ class Params(NamedTuple):
     cgrad: float  #: gradient-model constant (1/12 for a box filter)
     clip: bool  #: clip negative dynamic coefficients at zero
     kmin: float  #: floor applied to the SGS kinetic energy
+    kadv: int  #: transport scheme of the SGS kinetic energy (``KADV_*``)
 
 
 # ---------------------------------------------------------------------------
@@ -448,12 +453,22 @@ def tke_rhs(u, ksgs, prod, nut, prm):
     The production ``P`` equals the energy drained from the resolved scales by
     the SGS term, so that the sum of resolved and subgrid energy is only
     changed by forcing, molecular dissipation and the SGS dissipation term.
-    The diffusion term is always discretised compactly.
+    The diffusion term is always discretised compactly.  The transport term
+    is either the central difference of ``u k`` (``KADV_CENTRAL``), which does
+    not keep ``k`` positive next to a shock, or the first-order donor-cell
+    flux with the mid-point velocity (``KADV_UPWIND``), which does.
     """
     n = u.shape[0]
     h = prm.h
     kp = np.maximum(ksgs, 0.0)
-    adv = ddx(pad(u * ksgs, G), n, h, prm.order)
+    if prm.kadv == KADV_UPWIND:
+        um = to_mid(pad(u, G), n)
+        kpad = pad(ksgs, G)
+        flux = np.where(um > 0.0, um * kpad[G : G + n], um * kpad[G + 1 : G + 1 + n])
+        fp = pad(flux, G)
+        adv = (fp[G : G + n] - fp[G - 1 : G - 1 + n]) / h
+    else:
+        adv = ddx(pad(u * ksgs, G), n, h, prm.order)
     gk = grad_stag(pad(ksgs, G), n, h, prm.order)
     dmid = to_mid(pad(prm.nu + 2.0 * nut, G), n)
     diff = div_stag(pad(dmid * gk, G), n, h, prm.order)

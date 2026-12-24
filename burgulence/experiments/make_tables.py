@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from common import GEN, MODELS, N_LES, SEEDS, SWEEP_N, load_json, load_npz, seed_tag
+from common import GEN, MODELS, N_LES, SEEDS, SWEEP_N, load_json, load_npz, save_json, seed_tag
 
 NUM = {}
 
@@ -54,8 +54,13 @@ def put_sci(key, value, digits=2):
     NUM[key] = sci(value, digits)
 
 
+def tex(value):
+    """A stored number as LaTeX: a leading hyphen becomes a minus sign in text and in math mode."""
+    return r"\ensuremath{-}" + value[1:] if value.startswith("-") else value
+
+
 def cell(key, default="--"):
-    return NUM.get(key, default)
+    return tex(NUM[key]) if key in NUM else default
 
 
 def write_table(name, lines):
@@ -381,6 +386,19 @@ def les_numbers(name, s):
     put(f"{p}.coefp", 100 * s["coef_mean"], "{:.2f}")
     put(f"{p}.coefpstd", 100 * s["coef_std"], "{:.2f}")
     put(f"{p}.clip", 100 * s["clip_frac"], "{:.1f}")
+    put(f"{p}.coefmin", s["coef_min"], "{:.3f}")
+    put(f"{p}.coefmax", s["coef_max"], "{:.3f}")
+    put(f"{p}.coefpmin", 100 * s["coef_min"], "{:.2f}")
+    put(f"{p}.coefpmax", 100 * s["coef_max"], "{:.2f}")
+    if s.get("model") in ("dsmag", "dgrad") and s["coef_mean"] > 0:
+        extra = 1.0 / 24.0 if s["model"] == "dgrad" else 0.0
+        put(f"{p}.nutfac", (s["coef_mean"] + extra) / 0.16**2, "{:.1f}")
+        put(f"{p}.csfac", math.sqrt(s["coef_mean"] + extra) / 0.16, "{:.1f}")
+        put(f"{p}.coefeff", s["coef_mean"] + extra, "{:.3f}")
+    put(f"{p}.umax", s.get("umax"), "{:.3f}")
+    put(f"{p}.errstd", s.get("err_l2_std"), "{:.3f}")
+    put(f"{p}.errfinal", s.get("err_final"), "{:.3f}")
+    put(f"{p}.corrfinal", s.get("corr_final"), "{:.3f}")
     put(f"{p}.skew", s["grad_skewness"], "{:.2f}")
     put(f"{p}.flat", s["grad_flatness"], "{:.1f}")
     put(f"{p}.wall", s["walltime"], "{:.0f}")
@@ -407,12 +425,51 @@ def les_numbers(name, s):
     put(f"{p}.flatref", s["grad_flatness_ref"], "{:.1f}")
 
 
+def spectrum_numbers(name, arr):
+    """Where and by how much the LES spectrum departs from that of the filtered DNS."""
+    e, ref, k = arr.get(f"{name}/E"), arr.get(f"{name}/E_ref"), arr.get(f"{name}/k")
+    if e is None or ref is None:
+        return
+    m = min(e.size, ref.size)
+    sel = np.arange(1, m - 1) if e.size % 2 == 0 or True else np.arange(1, m)
+    kk, ratio = k[sel], e[sel] / ref[sel]
+    put(f"{name}.spec.rkc", ratio[-1], "{:.1f}")
+    put(f"{name}.spec.kc", kk[-1], "{:.0f}")
+    hi = kk >= 20
+    j = np.argmin(ratio[hi])
+    put(f"{name}.spec.rmin", ratio[hi][j], "{:.2f}")
+    put(f"{name}.spec.kmin", kk[hi][j], "{:.0f}")
+    bad = np.flatnonzero((ratio > 1.25) | (ratio < 0.8))
+    put(f"{name}.spec.k25", kk[bad[0]] if bad.size else kk[-1], "{:.0f}")
+    bad = np.flatnonzero((ratio[hi] > 1.25) | (ratio[hi] < 0.8))
+    put(f"{name}.spec.k25hi", kk[hi][bad[0]] if bad.size else kk[-1], "{:.0f}")
+    put(f"{name}.spec.rlowmin", ratio[kk < 20].min(), "{:.2f}")
+    half = kk >= kk[-1] / 2
+    put(f"{name}.spec.rhalf", ratio[np.flatnonzero(half)[0]], "{:.2f}")
+
+
 def numbers_les():
     les = load_json("les")
     if not les:
         return {}
+    arr = load_npz("les") or {}
     for name, s in les.items():
         les_numbers(name, s)
+        spectrum_numbers(name, arr)
+    ds2, ds4 = les.get(f"les{N_LES}_fd2ab2_dsmag"), les.get(f"les{N_LES}_fd4rk4_dsmag")
+    if ds2 and ds4 and "coef_mean" in ds2 and "coef_mean" in ds4:
+        put("les.dsmag.orderratio", ds2["coef_mean"] / ds4["coef_mean"], "{:.2f}")
+    for key, tag in (("fd2", "fd2ab2"), ("fd4", "fd4rk4")):
+        a, b = les.get(f"les{N_LES}_{tag}_dsmag"), les.get(f"les{N_LES}_{tag}_dgrad")
+        if a and b and "coef_mean" in a and "coef_mean" in b:
+            put(f"les.mixdiff.{key}", a["coef_mean"] - b["coef_mean"], "{:.3f}")
+            put(f"les.mixexp.{key}", b["coef_mean"] - 1.0 / 24.0, "{:.3f}")
+    base = les.get(f"les{N_LES}_fd4rk4_dsmag")
+    if base and "grad_skewness_ref" in base:
+        put("les.ref.skew", base["grad_skewness_ref"], "{:.2f}")
+        put("les.ref.flat", base["grad_flatness_ref"], "{:.1f}")
+        put("les.ref.ke4", 1e4 * base["ke_ref"], "{:.3f}")
+        put_sci("les.epsin", base["eps_in"])
     # statistics over the forcing realisations
     for n in (128, N_LES):
         for model in MODELS:
@@ -510,9 +567,9 @@ def numbers_sync():
 def table_les_baseline():
     """A posteriori metrics of the twelve baseline LES (project items 5 and 6)."""
     lines = [r"\begin{tabular}{llcccccccc}", r"\toprule",
-             r"Numerics & Closure & $k^R/k^R_{\rm DNS}$ & $e_u$ & $\rho$ & $e_E$ & $\varepsilon_{\rm sgs}/\varepsilon_{\rm in}$ & "
-             r"$\varepsilon_\nu/\varepsilon_{\rm in}$ & $S_3$ & Coefficient \\", r"\midrule"]
-    for tag, lab in (("fd2ab2", "2nd order, AB2"), ("fd4rk4", "4th order, RK4")):
+             r"Scheme & Closure & $K^R/K^R_{\rm DNS}$ & $e_u$ & $\rho$ & $e_E$ & $\varepsilon_{\rm sgs}$ & "
+             r"$\varepsilon_\nu$ & $S_3$ & Coefficient \\", r"\midrule"]
+    for tag, lab in (("fd2ab2", "FC2, AB2"), ("fd4rk4", "FC4, RK4")):
         for j, model in enumerate(MODELS):
             p = f"les{N_LES}_{tag}_{model}"
             coef = "--"
@@ -537,7 +594,7 @@ def table_les_baseline():
 def table_numerics():
     """Effect of scheme order, SGS stencil and test filter at N = 512."""
     lines = [r"\begin{tabular}{llccccc}", r"\toprule",
-             r"Discretisation & SGS stencil / test filter & Closure & $e_u$ & $e_E$ & $k^R/k^R_{\rm DNS}$ & Coefficient \\", r"\midrule"]
+             r"Discretisation & SGS stencil / test filter & Closure & $e_u$ & $e_E$ & $K^R/K^R_{\rm DNS}$ & Coefficient \\", r"\midrule"]
 
     def rows(entries):
         for disc, variant, model, run in entries:
@@ -750,16 +807,42 @@ def table_dns_cutoff():
     write_table("table_dns_cutoff", lines)
 
 
+def numbers_campaign():
+    """Size and cost of the campaign (wall times of the individual runs, one core each).
+
+    The wall times are read from the log files of the raw results when these
+    are present and kept in ``results/processed/campaign.json`` otherwise.
+    """
+    import campaign
+
+    names = list(campaign.RUNS)
+    put("campaign.nruns", len(names), "{:d}")
+    walls = dict((load_json("campaign") or {}).get("walltime", {}))
+    for name in names:
+        log = campaign.RAW / f"{name}.log"
+        if not log.exists():
+            continue
+        last = log.read_text().strip().splitlines()[-1:]
+        if last and last[0].startswith("done") and "wall=" in last[0]:
+            walls[name] = float(last[0].split("wall=")[1].rstrip("s"))
+    walls = {k: v for k, v in walls.items() if k in campaign.RUNS}
+    save_json("campaign", {"walltime": walls})
+    put("campaign.ndone", len(walls), "{:d}")
+    if len(walls) == len(names):
+        put("campaign.cpuhours", sum(walls.values()) / 3600.0, "{:.0f}")
+
+
 def write_numbers():
     GEN.mkdir(parents=True, exist_ok=True)
     lines = ["% Generated by experiments/make_tables.py -- do not edit."]
     for key in sorted(NUM):
-        lines.append(f"\\expandafter\\def\\csname burg@{key}\\endcsname{{{NUM[key]}}}")
+        lines.append(f"\\expandafter\\def\\csname burg@{key}\\endcsname{{{tex(NUM[key])}}}")
     (GEN / "numbers.tex").write_text("\n".join(lines) + "\n")
     print(f"{len(NUM)} numbers written to {GEN / 'numbers.tex'}")
 
 
 def main():
+    numbers_campaign()
     numbers_verification()
     numbers_dns()
     numbers_apriori()
