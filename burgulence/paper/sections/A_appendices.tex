@@ -121,5 +121,26 @@ to round-off, so that the energy removed from the resolved field is exactly the 
 $k_s$ is limited from below by $10^{-14}$.
 \item $k_s$ is advanced with the same time-integration scheme as the velocity.
 \end{itemize}
-The central discretisation of the transport term does not preserve the positivity of $k_s$; in the
-simulations reported here the lower limit was reached only in the initial transient.
+The central discretisation of the transport term does not preserve the positivity of $k_s$. Where the
+velocity changes strongly from one grid point to the next, that is at the shocks, it produces negative
+values, which the limiter removes: in the baseline simulation $k_s$ sits at its lower limit at
+$\val{sens.tke.wide.floor}\,\%$ of the grid points and instants of the statistics window
+($\val{sens.tke.compact.floor}\,\%$ with the compact stencil). The limiter adds subgrid energy, so
+that the bookkeeping of the total energy is not exact at these points; the resolved field is affected
+only through the eddy viscosity. To find out whether this matters, the code offers a first-order
+donor-cell discretisation of the transport term as an alternative,
+\begin{equation}
+  \left.\pd{(u\,k_s)}{x}\right|_i\approx\frac{\phi_{i+1/2}-\phi_{i-1/2}}{h},\qquad
+  \phi_{i+1/2}=u_{i+1/2}\times
+  \begin{cases}k_{s,i}, & u_{i+1/2}>0,\\ k_{s,i+1}, & \text{otherwise},\end{cases}
+  \label{eq:tke-upwind}
+\end{equation}
+with $u_{i+1/2}=\tfrac12(u_i+u_{i+1})$, which is conservative and keeps $k_s$ positive. With it the limit is not reached at all, and the
+errors of the resolved field change little and for the worse: $e_u=\val{les512_fd4rk4_tke_upw.err}$
+instead of $\val{les512_fd4rk4_tke.err}$ with the wide stencil and
+$\val{les512_fd4rk4_tke_stag_upw.err}$ instead of $\val{les512_fd4rk4_tke_stag.err}$ with the compact
+one, because the numerical diffusion of the donor-cell flux spreads $k_s$ away from the shocks, where
+the eddy viscosity is needed (the SGS dissipation falls from $\val{les512_fd4rk4_tke.sgsfrac}$ to
+$\val{les512_fd4rk4_tke_upw.sgsfrac}\,\%$ of the injection with the wide stencil). The behaviour of
+the Deardorff model reported in this paper is therefore not caused by the limiter, and the central
+discretisation is retained.

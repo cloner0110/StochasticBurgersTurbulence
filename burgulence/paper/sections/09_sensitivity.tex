@@ -1,1 +1,174 @@
-% stub
+\section{Sensitivity studies}
+\label{sec:sensitivity}
+
+The baseline comparison used one resolution, two discretisations, one test filter, one discretisation
+of the SGS term and one realisation of the force. In this section these choices are varied one at a
+time (Table~\ref{tab:campaign}), on the grid of $N=512$ points unless stated otherwise. The aim is to
+find out which conclusions of Section~\ref{sec:aposteriori} are robust, and to compare the size of the
+numerical effects with the differences between the closures.
+
+\subsection{Time integration}
+\label{sec:time-results}
+
+The second-order simulations of Section~\ref{sec:aposteriori} were repeated with RK4 in place of AB2.
+Over the statistics window the velocity fields of the two sets differ by at most
+$\val{sens.ab2rk4.diffmax}$ of their root-mean-square value, and no entry of
+Table~\ref{tab:les-baseline} changes in the digits given. At a Courant number of $10^{-3}$ the error of
+the time integration is irrelevant, as anticipated in Section~\ref{sec:time}, and the differences
+between the two baseline configurations are entirely due to the spatial discretisation. All further
+runs use RK4.
+
+\subsection{Order of accuracy of the convective scheme}
+\label{sec:order-results}
+
+\begin{table}[t]
+\centering
+\caption{Effect of the discretisation on LES with $N=512$: fully conservative schemes of order two,
+four and six with RK4, each with the wide and, where available, the compact stencil of the SGS term,
+and the Fourier method (dynamic models with the cut-off test filter). Definitions as in
+Table~\ref{tab:les-baseline}.}
+\label{tab:numerics}
+\small
+\input{generated/table_numerics}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{les_schemes}
+\caption{Ratio of the LES spectrum to that of the filtered DNS for the four spatial discretisations
+($N=512$, averages over logarithmic wavenumber bands): (a) without closure, (b) dynamic Smagorinsky
+model with the wide stencil of the SGS term, (c) with the compact stencil.}
+\label{fig:les-schemes}
+\end{figure}
+
+Table~\ref{tab:numerics} collects the results for the three finite-difference orders and the Fourier
+method, and Figure~\ref{fig:les-schemes} shows the corresponding spectra. Every increase of the order
+reduces the error of every simulation. For the three dynamic models the pointwise error falls by
+$\val{sens.order24.min}$ to $\val{sens.order24.max}\,\%$ from second to fourth order and by a further
+$\val{sens.order46.min}$ to $\val{sens.order46.max}\,\%$ from fourth to sixth order; without a closure
+the reductions are $\val{sens.order24.none}\,\%$ and $\val{sens.order46.none}\,\%$. The gain is at the
+small scales: with the dynamic Smagorinsky model the wavenumber up to which the spectrum stays within
+$25\,\%$ of the reference moves from $k=\val{les512_fd2rk4_dsmag.spec.k25hi}$ to
+$\val{les512_fd4rk4_dsmag.spec.k25hi}$ and $\val{les512_fd6rk4_dsmag.spec.k25hi}$
+(Figure~\ref{fig:les-schemes}b).
+
+The cause is the dispersion error of central differences. A Fourier mode of wavenumber $k$ is
+advected with the modified wavenumber of the scheme, which for $kh\gtrsim1$ is much smaller than $k$,
+so that the short components of a steepening front lag behind it and form the wave train of
+Section~\ref{sec:wave-train}. A higher order raises the wavenumber up to which waves travel at the
+right speed, and the train becomes shorter and weaker. Because the scheme conserves energy, the energy
+of these waves is not lost; it stays in the last octave of the spectrum until the closure or the
+molecular viscosity removes it. The same mechanism makes the dynamic coefficient depend on the order:
+$\Cs^2=\val{les512_fd2rk4_dsmag.coef}$, $\val{les512_fd4rk4_dsmag.coef}$ and
+$\val{les512_fd6rk4_dsmag.coef}$ for orders two, four and six, in the sequence of the fixed-point
+values $\val{shock.fd2_trap.cs2}$, $\val{shock.fd4_trap.cs2}$ and $\val{shock.fd6_trap.cs2}$
+(Table~\ref{tab:shock}).
+
+%%FOURIER%%
+
+\subsection{Discretisation of the SGS term}
+\label{sec:stencil-results}
+
+Replacing the wide stencil of the SGS term by the compact one (Section~\ref{sec:stencils}) leaves the
+closure, its coefficient procedure and the convective scheme untouched. It nevertheless lowers the
+pointwise error of the dynamic models by $\val{sens.stag.min}$ to $\val{sens.stag.max}\,\%$ at both
+orders (Table~\ref{tab:numerics}). The effect is independent of that of the order: for the dynamic
+Smagorinsky model the fourth-order scheme multiplies the error by $\val{sens.dsmag.f24}$, the compact
+stencil by $\val{sens.dsmag.fstag}$, and the two together by $\val{sens.dsmag.fboth}$, from
+$\val{les512_fd2rk4_dsmag.err}$ to $\val{les512_fd4rk4_dsmag_stag.err}$. This is as large as the step
+from the Smagorinsky model with $\Cs=0.16$ to the dynamic model.
+
+The spectra show what happens (Figure~\ref{fig:les-schemes}c). With the wide stencil the energy
+piles up in the last third of the wavenumbers and exceeds the reference by a factor of
+$\val{les512_fd4rk4_dsmag.spec.rkc}$ at the cut-off; with the compact stencil the pile-up is gone and
+the spectrum falls \emph{below} the reference there, to $\val{les512_fd4rk4_dsmag_stag.spec.rkc}$ of
+its value. The share of the SGS term in the dissipation rises from
+$\val{les512_fd4rk4_dsmag.sgsfrac}$ to $\val{les512_fd4rk4_dsmag_stag.sgsfrac}\,\%$ of the injection,
+above the flux of $\val{dnsflux.512.fluxfrac}\,\%$ that crosses the cut-off in the DNS
+(Table~\ref{tab:dns-cutoff}), and the variance of the resolved gradient falls from
+$\val{les512_fd4rk4_dsmag.gradvar}$ to $\val{les512_fd4rk4_dsmag_stag.gradvar}$ times that of the
+filtered DNS. The reason was given in Section~\ref{sec:wave-train}: an eddy viscosity applied with the
+wide stencil does not act on the shortest waves that the grid carries, which are the ones the
+convective scheme generates at a shock, and the compact stencil damps them most.
+
+The dynamic coefficient responds as well. With the compact stencil it is lower,
+$\Cs^2=\val{les512_fd4rk4_dsmag_stag.coef}$ instead of $\val{les512_fd4rk4_dsmag.coef}$, and steadier:
+its standard deviation in time falls from $\val{les512_fd4rk4_dsmag.coefcv}$ to
+$\val{les512_fd4rk4_dsmag_stag.coefcv}\,\%$ of the mean. The wave train is part of the field on which
+the procedure operates, and removing it brings the coefficient closer to the fixed-point value
+$\val{shock.fd4_trap.cs2}$ of a clean shock. For the Wong--Lilly model the correlation between the
+coefficient and the effective shock amplitude \eqref{eq:aeff} rises from
+$\val{les512_fd4rk4_dwl.corramp}$ to $\val{les512_fd4rk4_dwl_stag.corramp}$. That model shows its
+characteristic defect more clearly once the oscillations are removed: with a viscosity that is uniform
+in space and set by the strongest shocks, the weaker shocks are smeared, the skewness and flatness of
+the resolved gradient become $\val{les512_fd4rk4_dwl_stag.skew}$ and
+$\val{les512_fd4rk4_dwl_stag.flat}$ against $\val{les.ref.skew}$ and $\val{les.ref.flat}$ in the
+filtered DNS, and the resolved energy is $\val{les512_fd4rk4_dwl_stag.kedef}\,\%$ too low.
+
+%%STENCILFIXED%%
+
+\subsection{Test filter}
+\label{sec:testfilter}
+
+\begin{table}[t]
+\centering
+\caption{Effect of the test filter of the dynamic procedures ($N=512$, wide stencil for the
+finite-difference runs). The coefficient is $\Cs^2$, $\Cwl$ or the coefficient $C$ of the mixed model.}
+\label{tab:testfilter}
+\small
+\input{generated/table_testfilter}
+\end{table}
+
+The baseline test filter, the three-point trapezoidal rule with the nominal ratio $\alpha=2$, is
+inconsistent in the sense that its width, measured by its second moment, is $\sqrt6\,h$ rather than
+$2h$ (Section~\ref{sec:testfilters-def}). Table~\ref{tab:testfilter} shows what the two consistent
+alternatives do. The Simpson filter with $\alpha=2$ and the trapezoidal filter with $\alpha=\sqrt6$
+return a Smagorinsky coefficient of $\val{les512_fd4rk4_dsmag_simp.coef}$ and
+$\val{les512_fd4rk4_dsmag_trap6.coef}$, that is $\val{sens.filter.dsmag_simp.coef}$ and
+$\val{sens.filter.dsmag_trap6.coef}$ of the baseline value. The analysis of a single shock predicts
+this reduction (fixed points $\val{shock.fd4_simp.cs2}$ and $\val{shock.fd4_trap6.cs2}$ against
+$\val{shock.fd4_trap.cs2}$, Table~\ref{tab:shock}), so that it has nothing to do with the turbulence.
+With the wide stencil, which removes too little energy at the cut-off in any case, a smaller
+coefficient means a larger error: the pointwise error of the three dynamic models increases by
+$\val{sens.filtererr.min}$ to $\val{sens.filtererr.max}\,\%$ and the SGS share of the dissipation
+falls to about one half. The mixed model suffers most, because the constant amount $c_g/2$ by which its
+coefficient is lower (relation \eqref{eq:mixed-identity}) is then a larger part of the whole: its
+Smagorinsky coefficient drops to $\val{sens.filter.dgrad_simp.coef}$ of the baseline value with the
+Simpson filter.
+
+Consistency of the nominal filter width is therefore no advantage in this problem; the customary
+inconsistent choice performs best because it produces the largest eddy viscosity. Three-dimensional
+studies of discrete test filters found the same kind of sensitivity \citep{Najjar1996,Lund1997}; here
+it can be traced to a single cause, the value that each filter assigns to a discontinuity.
+
+%%TESTFILTERFOURIER%%
+
+\subsection{Form of the convective term}
+\label{sec:form-results}
+
+%%CONVECTIVE%%
+
+\subsection{Model constants}
+\label{sec:constants}
+
+%%CONSTANTS%%
+
+\subsection{Resolution and implicit LES}
+\label{sec:resolution}
+
+%%RESOLUTION%%
+
+\subsection{Realisation of the forcing and initial condition}
+\label{sec:seeds}
+
+%%SEEDS%%
+
+\subsection{Forcing exponent}
+\label{sec:beta}
+
+%%BETA%%
+
+\subsection{Summary of the sensitivity studies}
+\label{sec:sens-summary}
+
+%%SUMMARY%%

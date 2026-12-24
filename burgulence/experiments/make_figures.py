@@ -996,7 +996,7 @@ def fig_les_errors():
             ax.set_xlim(0, None)
     handles = [Line2D([], [], ls="none", marker=st["marker"], color=st["color"], ms=5, **RING, label=lab) for _, lab, st in numerics]
     handles.append(Line2D([], [], ls="none", marker="o", mfc="white", mec=INK2, mew=1.0, ms=4.6, label="open: compact SGS stencil"))
-    fig.legend(handles=handles, loc="upper center", ncol=5, fontsize=7, bbox_to_anchor=(0.55, 1.02), columnspacing=1.2,
+    fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=7, bbox_to_anchor=(0.5, 0.9), columnspacing=1.2,
                handletextpad=0.3, frameon=False)
     savefig(fig, "les_errors")
 
@@ -1043,7 +1043,9 @@ def fig_sweep():
             ax.set_yscale("log")
         else:
             ax.axhline(1.0, color=INK, lw=0.8)
-    axes[0].legend(loc="lower left", fontsize=6, handlelength=2.6)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, fontsize=7, columnspacing=1.4, handlelength=2.8, bbox_to_anchor=(0.5, 0.94),
+               frameon=False)
     for ax, lab in zip(axes, "abc"):
         panel_label(ax, f"({lab})")
     savefig(fig, "les_sweep")
@@ -1086,7 +1088,6 @@ def fig_budget():
     ax.set_xlabel("$N$")
     ax.set_ylabel(r"modelled dissipation / $\varepsilon_{\rm in}(N)$")
     ax.set_ylim(0, 1.05)
-    ax.legend(loc="lower left", fontsize=6.3, handlelength=2.6)
     panel_label(ax, "(a)")
 
     ax = axes[1]
@@ -1108,6 +1109,11 @@ def fig_budget():
     ax.set_xlabel("$N$")
     ax.set_ylabel(r"$\langle(\delta_x\bar u)^2\rangle\,/\,\langle(\delta_x\bar u)^2\rangle_{\rm DNS}$")
     panel_label(ax, "(b)")
+    h, l = axes[0].get_legend_handles_labels()
+    h.insert(0, Line2D([], [], color=STYLE["none"]["color"], ls=STYLE["none"]["ls"], marker=STYLE["none"]["marker"], ms=4, **RING))
+    l.insert(0, STYLE["none"]["label"])
+    fig.legend(h, l, loc="lower center", ncol=4, fontsize=7, columnspacing=1.4, handlelength=2.8, bbox_to_anchor=(0.5, 0.94),
+               frameon=False)
     savefig(fig, "les_budget")
 
 
@@ -1161,8 +1167,9 @@ def fig_schemes():
             if a is None or "E_ref" not in a:
                 continue
             ok = True
-            k = a["k"][1:-1]
-            ax.loglog(k, a["E"][1:-1] / a["E_ref"][1:-1], color=st["color"], ls=st["ls"], lw=1.1, label=st["label"])
+            kb, eb = logbin(a["k"][1:-1], a["E"][1:-1], per_decade=20)
+            kb, erb = logbin(a["k"][1:-1], a["E_ref"][1:-1], per_decade=20)
+            ax.loglog(kb, eb / erb, color=st["color"], ls=st["ls"], lw=1.1, label=st["label"])
         ax.axhline(1.0, color=INK, lw=0.8)
         ax.set_xlabel("$k$")
         ax.set_xlim(1, 256)
