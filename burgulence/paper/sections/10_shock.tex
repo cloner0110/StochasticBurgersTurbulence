@@ -1,0 +1,260 @@
+\section{The closures at a shock}
+\label{sec:shock}
+
+The simulations of Sections~\ref{sec:aposteriori} and~\ref{sec:sensitivity} leave a number of
+observations unexplained: the dynamic procedure returns a Smagorinsky coefficient about six times the
+classical value; this coefficient depends on the order of the scheme, on the stencil of the SGS term
+and on the test filter; the dynamic mixed model returns a coefficient that is smaller by a nearly
+constant amount but gives the same solution; the Wong--Lilly coefficient fluctuates strongly and
+changes with the resolution; and the closures with standard constants are too weak. All of these have one origin. In an
+LES of Burgers turbulence the features that a closure acts upon are shocks that are thinner than the
+grid spacing, and what each closure does at such a shock can be worked out.
+
+\subsection{The Smagorinsky shock}
+\label{sec:smag-shock}
+
+Consider the inviscid Burgers equation with the Smagorinsky term,
+\begin{equation}
+  \pd{u}{t}+\pd{}{x}\!\left(\frac{u^2}{2}\right)=\pd{}{x}\!\left[(\Cs\Delta)^2\,|\partial_xu|\,\partial_xu\right],
+  \label{eq:smag-burgers}
+\end{equation}
+and a shock of amplitude $a$ that connects $u=c+a/2$ on the left to $u=c-a/2$ on the right and travels
+with the speed $c$. Both sides of \eqref{eq:smag-burgers} are Galilean invariant, so that $c$ can be
+removed. Integrating the steady equation once, with $\partial_xu<0$ inside the shock, gives
+\begin{equation}
+  \frac{u^2}{2}+(\Cs\Delta)^2\left(\pd{u}{x}\right)^2=\frac{a^2}{8},
+\end{equation}
+which is solved by
+\begin{equation}
+  u(x)=-\frac a2\,\sin\!\left(\frac{x}{\sqrt2\,\Cs\Delta}\right)
+  \quad\text{for}\quad |x|\le\frac{\pi}{2}\sqrt2\,\Cs\Delta,
+  \qquad u=\mp\frac a2 \quad\text{beyond.}
+  \label{eq:smag-shock}
+\end{equation}
+The profile has compact support. Its full width is $\pi\sqrt2\,\Cs\Delta\approx4.44\,\Cs\Delta$, and
+$80\,\%$ of the jump takes place over
+\begin{equation}
+  w_{80}=2\sqrt2\,\arcsin(0.8)\;\Cs\Delta\approx2.62\,\Cs\Delta .
+  \label{eq:w80}
+\end{equation}
+Unlike the thickness $4\nu/a$ of a viscous shock, this width does \emph{not} depend on the amplitude:
+the eddy viscosity at the centre of the shock, $\nu_t=\Cs\Delta\,a/(2\sqrt2)$, is proportional to the
+amplitude. A shock width that is a fixed multiple of the mesh size for shocks of any strength is the
+property for which \citet{VonNeumann1950} introduced their quadratic artificial viscosity, and in
+compression the one-dimensional Smagorinsky term has the same form (see also \citealp{Richtmyer1967}).
+The equation also has an exact scaling symmetry, $u\to\lambda u$, $t\to t/\lambda$, which will
+reappear below.
+
+\paragraph{A single-shock test problem.} To test such statements in isolation we use the inviscid
+equation with the smooth travelling-wave force $f=(A^2/4)\sin(x-ct)$, whose entropy solution is
+\begin{equation}
+  u(x,t)=c+A\sin(\phi/2),\qquad \phi=x-ct\in(-\pi,\pi] ,
+  \label{eq:single-shock}
+\end{equation}
+a single shock of amplitude $a=2A$ that sweeps the grid at the constant speed $c$. The problem is solved
+on $256$ points with the fourth-order scheme, RK4 and \emph{no} molecular viscosity, until the shock has
+crossed the domain once, so that it visits all positions relative to the grid points. Statistics are
+taken in the frame of the shock: the coefficient of the dynamic procedures, the phase-averaged
+profile, its $80\,\%$ width and the largest overshoot beyond the outer states. The ratio
+$2|c|/a$ of the shock speed to half the jump is $0.5$ unless stated otherwise.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{shock_theory}
+\caption{Closures at an isolated shock (single-shock problem \eqref{eq:single-shock}, inviscid,
+fourth-order scheme unless stated). (a) Phase-averaged profile with the Smagorinsky model and
+$\Delta=8h$, compared with \eqref{eq:smag-shock}. (b) Profile with the dynamic Smagorinsky model
+and $\Delta=h$ for the two SGS stencils; shading: variation with the position of the shock relative to
+the grid; black: profile \eqref{eq:smag-shock} for the fixed-point coefficient. (c) Coefficient of
+the dynamic Smagorinsky model as a function of the shock speed; dotted lines: fixed-point values of
+Table~\ref{tab:shock}; diamonds: mean and standard deviation in the turbulent LES on $512$ points.
+(d) Largest overshoot, relative to the jump, with the Smagorinsky model as a function of its constant,
+and with the dynamic Smagorinsky and Deardorff models (filled: wide stencil, open: compact stencil;
+the Deardorff model is placed at its equilibrium constant \eqref{eq:tke-equilibrium}); dotted line:
+fixed-point value of $\Cs$.}
+\label{fig:shock}
+\end{figure}
+
+Figure~\ref{fig:shock}(a) confirms \eqref{eq:smag-shock} for a filter width of eight grid spacings,
+for which the shock is resolved: the measured widths are $\val{ss.smag_wide_cs016.width}\,h$ for
+$\Cs=0.16$ and $\val{ss.smag_wide_cs040.width}\,h$ for $\Cs=0.4$, and \eqref{eq:w80} gives $3.36\,h$
+and $8.39\,h$.
+
+The consequence for an LES with $\Delta=h$ is immediate. With the classical constant $\Cs=0.16$ the
+shock would be $w_{80}=0.42\,h$ wide: the model asks for a profile that the grid cannot represent,
+and a central scheme then produces grid-scale oscillations around the shock. To spread a shock over
+one grid spacing requires $\Cs\approx0.38$. Figure~\ref{fig:shock}(d) shows the overshoot in the
+single-shock problem as a function of the constant: it is $\val{ss.smag_fd4_cs016.over}$ of the jump
+for $\Cs=0.16$ and $\val{ss.smag_fd4_cs040.over}$ for $\Cs=0.4$ with the wide stencil
+($\val{ss.smag_fd4_cs016_stag.over}$ and $\val{ss.smag_fd4_cs040_stag.over}$ with the compact stencil).
+
+\subsection{The dynamic coefficient at a shock}
+\label{sec:dyn-shock}
+
+\paragraph{A step.} For a discontinuity between two grid points the dynamic procedure can be
+evaluated by hand (Appendix~\ref{app:step}). With second-order differences, the trapezoidal test
+filter, $\alpha=2$ and $\Delta=h$, only the two points adjacent to the step contribute, and
+\begin{equation}
+  \Cs^2\big|_{\rm dyn}=\frac{\mathcal L}{M}=\frac{3a^2/16}{3a^2/4}=\frac14 ,
+  \label{eq:step}
+\end{equation}
+independently of the amplitude: $\Cs=0.5$, a coefficient ten times the classical $\Cs^2=0.0256$. For
+the other discretisations the value follows in the same way (Table~\ref{tab:shock}, column `step');
+it is smaller for higher-order differences, which return a larger gradient at the step, and
+roughly half as large for the Simpson filter or for the trapezoidal filter with the nominally consistent
+ratio $\alpha=\sqrt6$.
+
+\paragraph{A self-consistent shock.} The step is the limit of a vanishing coefficient. With a
+non-zero coefficient the shock has the profile \eqref{eq:smag-shock}, and the procedure applied to
+that profile, sampled on the grid and averaged over the position of the shock relative to the grid
+points, returns a coefficient $C_{\rm dyn}(\Cs)$. This function decreases monotonically from the
+step value, because a smoother profile has a smaller resolved stress relative to the model term. A
+self-consistent state requires
+\begin{equation}
+  C_{\rm dyn}(\Cs^{*})=\Cs^{*2} ,
+  \label{eq:fixed-point}
+\end{equation}
+and since $C_{\rm dyn}$ decreases while $\Cs^2$ increases, the solution is unique and the feedback is
+negative: a coefficient that is too small sharpens the shock, which raises the coefficient returned by
+the procedure. For the baseline discretisation (fourth order, trapezoidal filter) the fixed point is
+$\Cs^{*2}=\val{shock.fd4_trap.cs2}$, that is $\Cs^{*}=\val{shock.fd4_trap.cs}$, for which
+\eqref{eq:w80} gives $w_{80}=\val{shock.fd4_trap.w80}\,h$. \emph{The dynamic procedure thus selects the
+coefficient for which a shock is spread over one grid spacing}: applied to Burgers turbulence, the
+dynamic Smagorinsky model is a self-calibrating artificial viscosity. The classical constant is not a
+fixed point; on the profile that $\Cs=0.16$ would produce, the procedure returns $\Cs^2=\val{shock.fd4_trap.dyn016}$.
+
+\begin{table}[t]
+\centering
+\caption{Coefficients of the dynamic models at a shock. `Step': dynamic procedure applied to a
+discontinuity; `fixed point': solution of \eqref{eq:fixed-point} and its analogues for the other
+models; `single-shock LES': time average in the single-shock problem \eqref{eq:single-shock} with
+$2|c|/a=0.5$; `turbulent LES': average over $100\le t\le200$ in the simulations on $512$ points. For
+the Wong--Lilly model the coefficient is expressed as $\theta=\nu_t/(a_{\rm eff}h)$, with the
+amplitude of the single shock or the effective amplitude \eqref{eq:aeff} of the turbulent field. A
+dash marks a combination that was not simulated or a value that is not defined.}
+\label{tab:shock}
+\small
+\input{generated/table_shock}
+\end{table}
+
+Table~\ref{tab:shock} compares these predictions with the simulations. In the single-shock problem
+the fourth-order baseline gives $\Cs^2=\val{ss.dsmag_fd4_trap.coef}\pm\val{ss.dsmag_fd4_trap.coefstd}$
+with the wide stencil and $\val{ss.dsmag_fd4_trap_stag.coef}\pm\val{ss.dsmag_fd4_trap_stag.coefstd}$
+with the compact stencil, against $\val{shock.fd4_trap.cs2}$ predicted, and the measured shock widths
+are $\val{ss.dsmag_fd4_trap.width}\,h$ and $\val{ss.dsmag_fd4_trap_stag.width}\,h$. As the
+scaling symmetry requires, the coefficient does not depend on the amplitude of the shock (it is the
+same to four digits for $A$ between $0.25$ and $4$), and it does not depend on the resolution either
+($\val{ss.dsmag.nmin}$ to $\val{ss.dsmag.nmax}$ for $64\le N\le1024$). The fixed point reproduces the
+trends with the order of the scheme and with the test filter in all cases, and the values
+obtained with the compact stencil to within $8\,\%$; the values obtained with the wide stencil are
+$6$ to $23\,\%$ larger, for a reason given in Section~\ref{sec:wave-train}.
+
+The coefficients of the turbulent LES are close to these values. In the
+$\val{shockcmp.les.n}$ configurations of Table~\ref{tab:shock} they differ from the fixed points by
+between $\val{shockcmp.les.widemin}$ and $\val{shockcmp.les.widemax}\,\%$ with the wide stencil and
+by $\val{shockcmp.les.compactmax}\,\%$ with the compact stencil. This is the
+central point of this section: the value of the dynamic coefficient in the LES of Burgers turbulence, $\Cs^2\approx0.16$
+for the baseline, is not a property of an inertial range. It is the coefficient that the procedure
+assigns to an under-resolved shock, and it is determined by the difference stencil and the test filter.
+Shocks dominate the averages in \eqref{eq:dyn} because $\mathcal L M$ and $M^2$ scale with the fourth
+power of the velocity jump over a few grid spacings.
+
+\subsection{Moving shocks, wave trains and the stencil of the SGS term}
+\label{sec:wave-train}
+
+A central scheme leaves a train of short waves behind a moving discontinuity, on the side from which
+the shock comes (Figure~\ref{fig:shock}b); their wavelength is between $2.3\,h$ and $2.8\,h$, depending on the order of the scheme. These waves are part
+of the field from which the dynamic procedure computes its coefficient, and they are the reason why the coefficient
+of the single-shock problem differs from the fixed-point value and depends on how fast the shock
+moves across the grid (Figure~\ref{fig:shock}c). With the compact stencil and the fourth-order scheme
+the coefficient stays within $10\,\%$ of the fixed-point value for $2|c|/a\le2$. With the wide stencil it rises to
+$\val{ss.dsmag_fd4_trap_c0.05.coef}$ (fourth order) and $\val{ss.dsmag_fd2_trap_c0.05.coef}$ (second
+order) for slowly moving shocks. For fast shocks, $2|c|/a=4$, the second-order scheme
+fails altogether: the wave train fills the domain and the coefficient collapses to
+$\val{ss.dsmag_fd2_trap_c4.coef}$.
+
+The difference between the stencils has a simple origin. For a uniform eddy viscosity the wide
+stencil applies the factor $\sin^2(kh)/h^2$ to a Fourier mode and the compact stencil the factor
+$4\sin^2(kh/2)/h^2$ (second-order differences). The first vanishes at the grid cut-off $kh=\pi$ and
+is small for the shortest waves; the second is largest there. The wide stencil therefore removes little energy from exactly those waves
+that a central scheme generates at a shock. In the single-shock problem the overshoot is
+$\val{ss.dsmag_fd4_trap.over}$ of the jump with the wide and $\val{ss.dsmag_fd4_trap_stag.over}$ with
+the compact stencil, and the error in the smooth part of the solution, more than half a unit of
+length away from the shock, is $\val{ss.dsmag_fd4_trap.smooth}\,A$ and
+$\val{ss.dsmag_fd4_trap_stag.smooth}\,A$, respectively: with the wide stencil the wave train is not
+damped and spreads over the domain.
+
+In a turbulent field the shock speed is the mean of the velocities on either side and the amplitude
+their difference; both are of the order of $\urms$, so that $2|c|/a$ is of order one. For this
+value the single-shock coefficients are $\val{ss.dsmag_fd4_trap_c1.coef}$ (wide) and
+$\val{ss.dsmag_fd4_trap_stag_c1.coef}$ (compact) for the fourth-order scheme and
+$\val{ss.dsmag_fd2_trap_c1.coef}$ and $\val{ss.dsmag_fd2_trap_stag_c1.coef}$ for the second-order
+scheme, close to the means of the turbulent simulations in Table~\ref{tab:shock}.
+
+\subsection{The Wong--Lilly model at a shock}
+\label{sec:wl-shock}
+
+The Wong--Lilly eddy viscosity is uniform in space, so that the shock is a viscous shock,
+$u=-(a/2)\tanh(ax/4\nu_t)$. Writing $\nu_t=\theta\,a\,h$, its $80\,\%$ width is $8.8\,\theta\,h$. The
+dynamic procedure applied to this profile returns an eddy viscosity $\theta_{\rm dyn}(\theta)\,a\,h$
+with a decreasing function $\theta_{\rm dyn}$, and the fixed point $\theta_{\rm dyn}(\theta^*)=\theta^*$
+is $\theta^*=\val{shock.fd4_trap.theta}$ for the baseline discretisation, which again corresponds to
+a shock about one grid spacing wide ($w_{80}=\val{shock.fd4_trap.wlw80}\,h$). In terms of the
+coefficient of \eqref{eq:wl}, with $\Delta=h$,
+\begin{equation}
+  \Cwl=\theta^{*}\,a\,h^{-1/3} .
+  \label{eq:cwl-shock}
+\end{equation}
+The coefficient that the dynamic procedure returns is therefore not a constant. It is proportional
+to the amplitude of the shock and it increases with the resolution as $N^{1/3}$. The single-shock problem
+confirms both: $\Cwl$ is proportional to $A$ exactly, again by the scaling symmetry, and for
+$64\le N\le1024$ it varies as $N^{\val{ss.dwl.nslope}}$, with $\theta$ between
+$\val{ss.dwl.thetamin}$ and $\val{ss.dwl.thetamax}$ (wide stencil).
+
+The interpretation is that the scaling $\nu_t\propto\Delta^{4/3}$ assumed by the model belongs to a
+Kolmogorov inertial range, whereas the viscosity needed to capture a shock on the grid scales as
+$a\,\Delta$. The dynamic procedure enforces the latter and compensates for the difference through
+the `constant'. With the Smagorinsky model no such compensation is needed, since
+$\Delta^2|\partial_xu|\sim a\,\Delta$ at a shock, which is why its dynamic coefficient is independent
+of amplitude and resolution.
+
+In a turbulent field there are many shocks of different amplitudes $a_j$ but a single coefficient.
+At a shock $\mathcal L\sim a_j^2$ and $\mathcal N\sim\Delta^{4/3}a_j/h$ over a few points, so that the sums in
+$\Cwl=\avg{\mathcal L\mathcal N}/\avg{\mathcal N\mathcal N}$ are dominated by the strong shocks, and
+\begin{equation}
+  \Cwl\simeq\theta^{*}\,a_{\rm eff}\,h^{-1/3},\qquad a_{\rm eff}=\frac{\sum_j a_j^3}{\sum_j a_j^2} .
+  \label{eq:aeff}
+\end{equation}
+The eddy viscosity $\theta^*a_{\rm eff}h$ is then applied everywhere. It is the right viscosity for
+shocks of amplitude $a_{\rm eff}$, too small for the strongest shocks and too large for all weaker
+shocks, which are spread over $a_{\rm eff}/a_j$ grid spacings, and for the smooth parts of the flow.
+Relation \eqref{eq:aeff} makes three predictions for the turbulent LES, which are tested in
+Sections~\ref{sec:aposteriori} and~\ref{sec:sensitivity}: $\Cwl(t)$ follows the amplitude of the
+strongest shocks present at time $t$ and therefore fluctuates much more than the Smagorinsky
+coefficient; its mean increases with the resolution, as $N^{1/3}$ for a given effective amplitude;
+and the model is more dissipative at small scales than the dynamic Smagorinsky model.
+
+\subsection{The mixed, Deardorff and gradient models at a shock}
+\label{sec:other-shock}
+
+\paragraph{Dynamic mixed model.} A shock is a region of compression, so that relation (ii) of
+Section~\ref{sec:exact} applies: the dynamic mixed model has the same shock as the dynamic Smagorinsky
+model, with a coefficient that is smaller by $c_g/2=0.042$. The single-shock values of
+Table~\ref{tab:shock} differ by $\val{ss.mixdiff.min}$ to $\val{ss.mixdiff.max}$ for the three orders
+and both stencils, and the turbulent values by $\val{les.mixdiff.min}$ to $\val{les.mixdiff.max}$.
+
+\paragraph{Deardorff model.} In the frame of a shock the resolved flow converges on the shock from
+both sides, so that the subgrid energy produced there is not carried away. Integrating
+\eqref{eq:tke} across a steady shock, with negligible $k_s$ outside, shows that production and
+dissipation balance over the shock as a whole, and in that balance the model is a Smagorinsky model
+with $\Cs=0.19$ (relation iii). According to Section~\ref{sec:smag-shock} this constant is too small
+by a factor of two. In the single-shock
+problem the overshoot with the Deardorff model, $\val{ss.tke_fd4.over}$ (wide) and
+$\val{ss.tke_fd4_stag.over}$ (compact), is indeed that of the Smagorinsky model with $\Cs=0.2$,
+$\val{ss.smag_fd4_cs020.over}$ and $\val{ss.smag_fd4_cs020_stag.over}$ (Figure~\ref{fig:shock}d).
+
+\paragraph{Gradient model.} In compression the gradient model is a Smagorinsky model with
+$\Cs=0.204$ (relation i), which is again too small, and in expansion its eddy viscosity is negative.
+The wave train behind a shock contains expansions, which the model amplifies; in the single-shock
+problem the overshoot grows to $\val{ss.grad_fd4.over}$ times the jump. On its own the model does
+not regularise a shock.

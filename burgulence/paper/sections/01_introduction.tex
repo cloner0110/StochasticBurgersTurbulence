@@ -1,0 +1,94 @@
+\section{Introduction}
+\label{sec:intro}
+
+Large-eddy simulation (LES) resolves the energy-containing motions of a turbulent flow and represents
+the effect of the unresolved ones by a subgrid-scale (SGS) closure
+\citep{Smagorinsky1963,Lilly1967,Deardorff1970,Sagaut2006,Pope2000}. Whether a closure does what it is
+meant to do is ultimately decided \emph{a posteriori}, by comparing an LES with a filtered direct
+numerical simulation (DNS) of the same flow. For the Navier--Stokes equations such comparisons are
+expensive, are restricted to moderate Reynolds numbers, and are blurred by the chaotic divergence of
+individual realisations, so that only statistics can be compared. It has therefore long been attractive
+to rehearse the whole procedure on a simpler equation that retains the quadratic nonlinearity
+and the transfer of energy towards small scales. The one-dimensional Burgers equation
+\citep{Bateman1915,Burgers1948},
+\begin{equation}
+  \pd{u}{t} + u\,\pd{u}{x} = \nu\,\pd{^2u}{x^2} + \eta(x,t),
+  \label{eq:burgers-intro}
+\end{equation}
+is the oldest and most popular such model. When it is driven by a random force $\eta$ that is white
+in time and has a power-law spectrum in space, its solutions develop a power-law energy spectrum over
+a wide range of scales, with an exponent that can be tuned through the forcing to the Kolmogorov value
+$-5/3$ \citep{Chekhlov1995a,Hayot1996}, together with strongly intermittent small-scale statistics.
+``Burgulence'', as this state was called by \citet{Frisch2001}, is of course not turbulence: there is
+no pressure, no vortex stretching and no sensitive dependence on the initial condition, and the small
+scales are shocks. But a DNS with several thousand grid points takes less than an hour on one
+processor core, the reference solution can be computed to any desired accuracy, and every term of the
+filtered equation can be evaluated exactly.
+
+The use of the Burgers equation for SGS studies goes back to \citet{Love1980}. The specific set-up
+considered here, the stochastically forced equation with noise variance proportional to $|k|^{-3/4}$, was
+introduced to LES by \citet{Basu2009}, who found that the dynamic Smagorinsky and the dynamic
+Wong--Lilly models preserve the inertial-range properties of the flow, whereas a simulation without
+closure fails. Since then the same problem, or close variants of it, has been used to study optimal LES
+\citep{Das2002}, the role of the filter \citep{DeStefano2002}, implicit LES
+\citep{Adams2004,Li2016,Maulik2018}, stochastic and memory-based closures
+\citep{Dolaptchiev2013a,LaBryer2015}, and, increasingly, data-driven closures
+\citep[e.g.][]{BarSinai2019,Subel2021,Shankar2023,vanGastelen2024}; it is also the basis of teaching codes
+such as PyBurgers \citep{Gibbs_pyBurgers}.
+
+Despite this popularity, some basic questions about the test problem itself have, to our knowledge,
+not been answered quantitatively. What do the dynamic procedures respond to in a flow whose small
+scales are shocks, and why do they return the coefficients they return? Are the constants calibrated for
+three-dimensional turbulence (a Smagorinsky constant of $0.16$, the Deardorff constants) meaningful
+here? How much of the difference between an LES and the filtered DNS is due to the closure, and how
+much to the discretisation of the convective term, to the discretisation of the SGS term itself, to the
+time integration, or to the test filter? And how robust are the conclusions with respect to the
+resolution, the forcing exponent and the realisation of the forcing? The origin of this work is a
+course assignment that asked for the classical comparison (three subgrid treatments, two
+discretisations, one reference DNS); trying to understand its outcome led to the questions above.
+
+The paper makes four contributions.
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=4pt]
+\item \emph{An open, tested code.} We describe \burg, a Python package for DNS and LES of the forced
+Burgers equation with fully conservative finite-difference schemes of order two, four and six, a
+dealiased Fourier method and a fifth-order WENO scheme, six SGS closures, two discretisations of the
+SGS term, three discrete test filters and a spectral cut-off. The stochastic forcing is constructed such that simulations at
+different resolutions are driven by the same realisation. Because solutions of the randomly forced
+Burgers equation do not depend sensitively on perturbations and are in the long run slaved to the forcing
+\citep{E2000a}, this makes \emph{pointwise} comparisons between an LES and the filtered DNS meaningful,
+in addition to the usual statistical ones.
+\item \emph{A systematic a priori and a posteriori study.} A reference DNS on $8192$ points, checked
+against a Fourier solution and a simulation on $16384$ points and repeated for four realisations of
+the forcing, is used to assess five closures and the simulation without closure on $512$ points with
+second- and fourth-order schemes, and to
+quantify the sensitivity to the order of accuracy, the SGS stencil, the convective form, the time
+integrator, the test filter, the model constants, the resolution (from $64$ to $2048$ points) and the
+forcing exponent, in $\val{campaign.nles}$ coarse simulations altogether. The order of the
+scheme, the stencil of the SGS term and the test filter each change the pointwise error more than the
+choice among the dynamic closures does, the time integrator has no effect, and a convective term that
+does not conserve energy makes the simulation fail with or without a closure.
+\item \emph{An explanation of the dynamic coefficients.} We show that in this flow the dynamic
+procedure is a self-calibrating shock-capturing viscosity. The one-dimensional Smagorinsky closure is
+the artificial viscosity of \citet{VonNeumann1950}; its steady shock is a half sine wave whose width
+is a fixed multiple of the filter width, and the dynamic coefficient is the fixed point at which
+the coefficient computed on that profile reproduces the profile. This parameter-free argument, verified in a
+deterministic single-shock experiment, predicts the coefficients found in the turbulent simulations,
+including their dependence on the scheme and on the test filter. It also explains why the coefficient
+of the dynamic Wong--Lilly model follows the amplitude of the strongest shocks in time and grows with
+the resolution, why the dynamic mixed model is equivalent to the dynamic Smagorinsky model inside shocks,
+and why the Deardorff model with its standard constants behaves like a Smagorinsky model whose constant
+is too small for this problem. With the constant raised to the value that the argument gives, the
+static Smagorinsky model reproduces the results of the dynamic one.
+\item \emph{Practical conclusions} about what the Burgers test problem can and cannot tell about SGS
+closures, which we hope are useful for the many studies that employ it as a benchmark.
+\end{enumerate}
+
+The paper is organised as follows. Section~\ref{sec:background} reviews the literature on Burgers
+turbulence, on SGS modelling and on the use of the Burgers equation as a test bed.
+Section~\ref{sec:formulation} states the problem, derives the filtered equation and its closures, and
+Section~\ref{sec:numerics} describes the numerical method and the simulation campaign. The code is
+verified in Section~\ref{sec:verification}. Section~\ref{sec:dns} characterises the reference DNS,
+Section~\ref{sec:apriori} contains the a priori analysis, Section~\ref{sec:aposteriori} the baseline
+a posteriori comparison and Section~\ref{sec:sensitivity} the sensitivity studies. The single-shock
+analysis is developed in Section~\ref{sec:shock}. The results are discussed in
+Section~\ref{sec:discussion}, and Section~\ref{sec:conclusions} summarises the conclusions.

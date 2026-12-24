@@ -1,0 +1,19 @@
+\begin{tabular}{llcccccccc}
+\toprule
+Scheme & Closure & $K^R/K^R_{\rm DNS}$ & $e_u$ & $\rho$ & $e_E$ & $\varepsilon_{\rm sgs}$ & $\varepsilon_\nu$ & $\mathrm{Sk}$ & Coefficient \\
+\midrule
+FC2, AB2 & No model & 1.134 & 0.583 & 0.842 & 0.613 & 0\,\% & 97\,\% & \ensuremath{-}0.33 & -- \\
+ & Smagorinsky & 1.104 & 0.485 & 0.889 & 0.541 & 19\,\% & 80\,\% & \ensuremath{-}0.49 & $C_s=0.16$ \\
+ & Dynamic Smagorinsky & 1.027 & 0.295 & 0.957 & 0.285 & 57\,\% & 40\,\% & \ensuremath{-}0.73 & $0.193\pm0.046$ \\
+ & Dynamic Wong--Lilly & 1.004 & 0.287 & 0.959 & 0.301 & 58\,\% & 39\,\% & \ensuremath{-}0.89 & $(1.74\pm0.75)\times10^{-2}$ \\
+ & Deardorff TKE & 1.094 & 0.462 & 0.898 & 0.504 & 24\,\% & 73\,\% & \ensuremath{-}0.48 & $C_k=0.1$ \\
+ & Dynamic mixed & 1.035 & 0.309 & 0.953 & 0.299 & 55\,\% & 43\,\% & \ensuremath{-}0.68 & $0.153\pm0.044$ \\
+\midrule
+FC4, RK4 & No model & 1.098 & 0.447 & 0.905 & 0.540 & 0\,\% & 98\,\% & \ensuremath{-}0.52 & -- \\
+ & Smagorinsky & 1.068 & 0.352 & 0.940 & 0.440 & 24\,\% & 74\,\% & \ensuremath{-}0.70 & $C_s=0.16$ \\
+ & Dynamic Smagorinsky & 1.004 & 0.195 & 0.981 & 0.182 & 62\,\% & 36\,\% & \ensuremath{-}1.01 & $0.159\pm0.026$ \\
+ & Dynamic Wong--Lilly & 0.985 & 0.211 & 0.977 & 0.239 & 63\,\% & 35\,\% & \ensuremath{-}1.30 & $(1.59\pm0.58)\times10^{-2}$ \\
+ & Deardorff TKE & 1.059 & 0.333 & 0.946 & 0.388 & 33\,\% & 65\,\% & \ensuremath{-}0.71 & $C_k=0.1$ \\
+ & Dynamic mixed & 1.011 & 0.210 & 0.978 & 0.194 & 60\,\% & 38\,\% & \ensuremath{-}0.92 & $0.120\pm0.025$ \\
+\bottomrule
+\end{tabular}

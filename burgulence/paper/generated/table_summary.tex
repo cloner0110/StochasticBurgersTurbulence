@@ -1,0 +1,28 @@
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{$e_u$} & \multicolumn{3}{c}{$e_E$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Change & from & to & \% & from & to & \% \\
+\midrule
+\multicolumn{7}{l}{\emph{Closure}} \\
+no closure $\to$ dynamic Smagorinsky & 0.447 & 0.195 & $-56$ & 0.540 & 0.182 & $-66$ \\
+Smagorinsky, $C_s=0.16\to0.5$ & 0.352 & 0.175 & $-50$ & 0.440 & 0.131 & $-70$ \\
+Deardorff, $C_k=0.1\to0.25$ & 0.333 & 0.232 & $-30$ & 0.388 & 0.207 & $-46$ \\
+dynamic Smagorinsky $\to$ dynamic Wong--Lilly & 0.195 & 0.211 & $+8$ & 0.182 & 0.239 & $+31$ \\
+dynamic Smagorinsky $\to$ dynamic mixed & 0.195 & 0.210 & $+8$ & 0.182 & 0.194 & $+6$ \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Numerical method (dynamic Smagorinsky)}} \\
+scheme, FC2 $\to$ FC4 & 0.295 & 0.195 & $-34$ & 0.285 & 0.182 & $-36$ \\
+scheme, FC4 $\to$ FC6 & 0.195 & 0.159 & $-18$ & 0.182 & 0.144 & $-21$ \\
+scheme, FC4 $\to$ Fourier (cut-off test filter) & 0.195 & 0.079 & $-60$ & 0.182 & 0.123 & $-32$ \\
+SGS stencil, wide $\to$ compact & 0.195 & 0.151 & $-22$ & 0.182 & 0.130 & $-29$ \\
+test filter, trapezoid $\to$ Simpson & 0.195 & 0.243 & $+24$ & 0.182 & 0.294 & $+61$ \\
+time integration, RK4 $\to$ AB2 (FC2) & 0.295 & 0.295 & $0$ & 0.285 & 0.285 & $0$ \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Problem (dynamic Smagorinsky)}} \\
+resolution, $N=256\to512$ & 0.293 & 0.195 & $-33$ & 0.280 & 0.182 & $-35$ \\
+resolution, $N=512\to1024$ & 0.195 & 0.111 & $-43$ & 0.182 & 0.089 & $-51$ \\
+forcing exponent, $\beta=-3/4\to-1$ & 0.195 & 0.137 & $-30$ & 0.182 & 0.204 & $+12$ \\
+realisation of the force (range of 4) & 0.188 & 0.210 & $\pm6$ & 0.166 & 0.182 & $\pm5$ \\
+\bottomrule
+\end{tabular}
