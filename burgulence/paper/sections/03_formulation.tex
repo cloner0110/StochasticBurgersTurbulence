@@ -1,268 +1,161 @@
 \section{Problem formulation}
 \label{sec:formulation}
 
-\subsection{The stochastically forced Burgers equation}
+\subsection{Equation, energy budget and expected scaling}
 \label{sec:equation}
 
-We consider the velocity $u(x,t)$ on the periodic domain $0\le x<L$, $L=2\pi$, governed by
+We consider the velocity $u(x,t)$ on the periodic domain $0\le x<L=2\pi$, governed by
 \begin{equation}
   \pd{u}{t} + \pd{}{x}\!\left(\frac{u^2}{2}\right) = \nu\,\pd{^2u}{x^2} + \eta(x,t), \qquad u(x,0)=0 .
   \label{eq:burgers}
 \end{equation}
-With the Fourier series $u(x,t)=\sum_k \hat u_k(t)\,\ee^{\ii kx}$ (integer $k$) and the same convention
-for $\eta$, the force is a Gaussian random field with zero mean and covariance
+With $u=\sum_k \hat u_k(t)\,\ee^{\ii kx}$ and the same convention for $\eta$, the force is Gaussian with
+zero mean and
 \begin{equation}
   \avg{\hat\eta_k(t)\,\hat\eta_{k'}(t')} = 2D\,|k|^{\beta}\,\delta_{k+k',0}\,\delta(t-t'), \qquad 1\le |k|\le k_f ,
   \label{eq:forcing}
 \end{equation}
-that is, it is white in time and has a power-law variance spectrum in space up to the highest forced
-wavenumber $k_f$; the mean ($k=0$) is not forced, so that $\avg{u}=0$ at all times. In a simulation
-with time step $\Delta t$ the force is constant during each step and $\delta(t-t')$ is replaced by
-$\delta_{tt'}/\Delta t$, which corresponds to the definition
-$\eta=\sqrt{2D/\Delta t}\;\mathcal F^{-1}\{|k|^{\beta/2}\hat f(k)\}$
-that is customary for this problem \citep{Basu2009,Gibbs_pyBurgers}, where $f$ is a Gaussian white
-field whose Fourier coefficients have unit variance, $\avg{|\hat f(k)|^2}=1$. Throughout the paper
-\begin{equation}
-  \nu=10^{-5},\qquad D=10^{-6},\qquad \beta=-\tfrac34 ,
-\end{equation}
-and all simulations run to $t=200$ with $\Delta t=10^{-4}$, unless stated otherwise. Other values of
-$\beta$ are considered in Section~\ref{sec:beta}.
+white in time and with a power-law variance spectrum up to the wavenumber $k_f$. In a simulation the
+force is constant during a time step $\Delta t$, and $\delta(t-t')$ becomes $\delta_{tt'}/\Delta t$
+\citep{Basu2009,Gibbs_pyBurgers}. Throughout, $\nu=10^{-5}$, $D=10^{-6}$ and $\beta=-3/4$, and the
+simulations run to $t=200$ with $\Delta t=10^{-4}$, unless stated otherwise.
 
-\subsection{Energy budget and expected scaling}
-\label{sec:budget}
-
-We define the energy spectrum as $E(k)=\tfrac12\avg{|\hat u_k|^2}$ for $k\ge0$, so that the kinetic energy
-is $K=\tfrac12\avg{u^2}=2\sum_{k\ge1}E(k)$; angular brackets denote averages over $x$ and, where
-indicated, over time. Because the force is white in time, the rate at which it injects energy does not
-depend on the solution. Multiplying \eqref{eq:burgers} by $u$ and averaging gives
+With the spectrum $E(k)=\tfrac12\avg{|\hat u_k|^2}$ for $k\ge0$, the energy is
+$K=\tfrac12\avg{u^2}=2\sum_{k\ge1}E(k)$; angular brackets denote averages over $x$ and, where indicated,
+time. Because the force is white in time, its injection rate does not depend on the solution:
 \begin{equation}
   \frac{\dd K}{\dd t} = \epsin - \varepsilon, \qquad
   \varepsilon = \nu\avg{(\partial_x u)^2}, \qquad
-  \epsin = 2D\sum_{k=1}^{k_f} k^{\beta} ,
+  \epsin = 2D\sum_{k=1}^{k_f} k^{\beta} .
   \label{eq:budget}
 \end{equation}
-and, mode by mode,
-\begin{equation}
-  \pd{E(k)}{t} = T(k) - 2\nu k^2 E(k) + D\,k^{\beta},
-  \label{eq:spectral-budget}
-\end{equation}
-where $T(k)$ is the nonlinear transfer, which sums to zero. In a statistically steady state the energy
-flux through wavenumber $k$, $\Pi(k)=-2\sum_{k'\le k}T(k')$, therefore equals the energy injected below $k$
-minus the energy dissipated below $k$,
+In a steady state the energy flux through wavenumber $k$ equals the injection minus the dissipation
+below $k$,
 \begin{equation}
   \Pi(k) = 2D\sum_{k'=1}^{k} k'^{\beta} \;-\; 4\nu\sum_{k'=1}^{k} k'^2E(k') .
   \label{eq:flux}
 \end{equation}
-
-Two features distinguish this problem from large-scale-forced turbulence. First, for $\beta>-1$ the
-injection is dominated by the \emph{small} forced scales:
-$\epsin\simeq 2D\,[k_f^{1+\beta}/(1+\beta)+\zeta(-\beta)]$, where $\zeta$ is the Riemann zeta function
-($\zeta(3/4)\approx-3.44$), grows without bound with $k_f$. In all our simulations every resolved mode except the Nyquist mode is
-forced, $k_f=N/2-1$ for $N$ grid points. The injection rate then depends
-on the resolution: $\epsin=\val{dns_fd4.epsin5}\times10^{-5}$ for $N=8192$ and
-$\val{dnsflux.512.epsin5}\times10^{-5}$ for $N=512$. An LES is driven by the filtered force only; the
-remainder of the energy that the DNS receives is injected directly into the subgrid range. Second,
-there is no range of constant flux. Each octave of wavenumbers receives an injection of its own,
-$\varepsilon(k)\sim D\,k^{1+\beta}$, and where viscosity is negligible \eqref{eq:flux} gives a flux
-of the same form, $\Pi(k)\propto k^{1+\beta}$, for $\beta>-1$. The Kolmogorov estimate
-$E(k)\sim\varepsilon(k)^{2/3}k^{-5/3}$ with this scale-dependent rate yields
+Two features distinguish the problem from turbulence forced at large scales. First, for $\beta>-1$
+the injection is dominated by the \emph{small} forced scales. Every resolved mode except the Nyquist
+mode is forced, $k_f=N/2-1$ for $N$ grid points, so that the injection rate depends on the resolution:
+$\epsin=\val{dns_fd4.epsin5}\times10^{-5}$ for $N=8192$ and $\val{dnsflux.512.epsin5}\times10^{-5}$ for
+$N=512$. An LES is driven by the filtered force only; the rest of the energy that the DNS receives is
+injected directly into the subgrid range. Second, there is no range of constant flux: each octave
+receives an injection $\varepsilon(k)\sim D\,k^{1+\beta}$, and where viscosity is negligible
+$\Pi(k)\propto k^{1+\beta}$. The Kolmogorov estimate $E(k)\sim\varepsilon(k)^{2/3}k^{-5/3}$ then gives
 \begin{equation}
-  E(k)\propto k^{-1+2\beta/3},
+  E(k)\propto k^{-1+2\beta/3}, \qquad \zeta_p=\min(-p\beta/3,\,1),
   \label{eq:spectrum-law}
 \end{equation}
-the spectrum given by \citet{Hayot2000}; it is $k^{-3/2}$ for $\beta=-3/4$ and $k^{-5/3}$ for
-$\beta=-1$ \citep{Chekhlov1995a}. The corresponding structure-function exponents are
-$\zeta_p=-p\beta/3$ for low orders, while shocks limit the high orders to $\zeta_p=1$, so that the
-bifractal estimate is $\zeta_p=\min(-p\beta/3,\,1)$ (Section~\ref{sec:bg-burgers}). For
-$\beta\le-1$ the flux is dominated by the largest scales and no longer varies as $k^{1+\beta}$. The
-injection per octave still does, and the estimate in terms of $\varepsilon(k)$ can be expected to
-hold as long as it gives a spectrum that is less steep than the $k^{-2}$ of a field of shocks, that
-is for $\beta>-3/2$; Section~\ref{sec:beta} examines this.
+the spectrum of \citet{Hayot2000}, $k^{-3/2}$ for $\beta=-3/4$, and the bifractal exponents of the
+structure functions $S_p(r)=\avg{|\delta u|^p}$, $\delta u=u(x+r)-u(x)$. For $\beta\le-1$ the flux is
+dominated by the largest scales, but the estimate can be expected to hold while it gives a spectrum
+less steep than the $k^{-2}$ of a field of shocks, i.e.\ for $\beta>-3/2$ (Section~\ref{sec:beta}).
 
-An exact relation for the third-order structure function follows from the equation for the two-point
-correlation. With $\delta u=u(x+r)-u(x)$, $S_p(r)=\avg{|\delta u|^p}$ and
-$S_3^{\pm}(r)=\avg{(\delta u)^3}$, homogeneity and stationarity give
+For $S_3^{\pm}(r)=\avg{(\delta u)^3}$ the equation for the two-point correlation gives the exact
+relation \citep{Hayot1997b,Mitra2005}
 \begin{equation}
-  S_3^{\pm}(r) = 6\nu\,\frac{\dd S_2}{\dd r} - 24D\sum_{k=1}^{k_f} k^{\beta-1}\sin(kr),
-  \label{eq:khm}
-\end{equation}
-which is the Burgers analogue of the K\'arm\'an--Howarth--Monin relation for the present forcing
-\citep{Hayot1997b,Mitra2005}. If the force acted only at large scales, the sum would reduce to
-$\epsin r/(2D)$ and \eqref{eq:khm} to the law $S_3^{\pm}=-12\,\varepsilon\,r$
-\citep{Gao2023}. For power-law forcing with $-1<\beta<0$ and $k_f^{-1}\ll r\ll1$ the sum can be
-expanded as
-\begin{equation}
+  S_3^{\pm}(r) = 6\nu\,\frac{\dd S_2}{\dd r} - 24D\sum_{k=1}^{k_f} k^{\beta-1}\sin(kr), \qquad
   \sum_{k\ge1} k^{\beta-1}\sin(kr) = \Gamma(\beta)\sin\!\left(\tfrac{\pi\beta}{2}\right) r^{-\beta}
   + \zeta(-\beta)\,r + O(r^3),
-  \label{eq:khm-asymptotic}
+  \label{eq:khm}
 \end{equation}
-with $\zeta$ the Riemann zeta function. The leading term gives $\zeta_3=-\beta$; the second term, which
-is a consequence of the discreteness of the wavenumbers in a periodic domain, has the opposite sign
-($\Gamma(\beta)\sin(\pi\beta/2)=4.47$ and $\zeta(-\beta)=-3.44$ for $\beta=-3/4$) and decays only
-slightly faster, so that the local exponent of $-S_3^{\pm}$ approaches $-\beta$ very slowly as $r$
-decreases. This will matter when exponents are measured in Section~\ref{sec:dns}.
-
+where the expansion holds for $-1<\beta<0$ and $k_f^{-1}\ll r\ll1$, and $\zeta$ is the Riemann zeta
+function. The leading term gives $\zeta_3=-\beta$. The second term, a consequence of the discrete
+wavenumbers of a periodic domain, has the opposite sign ($\Gamma(\beta)\sin(\pi\beta/2)=4.47$ and
+$\zeta(-\beta)=-3.44$ for $\beta=-3/4$) and decays only slightly faster, so that the local exponent of
+$-S_3^{\pm}$ approaches $-\beta$ very slowly as $r$ decreases.
 
 \subsection{The filtered equation}
 \label{sec:filtered}
 
-Let an overbar denote a spatial filter of width $\Delta$,
-$\ub(x,t)=\int G_\Delta(x-x')\,u(x',t)\,\dd x'$, with a kernel that is normalised and independent of $x$,
-so that filtering commutes with differentiation. Applying it to \eqref{eq:burgers} gives
-$\partial_t\ub+\tfrac12\partial_x\overline{u^2}=\nu\,\partial_x^2\ub+\bar\eta$. The term
-$\overline{u^2}$ cannot be computed from $\ub$; writing it as $\ub^2$ plus a remainder defines the
-SGS stress
-\begin{equation}
-  \tau = \overline{u^2} - \ub^{\,2}
-  \label{eq:tau}
-\end{equation}
-and the filtered equation
+Filtering \eqref{eq:burgers} with a kernel of width $\Delta$ (overbar) gives \citep{Basu2009}
 \begin{equation}
   \pd{\ub}{t} + \pd{}{x}\!\left(\frac{\ub^{\,2}}{2}\right)
-  = \nu\,\pd{^2\ub}{x^2} - \frac12\,\pd{\tau}{x} + \bar\eta ,
+  = \nu\,\pd{^2\ub}{x^2} - \frac12\,\pd{\tau}{x} + \bar\eta , \qquad
+  \tau = \overline{u^2} - \ub^{\,2},
   \label{eq:filtered}
 \end{equation}
-the form customary for this problem \citep{Basu2009}. Multiplying by $\ub$ and averaging gives the budget of the
-resolved kinetic energy $K^R=\tfrac12\avg{\ub^{\,2}}$,
+with the SGS stress $\tau$, and the resolved energy $K^R=\tfrac12\avg{\ub^{\,2}}$ obeys
 \begin{equation}
   \frac{\dd K^R}{\dd t} = \epsin^R - \nu\avg{S^2} - \avg{\Pi_\Delta}, \qquad
   S=\pd{\ub}{x}, \qquad \Pi_\Delta = -\tfrac12\,\tau\,S ,
   \label{eq:resolved-budget}
 \end{equation}
-where $\epsin^R$ is the energy injected by the filtered force and $\Pi_\Delta$ is the local rate of
-transfer from the resolved to the subgrid scales. Positive $\Pi_\Delta$ drains the resolved scales;
-negative values are backscatter.
-
-Two properties of the exact stress are specific to one dimension and are used below. First, $\tau$
-equals twice the SGS kinetic energy, $k_s=\tfrac12(\overline{u^2}-\ub^{\,2})$: there is no deviatoric
-part, and no pressure into which an isotropic part could be absorbed. Second, for any filter with a
-non-negative kernel $\tau\ge0$ everywhere, the one-dimensional form of the realisability condition
-\citep{Vreman1994}. Consequently $\Pi_\Delta$ has the sign of $-S$: the exact SGS term drains energy
-where the resolved flow is compressive ($S<0$, i.e.\ in shocks) and returns energy where it is
-expansive. These statements do not hold for the sharp spectral cut-off filter, whose kernel changes
-sign.
-
-In the simulations the filter is implicit: the grid and the discretisation determine which scales are
-resolved, and the filter width that enters the closures is set equal to the grid spacing,
-$\Delta=h=L/N$. The LES is compared with a DNS field that has
-been filtered explicitly and sampled on the LES grid; two filters are used for this purpose, the sharp
-cut-off at the LES Nyquist wavenumber and the box (top-hat) filter of width $h$
-(Section~\ref{sec:diagnostics}).
-
+where $\epsin^R$ is the injection by the filtered force and $\Pi_\Delta$ the local transfer to the
+subgrid scales; negative values are backscatter. In one dimension $\tau$ is twice the SGS kinetic
+energy $k_s$, and it is non-negative for any filter with a non-negative kernel \citep{Vreman1994}.
+$\Pi_\Delta$ then has the sign of $-S$: the exact SGS term drains energy in compressions, i.e.\ in
+shocks, and returns it in expansions. This does not hold for the sharp spectral cut-off, whose kernel
+changes sign. In the simulations the filter is implicit and $\Delta=h=L/N$. The LES is compared with
+DNS fields that are filtered, with the sharp cut-off at the LES Nyquist wavenumber or the box filter
+of width $h$, and sampled on the LES grid (Section~\ref{sec:diagnostics}).
 
 \subsection{Subgrid-scale closures}
 \label{sec:closures}
 
-From here on the overbar is dropped where no confusion can arise, and $S=\partial_xu$ denotes the
-resolved velocity gradient. The following closures for $\tau$ are implemented.
-
-\paragraph{No model.} $\tau=0$. On the DNS grid this is the DNS; on an LES grid it is an under-resolved
-DNS in which only the molecular viscosity and, where present, the numerical dissipation of the scheme
-remove energy.
-
-\paragraph{Smagorinsky model.} An eddy-viscosity closure,
+From here on the overbar is dropped, and $S=\partial_xu$ is the resolved gradient. Without a model,
+$\tau=0$ and the LES is an under-resolved DNS. The \emph{Smagorinsky} model is
 \begin{equation}
   \tau = -2\,\nu_t\,S, \qquad \nu_t = (\Cs\Delta)^2\,|S| ,
   \label{eq:smag}
 \end{equation}
-with the constant $\Cs=0.16$ unless stated otherwise \citep{Smagorinsky1963,Lilly1967}.
-
-\paragraph{Dynamic Smagorinsky model.} The coefficient $C=\Cs^2$ in \eqref{eq:smag} is computed from the
-resolved field \citep{Germano1991,Lilly1992}. Let a hat denote a test filter of width
-$\widehat\Delta=\alpha\Delta$. Assuming the same model and coefficient at both filter levels, the
-Germano identity relates the resolved stress
-$\mathcal L=\tf{u\,u}-\tf u\,\tf u$ to the model by $\mathcal L=C\,M$ with
+with $\Cs=0.16$ unless stated otherwise \citep{Smagorinsky1963,Lilly1967}. The \emph{dynamic
+Smagorinsky} model computes $C=\Cs^2$ from the resolved field \citep{Germano1991,Lilly1992}. With a
+test filter (hat) of width $\widehat\Delta=\alpha\Delta$ and the same coefficient at both levels, the
+Germano identity relates the resolved stress $\mathcal L=\tf{u\,u}-\tf u\,\tf u$ to the model,
+$\mathcal L=C\,M$, and least squares with averaging over $x$ gives
 \begin{equation}
-  M = 2\Delta^2\left(\tf{|S|S} - \alpha^2\,|\tf S|\,\tf S\right),
-  \label{eq:M}
-\end{equation}
-and the least-squares solution with averaging over the homogeneous direction is
-\begin{equation}
-  C = \frac{\avg{\mathcal L\,M}}{\avg{M\,M}} .
+  C = \frac{\avg{\mathcal L\,M}}{\avg{M\,M}}, \qquad
+  M = 2\Delta^2\left(\tf{|S|S} - \alpha^2\,|\tf S|\,\tf S\right) ,
   \label{eq:dyn}
 \end{equation}
-The coefficient is a single number per time step and is clipped at zero. The baseline test filter is the
-three-point trapezoidal filter with $\alpha=2$; alternatives are examined in
-Section~\ref{sec:testfilter}.
-
-\paragraph{Dynamic Wong--Lilly model.} \citet{Wong1994} replaced the Smagorinsky eddy viscosity by
-the Kolmogorov scaling $\nu_t\propto\varepsilon^{1/3}\Delta^{4/3}$ and absorbed the unknown
-dissipation rate in the coefficient,
+one number per time step, clipped at zero. The baseline test filter is the three-point trapezoidal
+filter with $\alpha=2$. The \emph{dynamic Wong--Lilly} model \citep{Wong1994} uses the Kolmogorov
+scaling $\nu_t\propto\varepsilon^{1/3}\Delta^{4/3}$ and absorbs the dissipation rate in the coefficient,
 \begin{equation}
-  \tau = -2\,\Cwl\,\Delta^{4/3}\,S ,
+  \tau = -2\,\Cwl\,\Delta^{4/3}\,S , \qquad \Cwl=\frac{\avg{\mathcal L\mathcal N}}{\avg{\mathcal N\mathcal N}},
+  \qquad \mathcal N=2\Delta^{4/3}(1-\alpha^{4/3})\,\tf S,
   \label{eq:wl}
 \end{equation}
-so that the eddy viscosity is uniform in space. The dynamic procedure gives $\mathcal L=\Cwl\,\mathcal N$ with
-$\mathcal N=2\Delta^{4/3}(1-\alpha^{4/3})\,\tf S$ and $\Cwl=\avg{\mathcal L\mathcal N}/\avg{\mathcal N\mathcal N}$. Note that $\Cwl$ is not
-dimensionless: it has the dimension of $\varepsilon^{1/3}$.
-
-\paragraph{Deardorff model.} The eddy viscosity is computed from the SGS kinetic energy $k_s$, for
-which a transport equation is solved \citep{Deardorff1980,Moeng1984}. In one dimension, and in the
-convention of \eqref{eq:filtered}, we use
-\begin{align}
-  \tau &= -2\,\nu_t\,S, \qquad \nu_t = C_k\,\Delta\,k_s^{1/2}, \label{eq:tke-nut}\\
-  \pd{k_s}{t} + \pd{(u\,k_s)}{x} &= \underbrace{\nu_t\,S^2}_{\textstyle P}
+so that the eddy viscosity is uniform in space; $\Cwl$ has the dimension of $\varepsilon^{1/3}$. The
+\emph{Deardorff} model \citep{Deardorff1980,Moeng1984} takes the eddy viscosity from a transport
+equation for $k_s$,
+\begin{equation}
+  \tau = -2\,\nu_t\,S, \quad \nu_t = C_k\,\Delta\,k_s^{1/2}, \qquad
+  \pd{k_s}{t} + \pd{(u\,k_s)}{x} = \nu_t\,S^2
      + \pd{}{x}\!\left[(\nu+2\nu_t)\pd{k_s}{x}\right] - C_\varepsilon\,\frac{k_s^{3/2}}{\Delta} ,
   \label{eq:tke}
-\end{align}
-with $C_k=0.1$ and $C_\varepsilon=0.7$, the values customarily associated with this model for neutral
-stratification and a length scale equal to the filter width, which are also those of PyBurgers
-\citep{Gibbs_pyBurgers}. The production $P=-\tfrac12\tau S$ is exactly the energy removed from the
-resolved scales by the SGS term in \eqref{eq:filtered}, so that the sum of resolved and subgrid energy
-changes only through forcing, molecular dissipation and the modelled dissipation
-$C_\varepsilon k_s^{3/2}/\Delta$. The equation is started from $k_s=10^{-8}$, and $k_s$ is kept above
-$10^{-14}$. Although the exact stress satisfies $\tau=2k_s$, the closure uses $k_s$ only through the
-eddy viscosity.
-
-\paragraph{Gradient model.} The leading term of the expansion of \eqref{eq:tau} in the filter width
-\citep{Leonard1975,Clark1979},
-\begin{equation}
-  \tau = c_g\,\Delta^2\,S^2, \qquad c_g=\tfrac1{12} ,
-  \label{eq:grad}
 \end{equation}
-the value $1/12$ being that of the box and Gaussian filters. This closure is realisable and
-reproduces the sign structure of the exact transfer, $\Pi_\Delta=-\tfrac12c_g\Delta^2S^3$.
-
-\paragraph{Dynamic mixed model.} The gradient model supplemented by a Smagorinsky term with a dynamic
-coefficient, the one-dimensional form of the dynamic Clark model of \citet{Vreman1996Clark},
+with the customary constants $C_k=0.1$ and $C_\varepsilon=0.7$, those of PyBurgers
+\citep{Gibbs_pyBurgers}. The production $\nu_tS^2=-\tfrac12\tau S$ is exactly the energy removed from
+the resolved scales; $k_s$ starts from $10^{-8}$ and is kept above $10^{-14}$
+(Appendix~\ref{app:deardorff}). The \emph{gradient} model is the leading term of the expansion of
+$\tau$ in the filter width \citep{Leonard1975,Clark1979}, and the \emph{dynamic mixed} model adds to it
+a Smagorinsky term with a dynamic coefficient, the one-dimensional form of the dynamic Clark model of
+\citet{Vreman1996Clark}:
 \begin{equation}
-  \tau = c_g\,\Delta^2\,S^2 - 2\,C\,\Delta^2\,|S|\,S .
+  \tau_{\rm grad} = c_g\,\Delta^2\,S^2, \quad c_g=\tfrac1{12}; \qquad
+  \tau_{\rm mixed} = c_g\,\Delta^2\,S^2 - 2\,C\,\Delta^2\,|S|\,S, \quad
+  C=\frac{\avg{(\mathcal L-H)M}}{\avg{MM}}, \quad H=c_g\Delta^2(\alpha^2\tf S^{\,2}-\tf{S^2}) .
   \label{eq:mixed}
 \end{equation}
-The Germano identity now reads $\mathcal L-H=C\,M$ with
-$H=c_g\Delta^2(\alpha^2\tf S^{\,2}-\tf{S^2})$ and $M$ from \eqref{eq:M}, so that
-$C=\avg{(\mathcal L-H)M}/\avg{MM}$.
+The gradient model is realisable and has the sign structure of the exact transfer,
+$\Pi_\Delta=-\tfrac12c_g\Delta^2S^3$.
 
-
-\subsection{Three exact relations between the closures}
-\label{sec:exact}
-
-In one dimension several of these closures are more closely related than their three-dimensional
-counterparts, and three elementary relations will explain much of what the simulations show.
-
-\emph{(i) The gradient model is a Smagorinsky model in compression.} Where $S<0$,
-$S^2=-|S|S$, and \eqref{eq:grad} can be written as $\tau=-2(c_g/2)\Delta^2|S|S$: this is \eqref{eq:smag}
-with $\Cs^2=c_g/2=1/24$, i.e.\ $\Cs=0.204$. Where $S>0$ it is the same model with a \emph{negative}
-eddy viscosity.
-
-\emph{(ii) The dynamic mixed model equals the dynamic Smagorinsky model in compression.} Where
-$S<0$ at all points of the test-filter stencil, $|S|S=-S^2$ and $|\tf S|\tf S=-\tf S^{\,2}$, hence
-$H=(c_g/2)\,M$ identically. If the averages in the dynamic procedure are dominated by such regions,
-the mixed model returns
+Three elementary relations connect these closures in one dimension. \label{sec:exact}\emph{(i)}~Where
+$S<0$, $S^2=-|S|S$ and the gradient model is the Smagorinsky model with $\Cs^2=c_g/2=1/24$, i.e.\
+$\Cs=0.204$; where $S>0$ it is the same model with a negative eddy viscosity. \emph{(ii)}~Where $S<0$
+at all points of the test-filter stencil, $H=(c_g/2)\,M$ identically. If such regions dominate the
+averages of the dynamic procedure, the mixed model returns
 \begin{equation}
-  C_{\rm mixed} = C_{\rm Smag}^{\,\rm dyn} - \frac{c_g}{2} = \Cs^2\big|_{\rm dyn} - \frac1{24},
+  C_{\rm mixed} = \Cs^2\big|_{\rm dyn} - \frac1{24},
   \label{eq:mixed-identity}
 \end{equation}
-and, by (i), the total stress \eqref{eq:mixed} in compressive regions is identical to that of the
-dynamic Smagorinsky model. The two models then differ only where the flow expands.
-
-\emph{(iii) The Deardorff model in local equilibrium is a Smagorinsky model.} If production balances
-dissipation in \eqref{eq:tke}, $\nu_tS^2=C_\varepsilon k_s^{3/2}/\Delta$, then
-$k_s=(C_k/C_\varepsilon)\Delta^2S^2$ and
+and by (i) its total stress in compression is that of the dynamic Smagorinsky model; the two models
+then differ only where the flow expands. \emph{(iii)}~If production balances dissipation in
+\eqref{eq:tke}, $k_s=(C_k/C_\varepsilon)\Delta^2S^2$ and the Deardorff model is a Smagorinsky model with
 \begin{equation}
-  \nu_t = \left(\frac{C_k^3}{C_\varepsilon}\right)^{1/2}\Delta^2|S|
-  \qquad\Longrightarrow\qquad
-  \Cs = \left(\frac{C_k^3}{C_\varepsilon}\right)^{1/4} = 0.19
+  \Cs = \left(C_k^3/C_\varepsilon\right)^{1/4} = 0.19 .
   \label{eq:tke-equilibrium}
 \end{equation}
-for the standard constants.

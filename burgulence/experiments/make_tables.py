@@ -923,24 +923,33 @@ def table_les_baseline():
 
 
 def table_numerics():
-    """Effect of the scheme and of the SGS stencil at N = 512 (rows: closures, columns: discretisations)."""
+    """Effect of the scheme and of the SGS stencil at N = 512 (rows: closures, columns: discretisations).
+
+    The blocks of the pointwise and of the spectral error stand side by side and share the row labels.
+    """
     cols = (("fd2rk4", ""), ("fd2rk4", "_stag"), ("fd4rk4", ""), ("fd4rk4", "_stag"), ("fd6rk4", ""), ("specrk4", ""))
-    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
-             r" & \multicolumn{2}{c}{FC2} & \multicolumn{2}{c}{FC4} & FC6 & Fourier \\",
-             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}",
-             r"Closure & wide & compact & wide & compact & wide & \\"]
-    blocks = (("err", r"Pointwise error $e_u$"), ("spec", r"Spectral error $e_E$"),
-              ("keratio", r"Resolved energy $K^R/K^R_{\rm DNS}$"))
-    for key, title in blocks:
-        lines += [r"\midrule", rf"\multicolumn{{7}}{{l}}{{\emph{{{title}}}}} \\"]
-        for model in MODELS:
-            vals = []
-            for tag, suffix in cols:
-                if model == "none" and suffix:
-                    vals.append("")
-                else:
-                    vals.append(cell(f"les{N_LES}_{tag}_{model}{suffix}.{key}"))
-            lines.append(MODEL_NAME[model] + " & " + " & ".join(vals) + r" \\")
+    ncol = len(cols)
+    schemes = r"\multicolumn{2}{c}{FC2} & \multicolumn{2}{c}{FC4} & FC6 & Fourier"
+    stencils = "wide & compact & wide & compact & wide &"
+
+    def title(text):
+        return rf"\multicolumn{{{ncol}}}{{c}}{{\emph{{{text}}}}}"
+
+    def values(model, key):
+        return " & ".join("" if model == "none" and suffix else cell(f"les{N_LES}_{tag}_{model}{suffix}.{key}")
+                          for tag, suffix in cols)
+
+    lines = [r"\begin{tabular}{@{}l" + "c" * ncol + r"@{\hspace{1.5em}}" + "c" * ncol + "@{}}", r"\toprule",
+             " & " + title("Pointwise error $e_u$") + " & " + title("Spectral error $e_E$") + r" \\",
+             rf"\cmidrule(lr){{2-{ncol + 1}}}\cmidrule(l){{{ncol + 2}-{2 * ncol + 1}}}",
+             rf" & {schemes} & {schemes} \\",
+             rf"Closure & {stencils} & {stencils} \\", r"\midrule"]
+    for model in MODELS:
+        lines.append(MODEL_NAME[model] + " & " + values(model, "err") + " & " + values(model, "spec") + r" \\")
+    lines += [r"\midrule", " & " + title(r"Resolved energy $K^R/K^R_{\rm DNS}$") + r" \\",
+              rf"\cmidrule(lr){{2-{ncol + 1}}}"]
+    for model in MODELS:
+        lines.append(MODEL_NAME[model] + " & " + values(model, "keratio") + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_table("table_numerics", lines)
 
@@ -1069,29 +1078,38 @@ def table_apriori_step():
 
 
 def table_sweep():
-    """Resolution sweep with the fourth-order scheme: errors and dynamic coefficients."""
+    """Resolution sweep with the fourth-order scheme: errors and dynamic coefficients, two blocks abreast."""
     ncol = len(SWEEP_N)
-    lines = [r"\begin{tabular}{l" + "c" * ncol + "}", r"\toprule",
-             " & " + " & ".join(f"$N={n}$" for n in SWEEP_N) + r" \\"]
-
-    def block(title, rows):
-        lines.extend([r"\midrule", rf"\multicolumn{{{ncol + 1}}}{{l}}{{\emph{{{title}}}}} \\"])
-        for label, fn in rows:
-            lines.append(label + " & " + " & ".join(fn(n) for n in SWEEP_N) + r" \\")
+    models = MODELS + ("weno5",)
+    head = " & ".join(str(n) for n in SWEEP_N)
 
     def run(model, n):
         return f"les{n}_weno5_none" if model == "weno5" else f"les{n}_fd4rk4_{model}"
 
-    for key, title in (("err", "Pointwise error $e_u$"), ("spec", "Spectral error $e_E$"),
-                       ("keratio", r"Resolved energy $K^R/K^R_{\rm DNS}$")):
-        block(title, [(MODEL_NAME[m], lambda n, m=m, key=key: cell(f"{run(m, n)}.{key}")) for m in MODELS + ("weno5",)])
-    block("Dynamic coefficients", [
-        (r"Dynamic Smagorinsky, $C_s^2$", lambda n: cell(f"les{n}_fd4rk4_dsmag.coef")),
-        (r"Dynamic mixed, $C$", lambda n: cell(f"les{n}_fd4rk4_dgrad.coef")),
-        (r"Dynamic Wong--Lilly, $10^2\,C_{\rm WL}$", lambda n: cell(f"les{n}_fd4rk4_dwl.coefp")),
-        (r"\quad effective amplitude $10^2\,a_{\rm eff}$", lambda n: cell(f"les{n}_fd4rk4_dwl.amp2")),
-        (r"\quad $\theta=C_{\rm WL}h^{1/3}/a_{\rm eff}$", lambda n: cell(f"les{n}_fd4rk4_dwl.theta")),
-    ])
+    def values(fn):
+        return " & ".join(fn(n) for n in SWEEP_N)
+
+    def emph(text):
+        return rf"\emph{{{text}}}"
+
+    lines = [r"\begin{tabular}{@{}l" + "c" * ncol + r"@{\hspace{1.5em}}l" + "c" * ncol + "@{}}", r"\toprule",
+             rf"$N$ & {head} & & {head} \\", r"\midrule",
+             rf"\multicolumn{{{ncol + 1}}}{{@{{}}l}}{{{emph('Pointwise error $e_u$')}}} & & "
+             rf"\multicolumn{{{ncol}}}{{l@{{}}}}{{{emph('Spectral error $e_E$')}}} \\"]
+    for m in models:
+        lines.append(MODEL_NAME[m] + " & " + values(lambda n, m=m: cell(f"{run(m, n)}.err")) + " & & "
+                     + values(lambda n, m=m: cell(f"{run(m, n)}.spec")) + r" \\")
+    coefs = ((r"$C_s^2$ (DS)", "dsmag.coef"), (r"$C$ (DM)", "dgrad.coef"), (r"$10^2\,C_{\rm WL}$ (DWL)", "dwl.coefp"),
+             (r"$10^2\,a_{\rm eff}$ (DWL)", "dwl.amp2"), (r"$\theta$ (DWL)", "dwl.theta"))
+    lines += [r"\midrule",
+              rf"\multicolumn{{{ncol + 1}}}{{@{{}}l}}{{{emph(r'Resolved energy $K^R/K^R_{\rm DNS}$')}}} & "
+              rf"\multicolumn{{{ncol + 1}}}{{l@{{}}}}{{{emph('Dynamic coefficients')}}} \\"]
+    for i, m in enumerate(models):
+        row = MODEL_NAME[m] + " & " + values(lambda n, m=m: cell(f"{run(m, n)}.keratio"))
+        if i < len(coefs):
+            label, key = coefs[i]
+            row += f" & {label} & " + values(lambda n, key=key: cell(f"les{n}_fd4rk4_{key}"))
+        lines.append(row + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write_table("table_sweep", lines)
 

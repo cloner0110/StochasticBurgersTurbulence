@@ -106,7 +106,7 @@ CAPTION = 9.0          # sub-captions (pt)
 LW = 0.7               # data lines (pt)
 LW_REF = 0.9           # reference curves and guide lines
 MS = 3.2               # markers (pt)
-ROMAN = ["cmr10", "STIXGeneral"]   # sub-captions: Computer Modern, as in the text of the manuscript
+ROMAN = ["STIXGeneral"]            # sub-captions: a Times roman, as in the text of the manuscript
 DASH = (0, (4.0, 3.0))
 DOT = (0, (1.0, 2.0))
 
@@ -207,7 +207,7 @@ def setup_matplotlib():
     return plt
 
 
-def figure(nrows=1, ncols=2, height=2.05, width=6.5, **kw):
+def figure(nrows=1, ncols=2, height=1.8, width=6.85, **kw):
     """Figure at its final size: ``width`` is the text width of the manuscript in inches."""
     import matplotlib.pyplot as plt
 
@@ -240,7 +240,7 @@ def subcaption(ax, text, x=0.5, pad=None, span=False):
     else:
         coords, pad = "axes fraction", (6.0 if pad is None else pad)
     opts = dict(xycoords=coords, textcoords="offset points", ha="center", va="top", fontsize=CAPTION, fontfamily=ROMAN,
-                math_fontfamily="cm", annotation_clip=False)
+                math_fontfamily="stix", annotation_clip=False)
     if span:  # an invisible stand-in keeps the height in the layout
         ax.annotate("(a)", xy=(0.5, 0.0), xytext=(0.0, -pad), alpha=0.0, **opts)
     note = ax.annotate(text, xy=(x, 0.0), xytext=(0.0, -pad), **opts)
@@ -253,6 +253,8 @@ def key(ax, *args, outside=True, **kw):
     opts = dict(markerfirst=False)
     if outside:
         opts.update(loc="center left", bbox_to_anchor=(1.03, 0.5), borderaxespad=0.0)
+    else:  # inside the axes: an opaque backing keeps the grid lines out of the lettering
+        opts.update(frameon=True, framealpha=1.0, facecolor="white", edgecolor="none", borderpad=0.2)
     opts.update(kw)
     return _right_aligned(ax.legend(*args, **opts))
 

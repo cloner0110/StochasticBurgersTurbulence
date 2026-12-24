@@ -24,7 +24,7 @@ plt = setup_matplotlib()
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import LogLocator, MaxNLocator, NullFormatter, NullLocator  # noqa: E402
 
-WIDTH = 6.5  # text width of the manuscript in inches
+WIDTH = 6.85  # text width of the manuscript (174 mm) in inches
 
 # discretisations (a second family of entities; as in the reference, the colours follow the order of accuracy)
 SCHEME = {
@@ -71,7 +71,7 @@ def fig_moin():
     d = load_npz("verification")
     if d is None:
         return
-    fig, axes = figure(1, 2, height=2.05)
+    fig, axes = figure(1, 2, height=1.80)
     ax = axes[0]
     times = d["moin_times"]
     for j, t in enumerate(times):
@@ -109,7 +109,7 @@ def fig_convergence():
     d = load_npz("verification")
     if d is None:
         return
-    fig, axes = figure(1, 3, height=2.1)
+    fig, axes = figure(1, 3, height=1.85)
     ax = axes[0]
     n = d["conv_n"]
     for tag, st in SCHEME.items():
@@ -143,7 +143,7 @@ def fig_convergence():
         ax.loglog(xx, y * (xx / dt[4]) ** p, color=TIME[tag]["color"], lw=LW_REF, ls=DASH, zorder=1.5)
         ax.text(dt[4] * 0.8, y, rf"$\Delta t^{p}$", ha="right", va="center")
     ax.set_xlabel(r"$\Delta t$")
-    ax.set_ylabel("Time-integration error at $t=0.1$")
+    ax.set_ylabel("Error at $t=0.1$")
     ax.set_xlim(1.2e-5, 5.5e-3)
     ax.set_ylim(1e-14, 1.0)
     ax.set_yticks([1e-12, 1e-9, 1e-6, 1e-3, 1])
@@ -172,7 +172,7 @@ def fig_conservation():
     d = load_npz("verification")
     if d is None:
         return
-    fig, axes = figure(1, 2, height=2.05)
+    fig, axes = figure(1, 2, height=1.80)
     ax = axes[0]
     forms = {"skew": dict(color=RED, marker="o", ms=MS, label="Conservative form"),
              "div": dict(color=BLUE, marker="s", ms=MS - 0.3, label="Divergence form"),
@@ -212,7 +212,7 @@ def fig_forcing():
     d = load_npz("verification")
     if d is None:
         return
-    fig, axes = figure(1, 2, height=2.05)
+    fig, axes = figure(1, 2, height=1.80)
     ax = axes[0]
     k = d["forcing_k"][1:-1]
     ax.loglog(k, d["forcing_measured"][1:-1], color=RED, lw=LW, label=f"Sample variance\n({int(d['forcing_nsamp'])} steps)")
@@ -255,7 +255,7 @@ def fig_dns_fields():
 
     from burgulence.filters import filter_cutoff
 
-    fig = plt.figure(figsize=(WIDTH, 3.7), layout="constrained")
+    fig = plt.figure(figsize=(WIDTH, 3.2), layout="constrained")
     fig.get_layout_engine().set(w_pad=0.025, h_pad=0.03, wspace=0.035, hspace=0.05)
     gs = fig.add_gridspec(2, 2, height_ratios=[1.12, 1.0], width_ratios=[1.35, 1.0])
     ax = fig.add_subplot(gs[0, :])
@@ -313,7 +313,7 @@ def fig_dns_fields():
 
 def fig_dns_timeseries():
     js = load_json("dns")
-    fig, axes = figure(1, 2, height=1.95)
+    fig, axes = figure(1, 2, height=1.70)
     found = False
     # the reference realisation (seed 1) is drawn last, in black; the other realisations are context
     for seed in (4, 3, 2, 1):
@@ -367,7 +367,7 @@ def fig_dns_spectrum():
     k = d["k"]
     e, nseed = _mean_dns("E")
     nu, D, beta = 1e-5, 1e-6, -0.75
-    fig, axes = figure(1, 3, height=2.0)
+    fig, axes = figure(1, 3, height=1.75)
     ax = axes[0]
     # cut-off wavenumbers of three of the LES grids, marked on the upper axis
     for n in (64, 512, 2048):
@@ -427,7 +427,7 @@ def fig_dns_budget():
     e, _ = _mean_dns("E")
     cin = d["cum_in"]
     eps = js["dns_fd4"]["eps_in"]
-    fig, axes = figure(1, 2, height=2.0)
+    fig, axes = figure(1, 2, height=1.75)
     ax = axes[0]
     ax.semilogx(k[1:], cin[1:] / eps, color=RED, lw=LW, label="Injection")
     ax.semilogx(k[1:], diss[1:] / eps, color=BLUE, lw=LW, label="Dissipation")
@@ -467,7 +467,7 @@ def fig_dns_structure():
     r = d["r"]
     orders = d["sf_orders"]
     urms = js["dns_fd4"]["urms"]
-    fig, axes = figure(1, 3, height=2.05)
+    fig, axes = figure(1, 3, height=1.80)
     ax = axes[0]
     ax.axvspan(ens["zeta_range"][0], ens["zeta_range"][1], color=FILL, lw=0, zorder=0)
     for i, p in enumerate(orders[:6]):
@@ -510,7 +510,7 @@ def fig_dns_structure():
     ax.set_xlabel("$r$")
     ax.set_ylabel(r"$-\langle(\delta_r u)^3\rangle$")
     ax.set_xlim(r[0], np.pi)
-    ax.set_ylim(3e-10, 2e-3)
+    ax.set_ylim(3e-10, 6e-1)
     key(ax, outside=False, loc="upper left", handlelength=1.8)
     log_minor(ax)
     subcaption(ax, "(c) Third-order relation")
@@ -521,7 +521,7 @@ def fig_dns_pdfs():
     d = load_npz("dns_ensemble")
     if d is None or "pdf" not in d:
         return
-    fig, axes = figure(1, 2, height=2.0)
+    fig, axes = figure(1, 2, height=1.75)
     ax = axes[0]
     c = d["pdf_centres"]
     h = 2 * np.pi / N_DNS
@@ -582,7 +582,7 @@ def fig_apriori_fields():
     d = load_npz("apriori")
     if d is None:
         return
-    fig, axes = figure(2, 2, height=3.85)
+    fig, axes = figure(2, 2, height=3.35)
     x = d["box_x"]
     # window around the largest stress
     i0 = int(np.argmax(d["box_tau"]))
@@ -646,7 +646,7 @@ def fig_apriori_correlations():
     js = load_json("apriori")
     if js is None:
         return
-    fig, axes = figure(2, 3, height=3.15, sharex=True, sharey=True)
+    fig, axes = figure(2, 3, height=2.75, sharex=True, sharey=True)
     levels = (("stress", "Stress"), ("force", "Force"), ("transfer", "Transfer"))
     letters = iter("abcdef")
     for row, (case, lab) in enumerate((("box_fd4", "box filter"), ("cut_spec", "cut-off filter"))):
@@ -675,7 +675,7 @@ def fig_coefficients():
     shock = load_json("shock") or {}
     if js is None:
         return
-    fig, axes = figure(1, 2, height=2.3)
+    fig, axes = figure(1, 2, height=2.15)
     ax = axes[0]
     c = js["cases"]["box_fd4"]
     cont = js.get("continuum", {})
@@ -748,7 +748,7 @@ def les_arrays(name):
 
 
 def fig_les_fields():
-    fig, axes = figure(2, 1, height=3.0, sharex=True, sharey=True)
+    fig, axes = figure(2, 1, height=2.60, sharex=True, sharey=True)
     ok = False
     for ax, (tag, title), lab in zip(axes, NUMERICS.items(), "ab"):
         ref = les_arrays(f"les{N_LES}_{tag}_dsmag")
@@ -788,7 +788,7 @@ def fig_les_zoom():
     xc, half = xd[i0], 0.105
     sel = (x > xc - half) & (x < xc + half)
     seld = (xd > xc - half) & (xd < xc + half)
-    fig, axes = figure(2, 6, height=3.05, sharex=True, sharey=True)
+    fig, axes = figure(2, 6, height=2.65, sharex=True, sharey=True)
     fig.get_layout_engine().set(wspace=0.0, w_pad=0.015)
     for row, (tag, title) in enumerate(NUMERICS.items()):
         for col, model in enumerate(MODELS):
@@ -815,7 +815,7 @@ def fig_les_zoom():
 
 
 def fig_les_energy():
-    fig, axes = figure(2, 2, height=3.55, sharex=True, gridspec_kw=dict(height_ratios=[1.15, 1.0]))
+    fig, axes = figure(2, 2, height=3.10, sharex=True, gridspec_kw=dict(height_ratios=[1.15, 1.0]))
     ok = False
     for col, (tag, title) in enumerate(NUMERICS.items()):
         ref = les_arrays(f"les{N_LES}_{tag}_dsmag")
@@ -868,7 +868,7 @@ def fig_les_spectra():
     dns = load_npz("dns_fd4")
     if dns is None:
         return
-    fig, axes = figure(2, 2, height=3.75, sharex=True, gridspec_kw=dict(height_ratios=[1.25, 1.0]))
+    fig, axes = figure(2, 2, height=3.25, sharex=True, gridspec_kw=dict(height_ratios=[1.25, 1.0]))
     ok = False
     for col, (tag, title) in enumerate(NUMERICS.items()):
         ref = les_arrays(f"les{N_LES}_{tag}_dsmag")
@@ -914,7 +914,7 @@ def fig_les_coefficients():
     """Dynamic coefficients against time, and the Wong-Lilly coefficient against the shock amplitude."""
     shock = load_json("shock") or {}
     les = load_json("les") or {}
-    fig, axes = figure(2, 2, height=3.9)
+    fig, axes = figure(2, 2, height=3.40)
     spec = (("dsmag", "$C_s^2$", 1.0, axes[0, 0]), ("dgrad", "$C$", 1.0, axes[0, 1]),
             ("dwl", r"$10^{2}\,C_{\rm WL}$", 100.0, axes[1, 0]))
     ok = False
@@ -998,7 +998,7 @@ def fig_les_errors():
     numerics = (("fd2rk4", SCHEME["fd2"]), ("fd4rk4", SCHEME["fd4"]), ("fd6rk4", SCHEME["fd6"]), ("specrk4", SCHEME["spec"]))
     metrics = (("err_l2", "$e_u$", "Pointwise error"), ("spec_err", "$e_E$", "Spectral error"),
                ("ke_ratio", r"$K^R/K^R_{\rm DNS}$", "Resolved energy"))
-    fig, axes = figure(1, 3, height=2.45, sharey=True)
+    fig, axes = figure(1, 3, height=2.15, sharey=True)
     for ax, (metric, xlabel, title), lab in zip(axes, metrics, "abc"):
         for j, model in enumerate(rows):
             for i, (tag, st) in enumerate(numerics):
@@ -1046,7 +1046,7 @@ def fig_sweep():
         return
     metrics = (("err_l2", "$e_u$", True, "Pointwise error"), ("spec_err", "$e_E$", True, "Spectral error"),
                ("ke_ratio", r"$K^R/K^R_{\rm DNS}$", False, "Resolved energy"))
-    fig, axes = figure(1, 3, height=2.3)
+    fig, axes = figure(1, 3, height=2.00)
     for ax, (metric, ylabel, logy, title), lab in zip(axes, metrics, "abc"):
         for model in MODELS + ("weno5",):
             st = STYLE[model]
@@ -1084,7 +1084,7 @@ def fig_budget():
     ap = load_json("apriori")
     if not les or ap is None:
         return
-    fig, axes = figure(1, 2, height=2.3)
+    fig, axes = figure(1, 2, height=2.00)
     ax = axes[0]
     for model in ("smag", "dsmag", "dwl", "tke", "dgrad"):
         xs, ys = [], []
@@ -1147,7 +1147,7 @@ def fig_cs_sweep():
             rows.append(r)
     if len(xs) < 3:
         return
-    fig, axes = figure(1, 3, height=2.2)
+    fig, axes = figure(1, 3, height=1.90)
     dyn = les.get(f"les{N_LES}_fd4rk4_dsmag", {})
     none = les.get(f"les{N_LES}_fd4rk4_none", {})
     for ax, (metric, ylabel, title), lab in zip(axes, (("err_l2", "$e_u$", "Pointwise error"), ("spec_err", "$e_E$", "Spectral error"),
@@ -1185,7 +1185,7 @@ def fig_cs_sweep():
 
 def fig_schemes():
     """Effect of the discretisation on the spectrum (no model and dynamic Smagorinsky)."""
-    fig, axes = figure(1, 3, height=2.15, sharey=True)
+    fig, axes = figure(1, 3, height=1.85, sharey=True)
     numerics = (("fd2rk4", SCHEME["fd2"]), ("fd4rk4", SCHEME["fd4"]), ("fd6rk4", SCHEME["fd6"]), ("specrk4", SCHEME["spec"]))
     ok = False
     for ax, (model, suffix, title), lab in zip(axes, (("none", "", "No model"), ("dsmag", "", "Dynamic Smagorinsky"),
@@ -1215,7 +1215,7 @@ def fig_schemes():
 def fig_forms():
     """Energy history and dynamic coefficient for the three forms of the convective term."""
     forms = (("", "-", "Conservative"), ("_div", DASH, "Divergence"), ("_adv", DOT, "Advective"))
-    fig, axes = figure(1, 2, height=2.1)
+    fig, axes = figure(1, 2, height=1.85)
     ax = axes[0]
     ok = False
     for model in ("none", "dsmag"):
@@ -1266,7 +1266,7 @@ def fig_sync():
     d = load_npz("sync")
     if d is None:
         return
-    fig, ax = figure(1, 1, height=1.95, width=4.2)
+    fig, ax = figure(1, 1, height=1.70, width=4.2)
     items = (("dns", INK, "DNS, $N=8192$"), ("les_dsmag", STYLE["dsmag"]["color"], "LES, dynamic\nSmagorinsky"),
              ("les_none", STYLE["none"]["color"], "LES, no model"))
     for tag, col, lab in items:
@@ -1293,7 +1293,7 @@ def fig_shock():
         return
     les = _les_summary()
     c4 = SCHEME["fd4"]["color"]
-    fig, axes = figure(2, 2, height=4.0)
+    fig, axes = figure(2, 2, height=3.50)
 
     # (a) resolved Smagorinsky shock against the closed-form profile
     ax = axes[0, 0]

@@ -148,12 +148,28 @@ A subset of the campaign is selected with shell patterns, for example
 each is started with `--share`, which skips the runs that another runner has
 already started; `--reverse` starts with the cheapest runs.
 
+### Figures
+
+The plotting conventions are defined once, in `experiments/common.py`: 8 pt
+sans-serif lettering, boxed axes with inward ticks, a dotted grid, one colour
+and marker per closure in all figures (filled symbols for the wide SGS stencil
+and for LES, open symbols for the compact stencil and for a priori values),
+keys outside the plot where there is room, and a roman sub-caption under every
+panel. Every figure is drawn at its final size, the text width of the
+manuscript (`WIDTH = 6.85` inches in `experiments/make_figures.py`), and is
+included without scaling, so that the lettering has the same size in all
+figures; line art is vector, and raster parts and the PNG copies are written
+at 300 dpi. If the page layout is changed, change `WIDTH` with it.
+
 ### Submitting the manuscript
 
-The manuscript compiles with pdfLaTeX and BibTeX (`latexmk -pdf main.tex`). A
-source upload to arXiv needs `paper/main.tex`, `paper/main.bbl` (kept in the
-repository for this purpose), and the directories `paper/sections`,
-`paper/generated` and `paper/figures` (the PDF files).
+The manuscript compiles with pdfLaTeX and BibTeX (`latexmk -pdf main.tex`). It
+is set compactly (A4, 10 pt, 18 mm margins, reference list in two columns) and
+has 29 pages with 26 figures and 14 tables; the layout is set in the preamble
+of `paper/main.tex`, the text is in `paper/sections`. A source upload to arXiv
+needs `paper/main.tex`, `paper/main.bbl` (kept in the repository for this
+purpose), and the directories `paper/sections`, `paper/generated` and
+`paper/figures` (the PDF files).
 
 ## Tests
 
