@@ -286,32 +286,38 @@ def fig_dns_timeseries():
     js = load_json("dns")
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.3), gridspec_kw=dict(wspace=0.3))
     found = False
-    for seed, col in zip((1, 2, 3, 4), BLUES[1:5]):
+    # the reference realisation (seed 1) is drawn last, in ink; the other realisations are context
+    for seed in (4, 3, 2, 1):
         d = load_npz(f"dns_fd4{seed_tag(seed)}")
         if d is None:
             continue
         found = True
-        axes[0].plot(d["t_block"], d["ke_block"] * 1e4, color=col, lw=1.0, label=f"seed {seed}")
+        ref = seed == 1
+        style = dict(color=INK if ref else BLUES[1], lw=1.2 if ref else 0.8, zorder=3 if ref else 2,
+                     label="reference realisation" if ref else ("other realisations" if seed == 2 else None))
+        axes[0].plot(d["t_block"], d["ke_block"] * 1e4, **style)
         tb, eb = d["t"], d["eps_visc"]
         nb = (tb.size - 1) // 10
         axes[1].plot(tb[1:1 + 10 * nb].reshape(nb, 10).mean(axis=1), eb[1:1 + 10 * nb].reshape(nb, 10).mean(axis=1) * 1e5,
-                     color=col, lw=1.0, label=f"seed {seed}")
+                     **style)
     if not found:
         plt.close(fig)
         return
     eps_in = js["dns_fd4"]["eps_in"]
-    axes[1].axhline(eps_in * 1e5, color=INK2, lw=0.9, ls=(0, (4, 3)))
-    axes[1].text(198, eps_in * 1e5 * 1.03, r"$\varepsilon_{\rm in}$", color=INK2, fontsize=7.5, ha="right", va="bottom")
+    axes[1].axhline(eps_in * 1e5, color=INK2, lw=0.9, ls=(0, (4, 3)), zorder=4)
+    axes[1].text(3, eps_in * 1e5 + 0.25, r"$\varepsilon_{\rm in}$", color=INK2, fontsize=8, ha="left", va="bottom")
     for ax in axes:
         ax.axvspan(T0, T1, color="#f4f4f4", zorder=0)
         ax.set_xlim(0, 200)
         ax.set_xlabel("$t$")
     axes[0].text(150, 0.25, "averaging window", color=INK2, fontsize=7, ha="center")
-    axes[0].set_ylabel(r"$10^{4}\,\langle u^2\rangle/2$")
-    axes[1].set_ylabel(r"$10^{5}\,\nu\langle u_x^2\rangle$")
+    axes[0].set_ylabel(r"$10^{4}\,K$")
+    axes[1].set_ylabel(r"$10^{5}\,\varepsilon$")
     axes[0].set_ylim(0, None)
     axes[1].set_ylim(0, None)
-    axes[0].legend(loc="upper left", ncol=2, fontsize=7, columnspacing=1.0)
+    handles, labels = axes[1].get_legend_handles_labels()
+    order = sorted(range(len(labels)), key=lambda i: labels[i] != "reference realisation")
+    axes[1].legend([handles[i] for i in order], [labels[i] for i in order], loc="lower right", fontsize=7)
     panel_label(axes[0], "(a)")
     panel_label(axes[1], "(b)")
     savefig(fig, "dns_timeseries")
@@ -428,11 +434,10 @@ def fig_dns_structure():
         return
     from burgulence import diagnostics as dg
 
-    seeds = [s for s in (1, 2, 3, 4) if load_npz(f"dns_fd4{seed_tag(s)}") is not None]
-    sf = np.mean([load_npz(f"dns_fd4{seed_tag(s)}")["sf"] for s in seeds], axis=0)
-    s3 = np.mean([load_npz(f"dns_fd4{seed_tag(s)}")["s3"] for s in seeds], axis=0)
-    emean, _ = _mean_dns("E")
-    visc, forc = dg.khm_third_order(d["r"], 1e-5, 1e-6, -0.75, N_DNS // 2 - 1, spectrum=emean)
+    ens = load_npz("dns_ensemble")
+    if ens is None:
+        return
+    sf, s3, visc, forc = ens["sf"], ens["s3"], ens["khm_visc"], ens["khm_forc"]
     r = d["r"]
     orders = d["sf_orders"]
     urms = js["dns_fd4"]["urms"]
@@ -442,6 +447,7 @@ def fig_dns_structure():
     for i, p in enumerate(orders[:6]):
         ax.loglog(r, sf[i] / urms**p, color=cols[i], lw=1.1)
         ax.text(r[-1] * 1.12, sf[i][-1] / urms**p, f"$p={p}$", color=INK2, fontsize=6.5, va="center", ha="left")
+    ax.axvspan(ens["zeta_range"][0], ens["zeta_range"][1], color="#f4f4f4", zorder=0)
     ax.set_xlabel("$r$")
     ax.set_ylabel(r"$S_p(r)/u_{\rm rms}^p$")
     ax.set_xlim(r[0], 2 * np.pi)
@@ -449,14 +455,17 @@ def fig_dns_structure():
     panel_label(ax, "(a)")
 
     ax = axes[1]
-    rlo, rhi = d["zeta_range"]
-    zeta = []
-    for i in range(len(orders)):
-        zeta.append(dg.fit_power_law(r, sf[i], rlo, rhi)[0])
+    rlo, rhi = ens["zeta_range"]
+    zeta = ens["zeta"]
     pp = np.linspace(0, 8.4, 200)
     ax.plot(pp, np.minimum(pp / 4.0, 1.0), color=INK2, lw=0.9, ls=(0, (4, 3)))
     ax.text(5.2, 1.03, r"$\min(-\beta p/3,\,1)$", color=INK2, fontsize=7, ha="left", va="bottom")
-    ax.plot(orders, zeta, ls="none", marker="o", color="#257de0", ms=5, **RING)
+    ax.plot(orders, ens["zeta_lo"], ls="none", marker="^", color="#257de0", ms=4.5, mfc="white", mew=1.0,
+            label=f"${rlo:.3f}<r<0.08$")
+    ax.plot(orders, ens["zeta_hi"], ls="none", marker="v", color="#257de0", ms=4.5, mfc="white", mew=1.0,
+            label=f"$0.08<r<{rhi:.1f}$")
+    ax.plot(orders, zeta, ls="none", marker="o", color="#257de0", ms=5, label=f"${rlo:.3f}<r<{rhi:.1f}$", **RING)
+    ax.legend(loc="lower right", fontsize=6.5, handletextpad=0.2, borderaxespad=0.3)
     ax.set_xlabel("$p$")
     ax.set_ylabel(r"$\zeta_p$")
     ax.set_xlim(0, 8.5)
@@ -481,7 +490,7 @@ def fig_dns_structure():
 
 
 def fig_dns_pdfs():
-    d = load_npz("dns_fd4")
+    d = load_npz("dns_ensemble")
     if d is None or "pdf" not in d:
         return
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.5), gridspec_kw=dict(wspace=0.3))
@@ -508,8 +517,10 @@ def fig_dns_pdfs():
     m = d["gpdf_pos"] > 0
     ax.loglog(g[m], d["gpdf_pos"][m], color="#f47230", ls=(0, (5, 1.5)), lw=1.2, label=r"$\xi>0$ (expansion)")
     xx = np.array([5.0, 40.0])
+    ax.loglog(xx, 2.5e-3 * (xx / 5.0) ** -3.0, color=INK2, lw=0.9, ls=(0, (1, 1.5)))
     ax.loglog(xx, 2.5e-3 * (xx / 5.0) ** -3.5, color=INK2, lw=0.9, ls=(0, (4, 3)))
-    ax.text(16, 1.2e-4, r"$|\xi|^{-7/2}$", color=INK2, fontsize=7.5, ha="left", va="bottom")
+    ax.text(44, 2.5e-3 * 8.0 ** -3.0, r"$|\xi|^{-3}$", color=INK2, fontsize=7.5, ha="left", va="center")
+    ax.text(44, 2.5e-3 * 8.0 ** -3.5 * 0.55, r"$|\xi|^{-7/2}$", color=INK2, fontsize=7.5, ha="left", va="center")
     ax.set_xlabel(r"$|\xi|$,  $\xi=u_x/\langle u_x^2\rangle^{1/2}$")
     ax.set_ylabel("probability density")
     ax.set_xlim(0.1, 100)
@@ -576,13 +587,13 @@ def fig_apriori_fields():
     ax.set_ylabel(r"$\langle\tau\,|\,S\rangle/(\Delta^2 S_{\rm rms}^2)$")
     ax.set_xlim(0.04, 20)
     ax.set_ylim(2e-3, 1e2)
-    ax.legend(loc="lower right", fontsize=6.5)
+    ax.legend(loc="upper left", fontsize=6.5, handlelength=2.6)
     log_minor(ax)
     panel_label(ax, "(c)")
 
     ax = axes[1, 1]
     c = d["box_pi_centres"]
-    for tag, lsty, lab in (("box", "-", "box filter"), ("cut", (0, (5, 1.5)), "cut-off filter")):
+    for tag, lsty, lab in (("box", "-", "box"), ("cut", (0, (5, 1.5)), "cut-off")):
         m = d[f"{tag}_pi_pos"] > 0
         ax.loglog(c[m], d[f"{tag}_pi_pos"][m], color="#257de0", ls=lsty, label=rf"$\Pi>0$, {lab}")
         m = d[f"{tag}_pi_neg"] > 0
@@ -591,7 +602,7 @@ def fig_apriori_fields():
     ax.set_xlabel(r"$|\Pi|/\langle\Pi\rangle$")
     ax.set_ylabel("probability density")
     ax.set_xlim(1e-2, 3e3)
-    ax.legend(loc="lower left", fontsize=6.5)
+    ax.legend(loc="lower left", fontsize=6.5, handlelength=2.4)
     log_minor(ax)
     panel_label(ax, "(d)")
     savefig(fig, "apriori_fields")
@@ -619,7 +630,7 @@ def fig_apriori_correlations():
                 ax.set_xlabel("$N$ (LES grid)")
             if col == 0:
                 ax.set_ylabel(f"correlation\n({lab})")
-    axes[0, 0].legend(loc="lower left", fontsize=6.5, ncol=2, columnspacing=0.8, handlelength=2.2)
+    axes[0, 0].legend(loc="lower left", fontsize=6.5, ncol=1, handlelength=2.4, labelspacing=0.25, borderaxespad=0.3)
     for ax, lab in zip(axes.ravel(), "abcdef"):
         ax.text(0.97, 0.05, f"({lab})", transform=ax.transAxes, ha="right", va="bottom", fontsize=8, fontweight="bold")
     savefig(fig, "apriori_correlations")
@@ -1179,7 +1190,7 @@ def fig_shock():
     ax.set_ylim(-0.72, 0.9)
     ax.set_xlabel("$(x-x_s)/h$")
     ax.set_ylabel("$(u-c)/a$")
-    ax.legend(loc="center right", fontsize=7, bbox_to_anchor=(1.0, 0.56))
+    ax.legend(loc="lower left", fontsize=7)
     ax.set_title(r"(b) dynamic Smagorinsky, $\Delta=h$", fontsize=8, loc="left")
 
     # (c) dynamic coefficient against the speed of the shock relative to the grid
@@ -1204,7 +1215,7 @@ def fig_shock():
     ax.axvline(6.3, color=GRID, lw=0.8)
     ax.text(12.5, 0.008, "turbulent\nLES", fontsize=6.5, color=INK2, ha="center", va="bottom", linespacing=1.0)
     ax.set_xlim(0.04, 24)
-    ax.set_ylim(0, 0.46)
+    ax.set_ylim(0, 0.52)
     ax.set_xticks([0.1, 1, 10])
     ax.set_xticklabels(["0.1", "1", ""])
     ax.set_xlabel("shock speed / half jump, $2|c|/a$")
@@ -1217,8 +1228,9 @@ def fig_shock():
     cs_list = (0.05, 0.10, 0.16, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.60, 0.70)
     for stag, lsty, mfc, lab in (("", "-", c4, "wide stencil"), ("_stag", (0, (5, 1.5)), "white", "compact stencil")):
         y = [js[f"smag_fd4_cs{int(round(100 * c)):03d}{stag}"]["overshoot"] for c in cs_list]
-        ax.semilogy(cs_list, y, color=c4, ls=lsty, marker="o", ms=4.5, mfc=mfc, mec=c4 if stag else "white", mew=0.9 if stag else 0.6,
-                    label=f"Smagorinsky, {lab}")
+        ax.semilogy(cs_list, y, color=c4, ls=lsty, marker="o", ms=4.5, mfc=mfc, mec=c4 if stag else "white", mew=0.9 if stag else 0.6)
+    ax.text(0.47, 0.25, "Smagorinsky,\nwide stencil", fontsize=6.5, color=INK2, ha="left", va="bottom", linespacing=1.0)
+    ax.text(0.02, 0.17, "Smagorinsky,\ncompact stencil", fontsize=6.5, color=INK2, ha="left", va="top", linespacing=1.0)
     for name, mk, lab in (("dsmag_fd4_trap", "^", "dynamic Smagorinsky"), ("dsmag_fd4_trap_stag", "^", None)):
         r = js[name]
         ax.plot([np.sqrt(r["coef_mean"])], [r["overshoot"]], ls="none", marker=mk, ms=6.5, color=STYLE["dsmag"]["color"],
@@ -1238,7 +1250,7 @@ def fig_shock():
     ax.set_yticks([0.05, 0.1, 0.2, 0.5, 1.0])
     ax.set_yticklabels(["0.05", "0.1", "0.2", "0.5", "1"])
     ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.legend(loc="upper right", fontsize=6.3)
+    ax.legend(loc="upper right", fontsize=6.3, frameon=True, facecolor="white", edgecolor="none", framealpha=1.0)
     ax.set_title("(d) grid-scale oscillations", fontsize=8, loc="left")
     savefig(fig, "shock_theory")
 

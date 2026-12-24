@@ -1,0 +1,16 @@
+\begin{tabular}{llccc}
+\toprule
+Coefficient & Evaluation & Isolated shock & Filtered DNS & Ratio \\
+\midrule
+Dissipation-matched & exact derivative, no sampling & $1/12=0.083$ & 0.061 & 0.73 \\
+ & nodal, second order & 0.222 & 0.172 & 0.77 \\
+ & nodal, fourth order & 0.170 & 0.124 & 0.73 \\
+\midrule
+Dynamic procedure & second order, trapezoid, $\alpha=2$ & 0.192 & 0.172 & 0.90 \\
+ & second order, Simpson, $\alpha=2$ & 0.110 & 0.099 & 0.90 \\
+ & second order, trapezoid, $\alpha=\sqrt6$ & 0.111 & 0.100 & 0.90 \\
+ & fourth order, trapezoid, $\alpha=2$ & 0.163 & 0.144 & 0.88 \\
+ & fourth order, Simpson, $\alpha=2$ & 0.089 & 0.079 & 0.89 \\
+ & fourth order, trapezoid, $\alpha=\sqrt6$ & 0.093 & 0.083 & 0.89 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,105 @@
+\section{Verification}
+\label{sec:verification}
+
+\subsection{Deterministic test case with an exact solution}
+\label{sec:moin}
+
+The unforced equation with $u(x,0)=A\sin x$ has the Cole--Hopf solution
+\begin{equation}
+  u(x,t) = 4\nu\,\frac{\sum_{n\ge1} n\,I_n(R)\,\ee^{-\nu n^2t}\sin nx}
+                      {I_0(R)+2\sum_{n\ge1} I_n(R)\,\ee^{-\nu n^2t}\cos nx}, \qquad R=\frac{A}{2\nu},
+  \label{eq:colehopf}
+\end{equation}
+with $I_n$ the modified Bessel functions. For $A=10$ and $\nu=1$ the sine wave steepens into a thin
+viscous layer at $x=\pi$ around $t\approx0.2$ and then decays; this is Example~6.8 of
+\citet{Moin2010}, which prescribes $N=32$ and $\Delta t=0.005$.
+Figure~\ref{fig:verif-moin} compares the numerical solutions with \eqref{eq:colehopf}. On this coarse
+grid the layer is resolved by two to three points; the maximum error over the five instants shown is
+$\val{ver.moin.fd2_ab2}$ for the second-order scheme with AB2, $\val{ver.moin.fd4_rk4}$ for the
+fourth-order scheme with RK4, $\val{ver.moin.fd6_rk4}$ for sixth order and
+$\val{ver.moin.spec_rk4}$ for the Fourier method, to be compared with the amplitude $10$. With the
+second-order scheme the error is nearly the same whether AB2 or Heun's method is used
+($\val{ver.moin.fd2_ab2}$ and $\val{ver.moin.fd2_rk2}$): it is a spatial error.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{verif_moin}
+\caption{Deterministic test case ($u_0=10\sin x$, $\nu=1$, $N=32$, $\Delta t=0.005$). (a) Numerical
+solutions (symbols) and exact solution \eqref{eq:colehopf} (lines) at $t=0.1$, $0.2$, $0.4$, $0.6$ and
+$1$; the arrow indicates increasing time. (b) Maximum error over the grid at these instants.}
+\label{fig:verif-moin}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{verif_convergence}
+\caption{Convergence for the test case of Figure~\ref{fig:verif-moin}. (a) Maximum error at $t=0.2$
+against the number of grid points ($\Delta t=2\times10^{-5}$, RK4). (b) Time-integration error at
+$t=0.1$, measured against a solution of the same semi-discrete system with a very small time step
+($N=64$, sixth order). (c) Maximum relative change of the energy in an inviscid simulation with the
+fourth-order conservative scheme and RK4 (Section~\ref{sec:verif-conservation}). Dashed lines indicate
+the theoretical slopes.}
+\label{fig:verif-convergence}
+\end{figure}
+
+The convergence of the spatial and temporal discretisations is shown in
+Figure~\ref{fig:verif-convergence}. The observed orders of the conservative schemes, measured between
+$N=128$ and $256$, are $\val{ver.space.fd2}$, $\val{ver.space.fd4}$ and $\val{ver.space.fd6}$, and the
+Fourier method converges exponentially down to round-off. The observed temporal orders are
+$\val{ver.time.euler}$ (Euler), $\val{ver.time.ab2}$ (AB2), $\val{ver.time.rk2}$ (Heun),
+$\val{ver.time.rk3}$ (three-stage Runge--Kutta) and $\val{ver.time.rk4}$ (RK4).
+
+\subsection{Discrete conservation}
+\label{sec:verif-conservation}
+
+The conservation properties are tested in the most demanding setting: the inviscid, unforced equation
+with $u_0=\sin x$ on $64$ points, integrated with RK4 and $\Delta t=10^{-3}$ to $t=10$, ten times the
+time at which the exact solution forms a shock. Nothing in this problem dissipates energy, so the
+solution of the conservative schemes fills with grid-scale oscillations after the shock has formed,
+but its energy stays constant: at $t=10$ it differs from the initial value by
+$\val{ver.cons.skew2}$, $\val{ver.cons.skew4}$ and $\val{ver.cons.skew6}$ in relative terms for orders
+two, four and six (Figure~\ref{fig:verif-conservation}). The remaining error is due to the time
+integration and decreases as $\Delta t^{5}$ (observed order $\val{ver.drift.rate}$,
+Figure~\ref{fig:verif-convergence}c), as expected for RK4. With the same stencils, the divergence and
+advective forms become unstable soon after the shock forms and, for all three orders, blow up between
+$t=\val{ver.blowup.adv2}$ and $t=\val{ver.blowup.div2}$. The WENO scheme is dissipative by construction: its energy follows the
+decay law of the entropy solution, the sawtooth $u=x/(1+t)$ for $|x|<\pi$ with energy
+$\pi^2/[6(1+t)^2]$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{verif_conservation}
+\caption{Inviscid, unforced test ($u_0=\sin x$, $N=64$, RK4, $\Delta t=10^{-3}$). (a) Energy for the
+fourth-order stencils in conservative, divergence and advective form and for the WENO scheme; the dashed
+grey line is the energy of the asymptotic sawtooth solution. (b) Relative energy error of the
+conservative schemes of order two, four and six.}
+\label{fig:verif-conservation}
+\end{figure}
+
+\subsection{Forcing}
+\label{sec:verif-forcing}
+
+Figure~\ref{fig:verif-forcing}(a) compares the sample variance of the Fourier coefficients of the
+force over $20\,000$ steps with \eqref{eq:forcing}; the ratio of the two, averaged over the forced
+wavenumbers, is $\val{ver.forcing.mean}$ with a scatter of $\val{ver.forcing.std}$ from mode to mode,
+which is the expected sampling error $(20\,000)^{-1/2}$. Figure~\ref{fig:verif-forcing}(b) illustrates
+the resolution independence of the realisation: the force generated on $512$ points coincides with the
+force generated on $8192$ points after truncation to the wavenumbers of the coarse grid, to within
+$\val{ver.forcing.trunc}$ in relative terms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{verif_forcing}
+\caption{Forcing. (a) Variance of the Fourier coefficients of the force ($N=512$) and the prescribed
+spectrum. (b) One realisation generated with the same seed on $8192$ and on $512$ points; the black
+line is the fine-grid force truncated to the wavenumbers of the coarse grid (every fourth coarse-grid
+value is marked).}
+\label{fig:verif-forcing}
+\end{figure}
+
+In addition to these tests, the package's test suite checks each operator in isolation. In particular
+it verifies that the compact gradient and divergence are exact negative transposes of each other, that
+the energy removed by every closure equals the recorded SGS dissipation to round-off, that the
+Deardorff model changes the sum of resolved and subgrid energy only through the molecular and the
+modelled dissipation, that the dynamic coefficients agree with an independent implementation, and that the
+compiled and the interpreted execution paths give the same results.

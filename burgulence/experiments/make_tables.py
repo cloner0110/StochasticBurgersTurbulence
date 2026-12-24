@@ -94,8 +94,31 @@ def numbers_dns():
     d = load_json("dns")
     if not d:
         return
+    ens = d.get("ensemble")
+    if ens:
+        put("dnsens.n", ens["members"], "{:d}")
+        for key, tag, fmt in (("zeta3_signed", "zeta3", "{:.2f}"), ("zeta3_exact", "zeta3exact", "{:.2f}"),
+                              ("zeta3_signed_std", "zeta3std", "{:.2f}"), ("flux_constant", "fluxconst", "{:.2f}"),
+                              ("flux_constant_std", "fluxconststd", "{:.2f}"), ("slope_8_128", "slope8_128", "{:.2f}"),
+                              ("slope_4_64", "slope4_64", "{:.2f}"), ("slope_16_256", "slope16_256", "{:.2f}"),
+                              ("slope_err_8_128", "slopeerr8_128", "{:.2f}"), ("flux_max_k", "fluxmaxk", "{:.0f}")):
+            put(f"dnsens.{tag}", ens[key], fmt)
+        put("dnsens.tailexp", -ens["tail_exponent"], "{:.1f}")
+        put("dnsens.fluxmax", 100 * ens["flux_max_fraction"], "{:.0f}")
+        put("dnsens.budgetres", 100 * ens["budget_residual_max"], "{:.1f}")
+        for rmax in ("0.1", "0.3", "1"):
+            put(f"dnsens.khmerr{rmax.replace('.', '')}", 100 * ens[f"khm_err_{rmax}"], "{:.0f}")
+        ea = load_npz("dns_ensemble")
+        if ea is not None:
+            for i, pp in enumerate(ea["sf_orders"]):
+                put(f"dnsens.zeta.{int(pp)}", float(ea["zeta"][i]), "{:.2f}")
+                put(f"dnsens.zetastd.{int(pp)}", float(ea["zeta_std"][i]), "{:.2f}")
+                put(f"dnsens.zetalo.{int(pp)}", float(ea["zeta_lo"][i]), "{:.2f}")
+                put(f"dnsens.zetahi.{int(pp)}", float(ea["zeta_hi"][i]), "{:.2f}")
+            put("dnsens.zetarlo", float(ea["zeta_range"][0]), "{:.3f}")
+            put("dnsens.zetarhi", float(ea["zeta_range"][1]), "{:.1f}")
     for name, s in d.items():
-        if name == "convergence":
+        if name in ("convergence", "ensemble"):
             continue
         p = name
         put(f"{p}.ke4", 1e4 * s["ke_mean"], "{:.2f}")
@@ -129,6 +152,20 @@ def numbers_dns():
             put(f"{p}.khmerr", 100 * s["khm_max_rel_error"], "{:.0f}")
             put(f"{p}.tailexp", -s["grad_pdf_tail_exponent"], "{:.1f}")
         put(f"{p}.wallmin", s["walltime"] / 60.0, "{:.0f}")
+        put(f"{p}.kecv", 100 * s["ke_std"] / s["ke_mean"], "{:.0f}")
+        put(f"{p}.jumprel", s["shock_jump_max"] / s["urms"], "{:.1f}")
+        put(f"{p}.thickh", 1.0 / s["h_over_shock_thickness"], "{:.2f}")
+        put(f"{p}.h4", 1e4 * s["h"], "{:.2f}")
+        if "flux_constant" in s:
+            put(f"{p}.fluxconst", s["flux_constant"], "{:.2f}")
+            put(f"{p}.fluxconststd", s["flux_constant_std"], "{:.2f}")
+            put(f"{p}.fluxmax", 100 * s["flux_max_fraction"], "{:.0f}")
+            put(f"{p}.fluxmaxk", s["flux_max_k"], "{:.0f}")
+            put(f"{p}.budgetres", 100 * s["budget_residual_max"], "{:.1f}")
+        if "zeta3_exact" in s:
+            put(f"{p}.zeta3exact", s["zeta3_exact"], "{:.2f}")
+            put(f"{p}.khmerr01", 100 * s["khm_err_0.1"], "{:.0f}")
+            put(f"{p}.khmerr03", 100 * s["khm_err_0.3"], "{:.0f}")
     for other, c in d.get("convergence", {}).items():
         for key in ("err_512", "err_2048", "err_8192"):
             put_sci(f"conv.{other}.{key.replace('_', '')}", c[key])
@@ -170,8 +207,44 @@ def numbers_dns():
         for kk in (1024, 2048, 3072):
             put(f"dnshighk.{kk}", e[kk] / lin[kk - 1], "{:.1f}")
         put("dns.zeta2", float(a["zeta"][1]), "{:.2f}")
-        for p, z in zip(a["sf_orders"], a["zeta"]):
+        for i, (p, z) in enumerate(zip(a["sf_orders"], a["zeta"])):
             put(f"dns.zeta.{int(p)}", float(z), "{:.2f}")
+            if "zeta_lo" in a:
+                put(f"dns.zetalo.{int(p)}", float(a["zeta_lo"][i]), "{:.2f}")
+                put(f"dns.zetahi.{int(p)}", float(a["zeta_hi"][i]), "{:.2f}")
+        put("dns.zetarlo", float(a["zeta_range"][0]), "{:.3f}")
+        put("dns.zetarhi", float(a["zeta_range"][1]), "{:.1f}")
+        # residual unsteadiness of the kinetic energy over the statistics window
+        t, ke = a["t"], a["ke"]
+        i0, i1 = int(np.argmin(np.abs(t - 100.0))), int(np.argmin(np.abs(t - 200.0)))
+        put("dns_fd4.dkdt", 100 * (ke[i1] - ke[i0]) / (t[i1] - t[i0]) / eps_in, "{:.1f}")
+        eps = a["eps_visc"]
+        put("dns_fd4.epsearly", 100 * float(np.mean(eps[(t > 10) & (t <= 20)]) / eps_in), "{:.0f}")
+        put("dns_fd4.kemax4", 1e4 * float(ke.max()), "{:.1f}")
+        put("dns_fd4.kemaxt", float(t[np.argmax(ke)]), "{:.0f}")
+        sel = t >= 100.0 - 1e-9
+        put("dns_fd4.kemin4", 1e4 * float(ke[sel].min()), "{:.1f}")
+        put("dns_fd4.kewmax4", 1e4 * float(ke[sel].max()), "{:.1f}")
+        # the work done by the white-noise force on the mode pair +-k over a time T has mean 2 D k^beta T and
+        # variance 8 D k^beta E(k) T: expected scatter of the realised injection over the window
+        s0 = d["dns_fd4"]
+        D, beta, T = 1e-6, -0.75, 100.0
+        kk = k[1:-1]
+        var = 8.0 * D * np.sum(kk**beta * e[1:-1]) / T
+        put("dns_fd4.injstd", 100 * np.sqrt(var) / eps_in, "{:.0f}")
+        put("dns_fd4.inj1std", 100 * np.sqrt(8.0 * D * e[1] / T) / (2.0 * D), "{:.0f}")
+        put("dns_fd4.e1frac", 100 * 2 * e[1] / (2 * e[1:-1].sum() + e[-1]), "{:.0f}")
+        put("dns_fd4.e3frac", 100 * 2 * e[1:4].sum() / (2 * e[1:-1].sum() + e[-1]), "{:.0f}")
+        put("dns_fd4.t1", e[1] / D, "{:.0f}")
+        put("dns_fd4.epsspecpct", 100 * (s0["eps_spectral"] / s0["eps_visc_mean"] - 1.0), "{:.1f}")
+        put("dns_fd4.typthick", 4.0 * 1e-5 / (2.0 * s0["urms"]) / s0["h"], "{:.1f}")
+        put("dns_fd4.typwidth", 2.0 * np.arctanh(0.8) * 4.0 * 1e-5 / (2.0 * s0["urms"]) / s0["h"], "{:.1f}")
+        put("dns_fd4.maxwidth", 2.0 * np.arctanh(0.8) / s0["h_over_shock_thickness"], "{:.1f}")
+        put("dns_fd4.cellre", s0["shock_jump_max"] * s0["h"] / 1e-5, "{:.1f}")
+        put("dns_fd4.gradmin", -s0["grad_min"], "{:.0f}")
+        put("dns_fd4.nsnap", s0["nsnap"], "{:d}")
+        put("les.hratio", s0["n"] / N_LES, "{:.0f}")
+        put("les.hthick", s0["n"] / N_LES * s0["h_over_shock_thickness"], "{:.0f}")
 
 
 def numbers_apriori():
@@ -202,6 +275,89 @@ def numbers_apriori():
             for level in ("stress", "force", "transfer"):
                 for model in ("smag", "wl", "grad", "mixed"):
                     put(f"{p}.corr.{level}.{model}", s[f"corr_{level}_{model}"], "{:.2f}")
+            put(f"{p}.csdiss", np.sqrt(s["cs2_diss"]), "{:.2f}")
+            put(f"{p}.csdyn", np.sqrt(s["cs2_dyn"]), "{:.2f}")
+            put(f"{p}.classic", 100 * 0.16**2 / s["cs2_diss"], "{:.0f}")
+            put(f"{p}.cs2dyncv", 100 * s["cs2_dyn_std"] / s["cs2_dyn"], "{:.0f}")
+            put(f"{p}.cwldyncv", 100 * s["cwl_dyn_std"] / s["cwl_dyn"], "{:.0f}")
+            put(f"{p}.cwldynstd", 100 * s["cwl_dyn_std"], "{:.2f}")
+            put(f"{p}.dynoverdiss", s["cs2_dyn"] / s["cs2_diss"], "{:.2f}")
+            put(f"{p}.simpratio", s["cs2_dyn_simp"] / s["cs2_dyn"], "{:.2f}")
+    byn = a["cases"].get("box_fd4", {})
+    if byn:
+        vals = [byn[str(n)]["cs2_dyn"] for n in SWEEP_N if n >= 128]
+        put("ap.box_fd4.cs2dynmin", min(vals), "{:.3f}")
+        put("ap.box_fd4.cs2dynmax", max(vals), "{:.3f}")
+    n0 = str(N_LES)
+    b4 = a["cases"].get("box_fd4", {})
+    if b4:
+        xs = np.log([float(n) for n in SWEEP_N])
+        put("ap.box_fd4.cwlslope", np.polyfit(xs, np.log([b4[str(n)]["cwl_dyn"] for n in SWEEP_N]), 1)[0], "{:.2f}")
+        put("ap.box_fd4.cwlgrowth", b4[str(SWEEP_N[-1])]["cwl_dyn"] / b4[str(SWEEP_N[0])]["cwl_dyn"], "{:.1f}")
+        st = b4[n0]
+        put("ap.taunorm", st["tau_mean"] / (st["delta"] ** 2 * st["s_rms"] ** 2), "{:.2f}")
+        put("ap.taucv", st["tau_rms"] / st["tau_mean"], "{:.1f}")
+        put("ap.mixdiff", st["cs2_dyn"] - st["cs2_dyn_mixed"], "{:.3f}")
+    d = load_npz("apriori")
+    if d is not None and b4:
+        sig, delta = float(d["box_s_std"]), float(d["box_delta"])
+        sc, neg, pos = d["box_cond_s"], d["box_cond_tau_neg"], d["box_cond_tau_pos"]
+        norm = delta**2 * sig**2
+        low = sc < 0.3
+        put("ap.cond.plateauneg", np.nanmean(neg[low]) / norm, "{:.2f}")
+        put("ap.cond.plateaupos", np.nanmean(pos[low]) / norm, "{:.2f}")
+        put("ap.cond.plateaufrac", 100 * np.nanmean(pos[low]) / b4[n0]["tau_mean"], "{:.0f}")
+        mid = (sc >= 2.0) & (sc <= 4.5) & np.isfinite(neg)
+        put("ap.cond.cs2mid", np.mean(neg[mid] / (2.0 * delta**2 * (sc[mid] * sig) ** 2)), "{:.2f}")
+        last = np.flatnonzero(np.isfinite(neg))[-1]
+        put("ap.cond.cs2max", neg[last] / (2.0 * delta**2 * (sc[last] * sig) ** 2), "{:.2f}")
+        put("ap.cond.smax", sc[last], "{:.0f}")
+        put("ap.cond.sposmax", sc[np.flatnonzero(np.isfinite(pos))[-1]], "{:.1f}")
+        x = d["box_x"]
+        win = (x > 4.57) & (x < 5.27)
+        peak = d["box_tau"][win].max()
+        put("ap.sample.taumax4", 1e4 * peak, "{:.1f}")
+        for key, lab in (("box_tau_smag", "smag"), ("box_tau_wl", "wl"), ("box_tau_grad", "grad")):
+            put(f"ap.sample.{lab}ratio", peak / d[key][win].max(), "{:.1f}")
+    for key, st in a.get("step", {}).items():
+        order, filt = key.split("_")
+        q = f"apstep.{key}"
+        put(f"{q}.cs2dyn", st["cs2_dyn"], "{:.3f}")
+        put(f"{q}.cs2diss", st["cs2_diss"], "{:.3f}")
+        put(f"{q}.frac", 100 * st["transfer_fraction"], "{:.0f}")
+        put(f"{q}.grad", 100 * st["grad_share"], "{:.0f}")
+        put(f"{q}.theta", st["theta_diss"], "{:.3f}")
+        dns = a["cases"].get(f"box_{order}", {}).get(n0)
+        if dns:
+            dyn = dns[{"trap": "cs2_dyn", "simp": "cs2_dyn_simp", "trap6": "cs2_dyn_trap6"}[filt]]
+            put(f"{q}.dns.cs2dyn", dyn, "{:.3f}")
+            put(f"{q}.dynratio", dyn / st["cs2_dyn"], "{:.2f}")
+            put(f"{q}.dns.cs2diss", dns["cs2_diss"], "{:.3f}")
+            put(f"{q}.dissratio", dns["cs2_diss"] / st["cs2_diss"], "{:.2f}")
+            cont = a.get("continuum", {}).get(n0)
+            if cont and "eps_sgs" in cont:
+                put(f"{q}.dns.frac", 100 * dns["eps_sgs"] / cont["eps_sgs"], "{:.0f}")
+            put(f"{q}.dns.grad", 100 * dns["grad_diss_ratio"], "{:.0f}")
+    cont = a.get("continuum", {}).get(n0)
+    if cont:
+        put("apc.dissratio", cont["cs2_diss"] * 12.0, "{:.2f}")
+        put("apc.thetaratio", cont["theta_wl"] * 12.0, "{:.2f}")
+        if "eps_sgs" in cont:
+            put_sci("apc.epssgs", cont["eps_sgs"])
+            cut = a["cases"]["cut_spec"][n0]
+            put_sci("ap.cut_spec.epssgs", cut["eps_sgs"])
+            put("apc.boxovercut", cont["eps_sgs"] / cut["eps_sgs"], "{:.2f}")
+            put("apc.taunorm", cont["tau_mean"] / (cont["delta"] ** 2 * cont["s_rms"] ** 2), "{:.2f}")
+    for n, s in a.get("continuum", {}).items():
+        p = f"apc.{n}"
+        put(f"{p}.cs2", s["cs2_diss"], "{:.3f}")
+        put(f"{p}.cs", np.sqrt(s["cs2_diss"]), "{:.2f}")
+        put(f"{p}.cs2comp", s["cs2_diss_compression"], "{:.3f}")
+        put(f"{p}.grad", 100 * s["grad_share"], "{:.0f}")
+        put(f"{p}.theta", s["theta_wl"], "{:.3f}")
+        put(f"{p}.expfrac", 100 * s["expansion_fraction"], "{:.0f}")
+        put(f"{p}.backratio", 100 * s["backscatter_ratio"], "{:.0f}")
+        put(f"{p}.smagexp", 100 * s["smag_expansion_share"], "{:.1f}")
 
 
 def les_numbers(name, s):
@@ -291,6 +447,11 @@ def numbers_shock():
             put(f"{p}.cmix", s["cmix_fixed"], "{:.3f}")
             put(f"{p}.theta", s["theta_fixed"], "{:.3f}")
             put(f"{p}.wlwidth", s["wl_width_cells"], "{:.2f}")
+            # 80 % widths of the fixed-point profiles in grid spacings
+            put(f"{p}.w80", 2.0 * np.arcsin(0.8) * np.sqrt(2.0) * s["cs_fixed"], "{:.2f}")
+            put(f"{p}.wlw80", 2.0 * np.arctanh(0.8) * 4.0 * s["theta_fixed"], "{:.2f}")
+            put(f"{p}.csstep", np.sqrt(s["cs2_step"]), "{:.2f}")
+            put(f"{p}.ratio", s["cs2_fixed"] / 0.16**2, "{:.1f}")
     ss = load_json("single_shock")
     if ss:
         for name, s in ss.items():
@@ -302,6 +463,32 @@ def numbers_shock():
             put(f"{p}.over", s["overshoot"], "{:.2f}")
             put(f"{p}.width", s["width_cells"], "{:.2f}")
             put(f"{p}.theta", s.get("theta"), "{:.3f}")
+            put(f"{p}.smooth", s["smooth_err"], "{:.2f}")
+            put(f"{p}.ripple", s["ripple"], "{:.2f}")
+            put(f"{p}.cs", np.sqrt(max(s["coef_mean"], 0.0)), "{:.2f}")
+            put(f"{p}.coefmin", s["coef_min"], "{:.3f}")
+            put(f"{p}.coefmax", s["coef_max"], "{:.3f}")
+        # scaling of the Wong-Lilly coefficient with amplitude and resolution
+        base = ss.get("dwl_fd4_trap")
+        if base:
+            for amp in ("0.25", "0.5", "2", "4"):
+                c = ss.get(f"dwl_fd4_trap_a{amp}")
+                if c:
+                    put(f"ss.dwl.amp.{amp}", c["coef_mean"] / base["coef_mean"], "{:.3f}")
+            ns = {64: "dwl_fd4_trap_n64", 128: "dwl_fd4_trap_n128", 256: "dwl_fd4_trap", 512: "dwl_fd4_trap_n512",
+                  1024: "dwl_fd4_trap_n1024"}
+            cn = {n: ss[k]["coef_mean"] for n, k in ns.items() if k in ss}
+            if len(cn) == 5:
+                nn = np.array(sorted(cn))
+                slope = np.polyfit(np.log(nn), np.log([cn[n] for n in nn]), 1)[0]
+                put("ss.dwl.nslope", slope, "{:.2f}")
+                put("ss.dwl.thetamin", min(ss[k]["theta"] for k in ns.values()), "{:.3f}")
+                put("ss.dwl.thetamax", max(ss[k]["theta"] for k in ns.values()), "{:.3f}")
+            cs_n = [ss[k]["coef_mean"] for k in ("dsmag_fd4_trap_n64", "dsmag_fd4_trap_n128", "dsmag_fd4_trap",
+                                                 "dsmag_fd4_trap_n512", "dsmag_fd4_trap_n1024") if k in ss]
+            if cs_n:
+                put("ss.dsmag.nmin", min(cs_n), "{:.3f}")
+                put("ss.dsmag.nmax", max(cs_n), "{:.3f}")
     return th, ss
 
 
@@ -450,6 +637,36 @@ def table_apriori():
     write_table("table_apriori", lines)
 
 
+def table_apriori_step():
+    """Smagorinsky coefficients a priori: one thin shock against the filtered DNS."""
+    a = load_json("apriori")
+    if not a or "step" not in a:
+        return
+    lines = [r"\begin{tabular}{llccc}", r"\toprule",
+             r"Coefficient & Evaluation & Isolated shock & Filtered DNS & Ratio \\", r"\midrule"]
+    lines.append(r"Dissipation-matched & exact derivative, no sampling & $1/12=0.083$ & " + cell(f"apc.{N_LES}.cs2")
+                 + " & " + cell("apc.dissratio") + r" \\")
+    for order, lab in ((2, "second order"), (4, "fourth order")):
+        q = f"apstep.fd{order}_trap"
+        if cell(f"{q}.dns.cs2diss") == "--":
+            continue
+        lines.append(f" & nodal, {lab} & " + cell(f"{q}.cs2diss") + " & " + cell(f"{q}.dns.cs2diss") + " & "
+                     + cell(f"{q}.dissratio") + r" \\")
+    lines.append(r"\midrule")
+    first = True
+    for order, lab in ((2, "second order"), (4, "fourth order")):
+        for filt, flab in (("trap", r"trapezoid, $\alpha=2$"), ("simp", r"Simpson, $\alpha=2$"),
+                           ("trap6", r"trapezoid, $\alpha=\sqrt6$")):
+            q = f"apstep.fd{order}_{filt}"
+            if cell(f"{q}.dns.cs2dyn") == "--":
+                continue
+            lines.append(("Dynamic procedure" if first else "") + f" & {lab}, {flab} & " + cell(f"{q}.cs2dyn") + " & "
+                         + cell(f"{q}.dns.cs2dyn") + " & " + cell(f"{q}.dynratio") + r" \\")
+            first = False
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write_table("table_apriori_step", lines)
+
+
 def table_sweep():
     lines = [r"\begin{tabular}{l" + "c" * len(SWEEP_N) + "}", r"\toprule",
              "Closure & " + " & ".join(f"$N={n}$" for n in SWEEP_N) + r" \\", r"\midrule"]
@@ -482,19 +699,55 @@ def table_beta():
     write_table("table_beta", lines)
 
 
-def table_dns():
+def table_dns_convergence():
+    """Sensitivity of the reference solution to the discretisation and to the resolution."""
     dns = load_json("dns") or {}
-    if "dns_fd4" not in dns:
+    conv = dns.get("convergence", {})
+    if not conv:
         return
-    rows = (
-        (r"Kinetic energy $k=\tfrac12\langle u^2\rangle$", r"$\val{dns_fd4.ke4}\times10^{-4}$"),
-        (r"Energy injection rate $\varepsilon_{\rm in}$", r"$\val{dns_fd4.epsin5}\times10^{-5}$"),
-        (r"Viscous dissipation rate $\varepsilon=\nu\langle u_x^2\rangle$", r"$\val{dns_fd4.eps5}\times10^{-5}$"),
-        (r"Root-mean-square velocity $u_{\rm rms}$", r"$\val{dns_fd4.urms}$"),
-        (r"Maximum velocity $|u|_{\max}$", r"$\val{dns_fd4.umax}$"),
-        (r"Integral scale $L=\pi E(0^+)\ldots$", ""),
-    )
-    del rows  # the table is short enough to be written directly in the manuscript
+    lines = [r"\begin{tabular}{lccccccc}", r"\toprule",
+             r" & & & \multicolumn{3}{c}{pointwise difference, filtered to} & \multicolumn{2}{c}{spectrum, $k\le$} \\",
+             r"\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
+             r"Simulation & $|\Delta K|/K$ & $|\Delta\varepsilon|/\varepsilon$ & $N=512$ & $N=2048$ & $N=8192$ & $256$ & $2048$ \\",
+             r"\midrule"]
+    labels = (("dns_fd2", "FC2, $N=8192$"), ("dns_fd6", "FC6, $N=8192$"), ("dns_spec", "Fourier, $N=8192$"),
+              ("dns_fd4_n16384", "FC4, $N=16384$"))
+    for name, lab in labels:
+        c = conv.get(name)
+        if c is None:
+            continue
+        cells = [sci(abs(c["ke_ratio"] - 1.0)), sci(abs(c["eps_ratio"] - 1.0)), sci(c["err_512"]), sci(c["err_2048"]),
+                 sci(c["err_8192"]), sci(c["spec_err_256"]), sci(c["spec_err_2048"])]
+        lines.append(lab + " & " + " & ".join(f"${x}$" for x in cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write_table("table_dns_convergence", lines)
+
+
+def table_dns_cutoff():
+    """Energy budget of the reference DNS below the cut-off wavenumbers of the LES grids."""
+    a, d = load_npz("dns_fd4"), load_json("dns") or {}
+    if a is None or "dns_fd4" not in d:
+        return
+    eps_in = d["dns_fd4"]["eps_in"]
+    e = a["E"]
+    w = np.full(e.size, 2.0)
+    w[0] = 0.0
+    w[-1] = 1.0
+    ke = np.cumsum(w * e)
+    lines = [r"\begin{tabular}{rrccccc}", r"\toprule",
+             r" & & resolved & injection & \multicolumn{3}{c}{share of the resolved injection (\%)} \\",
+             r"\cmidrule(lr){5-7}",
+             r"$N$ & $k_c$ & energy (\%) & below $k_c$ (\%) & flux $\Pi(k_c)$ & viscous dissipation & sum \\",
+             r"\midrule"]
+    for n in SWEEP_N:
+        kc = n // 2 - 1
+        cin, fl, di = a["cum_in"][kc], a["flux"][kc], a["cum_diss"][kc]
+        put(f"dnsflux.{n}.kefrac", 100 * ke[kc] / ke[-1], "{:.1f}")
+        put(f"dnsflux.{n}.dissfrac", 100 * di / cin, "{:.0f}")
+        lines.append(f"{n} & {kc} & {100 * ke[kc] / ke[-1]:.1f} & {100 * cin / eps_in:.0f} & {100 * fl / cin:.0f} & "
+                     f"{100 * di / cin:.0f} & {100 * (fl + di) / cin:.0f} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write_table("table_dns_cutoff", lines)
 
 
 def write_numbers():
@@ -517,8 +770,11 @@ def main():
     table_numerics()
     table_shock(les, th, ss)
     table_apriori()
+    table_apriori_step()
     table_sweep()
     table_beta()
+    table_dns_convergence()
+    table_dns_cutoff()
     write_numbers()
 
 

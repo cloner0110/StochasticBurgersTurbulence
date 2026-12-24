@@ -1,0 +1,125 @@
+\section{Conservation properties of the convective schemes}
+\label{app:conservation}
+
+Let $\mathcal C_m[u]_i=(u_{i+m}+u_i+u_{i-m})(u_{i+m}-u_{i-m})/(6mh)$, so that $\mathcal C_1$ is the
+three-point scheme \eqref{eq:skew}. Expanding the product gives
+\begin{equation}
+  \mathcal C_m[u]_i=\frac23\,\frac{u_{i+m}^2-u_{i-m}^2}{4mh}+\frac13\,u_i\,\frac{u_{i+m}-u_{i-m}}{2mh} ,
+\end{equation}
+the combination of two thirds of the divergence form and one third of the advective form, both
+discretised with the central difference over $\pm m$ points. With
+\begin{equation}
+  f_{i+m/2}=\frac{u_i^2+u_iu_{i+m}+u_{i+m}^2}{6},\qquad
+  g_{i+m/2}=\frac{u_iu_{i+m}\,(u_i+u_{i+m})}{6},
+\end{equation}
+direct substitution shows that
+\begin{equation}
+  \mathcal C_m[u]_i=\frac{f_{i+m/2}-f_{i-m/2}}{mh},\qquad
+  u_i\,\mathcal C_m[u]_i=\frac{g_{i+m/2}-g_{i-m/2}}{mh},
+\end{equation}
+where $f_{i-m/2}$ and $g_{i-m/2}$ denote the same expressions for the pair $(i-m,\,i)$. Both
+right-hand sides telescope when summed over a periodic grid, so that $\sum_i\mathcal C_m[u]_i=0$ and
+$\sum_iu_i\,\mathcal C_m[u]_i=0$ for every grid function $u$: each $\mathcal C_m$ conserves the discrete
+momentum $\sum_iu_i$ and the discrete energy $\tfrac12\sum_iu_i^2$ of the semi-discrete system. The
+same then holds for any linear combination, in particular for the fourth- and sixth-order schemes
+\eqref{eq:schemes}, whose weights are those of the standard central differences of that order. No
+other weighting of the divergence and advective forms has the second property: for a general weight
+$\gamma$ of the divergence form, $\sum_iu_i\,[\gamma\,\delta_x(u^2/2)+(1-\gamma)\,u\,\delta_xu]_i
+=(1-\tfrac32\gamma)\sum_iu_i^2\,\delta_xu_i$, which vanishes for all $u$ only if $\gamma=2/3$.
+
+In the simulations the energy is conserved by the spatial discretisation and changes only through
+the error of the time integration, which is of fifth order for RK4
+(Figure~\ref{fig:verif-convergence}c).
+
+
+\section{The dynamic Smagorinsky coefficient at a step}
+\label{app:step}
+
+Consider the grid function $u_i=a/2$ for $i\le0$ and $u_i=-a/2$ for $i\ge1$, second-order central
+differences, the trapezoidal test filter $\tf\phi_i=\tfrac14\phi_{i-1}+\tfrac12\phi_i+\tfrac14\phi_{i+1}$,
+$\alpha=2$ and $\Delta=h$. The gradient $S_i=(u_{i+1}-u_{i-1})/2h$ is non-zero at two points,
+\begin{equation}
+  S_0=S_1=-\frac{a}{2h}\equiv-s ,
+\end{equation}
+and the filtered quantities at the points $i=-1,0,1,2$ are
+\begin{equation}
+\begin{array}{l|cccc}
+ i & -1 & 0 & 1 & 2\\\hline
+ \tf u_i & a/2 & a/4 & -a/4 & -a/2\\[1pt]
+ \tf{u^2}_i & a^2/4 & a^2/4 & a^2/4 & a^2/4\\[1pt]
+ \mathcal L_i=\tf{u^2}_i-\tf u_i^{\,2} & 0 & 3a^2/16 & 3a^2/16 & 0\\[1pt]
+ \tf S_i & -s/4 & -3s/4 & -3s/4 & -s/4\\[1pt]
+ \tf{|S|S}_i & -s^2/4 & -3s^2/4 & -3s^2/4 & -s^2/4\\[1pt]
+ \alpha^2|\tf S_i|\tf S_i & -s^2/4 & -9s^2/4 & -9s^2/4 & -s^2/4\\[1pt]
+ M_i=2\Delta^2\big(\tf{|S|S}_i-\alpha^2|\tf S_i|\tf S_i\big) & 0 & 3\Delta^2s^2 & 3\Delta^2s^2 & 0
+\end{array}
+\end{equation}
+All quantities vanish at the other points. Hence $\mathcal L_i=C\,M_i$ is satisfied exactly at every
+point with
+\begin{equation}
+  C=\frac{3a^2/16}{3\Delta^2s^2}=\frac{a^2}{16\,\Delta^2}\,\frac{4h^2}{a^2}=\frac14\left(\frac h\Delta\right)^{2}
+  =\frac14 .
+\end{equation}
+The result does not depend on the amplitude $a$, on the grid spacing or on the position of the step
+between two grid points. The two special features of this case, that $M$ vanishes at the outer points
+and that the Germano identity holds pointwise, are lost for other test filters and stencils; the
+least-squares value \eqref{eq:dyn} is then, for example, $175/1226\approx0.143$ for the Simpson
+filter with $\alpha=2$.
+
+\paragraph{A box-filtered shock.}
+The \emph{a priori} analysis of Section~\ref{sec:apriori-coef} needs the corresponding results for a
+shock that has been filtered rather than computed. Let $u=a/2$ for $x<\xi h$ and $u=-a/2$ for
+$x>\xi h$, with $-\tfrac12<\xi<\tfrac12$, so that the shock lies in the cell of node $0$. Since
+$u^2=a^2/4$ everywhere, the stress \eqref{eq:tau} of any filter is $\tau=a^2/4-\ub^{\,2}$. For the box
+filter of width $\Delta$ the filtered velocity is a ramp of slope $-a/\Delta$ across the shock. Its
+transfer integrates to
+\begin{equation}
+  \int\Pi_\Delta\,\dd x
+  =\frac{a}{2\Delta}\int_{-\Delta/2}^{\Delta/2}\Big(\frac{a^2}{4}-\frac{a^2x^2}{\Delta^2}\Big)\dd x
+  =\frac{a^3}{12},
+\end{equation}
+the dissipation of the shock, whatever the filter width. With exact derivatives the Smagorinsky model
+gives $\int\Cs^2\Delta^2|S|^3\dd x=\Cs^2a^3$, the gradient model $a^3/24$ and a uniform eddy viscosity
+$\nu_ta^2/\Delta$. The transfer is therefore reproduced by $\Cs^2=1/12$ and by $\nu_t=a\Delta/12$, and
+the gradient model supplies one half of it.
+
+On the grid, with $\Delta=h$, the cell averages are $\ub_0=a\xi$ and $\ub_i=\pm a/2$ for $i\lessgtr0$,
+so that the stress is non-zero at node $0$ only, $\tau_0=a^2(\tfrac14-\xi^2)$, with mean $a^2/6$
+over the positions $\xi$. A central difference at node $0$ does not involve $\ub_0$ and
+gives $S_0=-\sigma a/h$ with $\sigma=\tfrac12$, $\tfrac7{12}$ and $\tfrac{37}{60}$ for orders two, four
+and six. The nodal transfer $-\tfrac12\tau_0S_0$, averaged over $\xi$ and multiplied by $h$, is
+$\sigma a^3/12$: the fraction $\sigma$ of the exact value. For second-order differences the gradients
+at the two neighbouring nodes are $S_{\pm1}=-(a/2h)(\tfrac12\pm\xi)$, and averaging over $\xi$ gives
+$h^3\sum_i|S_i|^3=\tfrac3{16}a^3$ and $h^2\sum_iS_i^2=\tfrac5{12}a^2$. The coefficients that reproduce the nodal transfer are
+therefore
+\begin{equation}
+  \Cs^2=\frac{1/24}{3/16}=\frac29,\qquad \nu_t=\frac{a^3/24}{5a^2/(12h)}=\frac{ah}{10},
+\end{equation}
+and the gradient model supplies the fraction $3/16$. The values for the higher orders and those of
+the dynamic procedure in Table~\ref{tab:apriori-step} were obtained by evaluating the same sums
+numerically for 2000 positions $\xi$.
+
+
+\section{Discretisation of the Deardorff model}
+\label{app:deardorff}
+
+The one-dimensional form \eqref{eq:tke-nut}--\eqref{eq:tke} is obtained from the model of
+\citet{Deardorff1980} by retaining one velocity component and one coordinate, with the length scale
+equal to the filter width and without the buoyancy and wall corrections; the factor two in the
+diffusivity of $k_s$ is that of the original model. The equation is discretised as follows.
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=3pt]
+\item The transport term $\partial_x(u\,k_s)$ is discretised in divergence form with the central
+difference of the same order as the momentum equation.
+\item The diffusion term is always discretised compactly: the gradient of $k_s$ is evaluated at the
+mid-points, multiplied by the diffusivity $\nu+2\nu_t$ interpolated to the mid-points, and
+differentiated back to the grid points.
+\item The production is the discrete counterpart of $-\tfrac12\tau S$ that is consistent with the SGS
+force: $P_i=-\tfrac12\tau_iS_i$ for the wide stencil and the average of the two adjacent mid-point
+values of $-\tfrac12\tau\,\delta u$ for the compact stencil. In both cases $\sum_iP_i=-\sum_iu_iF_{{\rm sgs},i}$ holds
+to round-off, so that the energy removed from the resolved field is exactly the energy received by $k_s$.
+\item The eddy viscosity and the dissipation are evaluated with $\max(k_s,0)$; after each time step
+$k_s$ is limited from below by $10^{-14}$.
+\item $k_s$ is advanced with the same time-integration scheme as the velocity.
+\end{itemize}
+The central discretisation of the transport term does not preserve the positivity of $k_s$; in the
+simulations reported here the lower limit was reached only in the initial transient.
