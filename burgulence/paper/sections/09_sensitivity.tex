@@ -26,7 +26,7 @@ runs use RK4.
 \caption{Effect of the discretisation on LES with $N=512$: fully conservative schemes of order two,
 four and six with RK4, each with the wide and, where available, the compact stencil of the SGS term,
 and the Fourier method (dynamic models with the cut-off test filter). Definitions as in
-Table~\ref{tab:les-baseline}.}
+Table~\ref{tab:les-baseline}; a dash marks a combination that was not simulated.}
 \label{tab:numerics}
 \small
 \input{generated/table_numerics}
@@ -70,13 +70,17 @@ the most accurate discretisation: $e_u=\val{les512_specrk4_dsmag.err}$ for the d
 $\val{les512_specrk4_dwl.err}$ for the dynamic Wong--Lilly model, half the values of the sixth-order
 scheme, and the skewness and flatness of the resolved gradient, $\val{les512_specrk4_dsmag.skew}$ and
 $\val{les512_specrk4_dsmag.flat}$, are close to those of the filtered DNS, $\val{les.ref.skew}$ and
-$\val{les.ref.flat}$. Without a closure, however, the Fourier solution is worse than the fourth- and
-sixth-order ones, $e_u=\val{les512_specrk4_none.err}$ against $\val{les512_fd4rk4_none.err}$ and
-$\val{les512_fd6rk4_none.err}$. The energy that the finite-difference schemes spread over the last
-octave of the spectrum arrives undisturbed at the cut-off and accumulates there, where the spectrum
-exceeds the reference by a factor of $\val{les512_specrk4_none.spec.rkc}$
-(Figure~\ref{fig:les-schemes}a); this is the beginning of the equipartition towards which the truncated
-inviscid system tends \citep{Majda2002}. An accurate convective scheme is thus an advantage only
+$\val{les.ref.flat}$. Without a closure, however, the Fourier solution has a larger pointwise error
+than the fourth- and sixth-order ones, $e_u=\val{les512_specrk4_none.err}$ against
+$\val{les512_fd4rk4_none.err}$ and $\val{les512_fd6rk4_none.err}$, and a larger excess of energy
+($\val{les512_specrk4_none.kepct}\,\%$ against $\val{les512_fd4rk4_none.kepct}\,\%$ and
+$\val{les512_fd6rk4_none.kepct}\,\%$), although its spectrum is closer to the reference over most of
+the resolved range (Figure~\ref{fig:les-schemes}a). The energy that the finite-difference schemes
+spread over the last octave of the spectrum arrives undisturbed at the cut-off and accumulates there:
+at the last resolved wavenumber the spectrum exceeds the reference by a factor of
+$\val{les512_specrk4_none.spec.rkc}$, against $\val{les512_fd4rk4_none.spec.rkc}$ for the fourth-order
+scheme. This is the beginning of the equipartition towards which the truncated inviscid system tends
+\citep{Majda2002}. By the pointwise measure, an accurate convective scheme is thus an advantage only
 together with a closure that removes the energy at the cut-off.
 
 \subsection{Discretisation of the SGS term}
