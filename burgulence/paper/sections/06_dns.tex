@@ -12,7 +12,7 @@ over the statistics window are collected in Table~\ref{tab:dns}.
 \centering
 \caption{Characteristics of the reference DNS (FC4, RK4, $N=8192$, forcing seed 1), averaged over
 $100\le t\le200$. The integral scale is defined from the spectrum,
-$L_u=\sum_k k^{-1}E(k)/\sum_k E(k)$, and $\eta=(\nu^3/\varepsilon)^{1/4}$.}
+$L_u=\sum_k k^{-1}E(k)/\sum_k E(k)$, and $\ell_d=(\nu^3/\varepsilon)^{1/4}$.}
 \label{tab:dns}
 \small
 \begin{tabular}{@{}lc@{\hspace{1.5em}}lc@{}}
@@ -24,7 +24,7 @@ Turnover time $L_u/\urms$ & $\val{dns_fd4.tturn}$ \\
 Injection rate $\epsin$ & $\val{dns_fd4.epsin5}\times10^{-5}$ &
 Reynolds number $\urms L_u/\nu$ & $\val{dns_fd4.relint}$ \\
 Dissipation rate $\varepsilon$ & $\val{dns_fd4.eps5}\times10^{-5}$ &
-Dissipation scale $\eta$ & $\val{dns_fd4.eta3}\times10^{-3}$ $(=h/\val{dns_fd4.hovereta})$ \\
+Dissipation scale $\ell_d$ & $\val{dns_fd4.eta3}\times10^{-3}$ $(=h/\val{dns_fd4.hovereta})$ \\
 R.m.s.\ velocity $\urms$ & $\val{dns_fd4.urms}$ &
 Largest shock amplitude $a_{\max}$ & $\val{dns_fd4.jump}$ $(=\val{dns_fd4.jumprel}\,\urms)$ \\
 Maximum velocity $|u|_{\max}$ & $\val{dns_fd4.umax}$ &
@@ -35,8 +35,8 @@ Gradient flatness & $\val{dns_fd4.flat}$ \\
 \end{tabular}
 \end{table}
 
-By the criterion used for incompressible turbulence the simulation is well resolved, with $h/\eta=\val{dns_fd4.hovereta}$.
-In Burgers turbulence, however, the smallest scale is not $\eta$ but the thickness of the strongest
+By the criterion used for incompressible turbulence the simulation is well resolved, with $h/\ell_d=\val{dns_fd4.hovereta}$.
+In Burgers turbulence, however, the smallest scale is not $\ell_d$ but the thickness of the strongest
 shocks. A steady viscous shock with velocity jump $a$ has the profile $u=-(a/2)\tanh(ax/4\nu)$, the
 maximum compression rate $a^2/8\nu$ and the thickness $\delta=4\nu/a$; $80\,\%$ of the jump takes place
 over $2.2\,\delta$. The largest compression rate in the stored fields, $|\partial_xu|=\val{dns_fd4.gradmin}$,

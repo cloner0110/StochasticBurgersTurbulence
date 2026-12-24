@@ -83,7 +83,8 @@ def numbers_verification():
         put(f"ver.time.{tag}", val, "{:.2f}")
     for dt, val in v["cons_drift"].items():
         put_sci(f"ver.drift.{dt}", val)
-    put(f"ver.drift.rate", v["cons_drift_rate"], "{:.1f}")
+    put("ver.drift.rate", v["cons_drift_rate"], "{:.1f}")
+    put("ver.drift.ratelast", v.get("cons_drift_rate_last"), "{:.1f}")
     for tag, val in v["cons_tfinal"].items():
         put(f"ver.blowup.{tag}", val, "{:.1f}")
     put(f"ver.weno.energy", v["cons_final"]["weno5"], "{:.3f}")
@@ -137,9 +138,11 @@ def numbers_dns():
         put(f"{p}.umax", s["umax"], "{:.3f}")
         put(f"{p}.taylor", s["taylor_scale"], "{:.4f}")
         put(f"{p}.retaylor", s["re_taylor"], "{:.0f}")
-        put(f"{p}.eta3", 1e3 * s["kolmogorov_scale"], "{:.2f}")
-        put(f"{p}.kmaxeta", s["kmax_eta"], "{:.1f}")
-        put(f"{p}.hovereta", s["h_over_eta"], "{:.2f}")
+        # dissipation scale from the tabulated dissipation rate (that of the discrete system)
+        eta = (s["nu"] ** 3 / s["eps_visc_mean"]) ** 0.25
+        put(f"{p}.eta3", 1e3 * eta, "{:.2f}")
+        put(f"{p}.kmaxeta", (s["n"] // 2) * eta, "{:.1f}")
+        put(f"{p}.hovereta", s["h"] / eta, "{:.2f}")
         put(f"{p}.lint", s["integral_scale"], "{:.2f}")
         put(f"{p}.relint", s["re_integral"], "{:.0f}")
         put(f"{p}.tturn", s["turnover_time"], "{:.0f}")
@@ -250,6 +253,9 @@ def numbers_dns():
         put("dns_fd4.nsnap", s0["nsnap"], "{:d}")
         put("les.hratio", s0["n"] / N_LES, "{:.0f}")
         put("les.hthick", s0["n"] / N_LES * s0["h_over_shock_thickness"], "{:.0f}")
+        for n in SWEEP_N:
+            ratio = s0["n"] / n * s0["h_over_shock_thickness"]
+            put(f"les.hthick{n}", ratio, "{:.0f}" if ratio >= 10 else "{:.1f}")
 
 
 def numbers_apriori():
@@ -288,6 +294,18 @@ def numbers_apriori():
             put(f"{p}.cwldynstd", 100 * s["cwl_dyn_std"], "{:.2f}")
             put(f"{p}.dynoverdiss", s["cs2_dyn"] / s["cs2_diss"], "{:.2f}")
             put(f"{p}.simpratio", s["cs2_dyn_simp"] / s["cs2_dyn"], "{:.2f}")
+            cont = a.get("continuum", {}).get(n)
+            if case.startswith("box") and cont and "eps_sgs" in cont and "eps_sgs" in s:
+                # the nodal product -tau S/2 holds only part of the exact transfer; the coefficient for which
+                # the model removes ALL of it from the sampled field is larger by the inverse of that part
+                frac = s["eps_sgs"] / cont["eps_sgs"]
+                flux = s["cs2_diss"] / frac
+                put(f"{p}.nodalfrac", 100 * frac, "{:.0f}")
+                put(f"{p}.cs2flux", flux, "{:.3f}")
+                put(f"{p}.csflux", np.sqrt(flux), "{:.2f}")
+                put(f"{p}.classicflux", 100 * 0.16**2 / flux, "{:.0f}")
+                put(f"{p}.dynoverflux", s["cs2_dyn"] / flux, "{:.2f}")
+                put(f"{p}.cwlflux", 100 * s["cwl_diss"] / frac, "{:.2f}")
     byn = a["cases"].get("box_fd4", {})
     if byn:
         vals = [byn[str(n)]["cs2_dyn"] for n in SWEEP_N if n >= 128]
@@ -332,8 +350,17 @@ def numbers_apriori():
         put(f"{q}.frac", 100 * st["transfer_fraction"], "{:.0f}")
         put(f"{q}.grad", 100 * st["grad_share"], "{:.0f}")
         put(f"{q}.theta", st["theta_diss"], "{:.3f}")
+        put(f"{q}.cs2flux", st["cs2_diss"] / st["transfer_fraction"], "{:.3f}")
+        put(f"{q}.csflux", np.sqrt(st["cs2_diss"] / st["transfer_fraction"]), "{:.2f}")
+        put(f"{q}.thetaflux", st["theta_diss"] / st["transfer_fraction"], "{:.3f}")
         dns = a["cases"].get(f"box_{order}", {}).get(n0)
         if dns:
+            cont0 = a.get("continuum", {}).get(n0)
+            if cont0 and "eps_sgs" in cont0:
+                flux = dns["cs2_diss"] * cont0["eps_sgs"] / dns["eps_sgs"]
+                put(f"{q}.dns.cs2flux", flux, "{:.3f}")
+                put(f"{q}.dns.csflux", np.sqrt(flux), "{:.2f}")
+                put(f"{q}.fluxratio", flux * st["transfer_fraction"] / st["cs2_diss"], "{:.2f}")
             dyn = dns[{"trap": "cs2_dyn", "simp": "cs2_dyn_simp", "trap6": "cs2_dyn_trap6"}[filt]]
             put(f"{q}.dns.cs2dyn", dyn, "{:.3f}")
             put(f"{q}.dynratio", dyn / st["cs2_dyn"], "{:.2f}")
@@ -641,6 +668,24 @@ def numbers_sensitivity(les):
         put("sens.cs.bestforspec", bests, "{:.1f}")
         for cs, r in sweep.items():
             put(f"sens.cs.{int(round(100 * cs)):03d}.err", r["err_l2"], "{:.3f}")
+        # constant at which the static model dissipates the share of the injection that crosses the cut-off in the DNS
+        ref = load_npz("dns_fd4")
+        if ref is not None:
+            kc = n // 2 - 1
+            target = float(ref["flux"][kc] / ref["cum_in"][kc])
+            cs_list = sorted(sweep)
+            share = [sweep[c]["eps_sgs"] / sweep[c]["eps_in"] for c in cs_list]
+            for i in range(len(cs_list) - 1):
+                if share[i] <= target <= share[i + 1]:
+                    w = (target - share[i]) / (share[i + 1] - share[i])
+                    put("sens.cs.fluxmatch", cs_list[i] + w * (cs_list[i + 1] - cs_list[i]), "{:.2f}")
+                    put("sens.cs.fluxmatchlo", cs_list[i], "{:.1f}")
+                    put("sens.cs.fluxmatchhi", cs_list[i + 1], "{:.1f}")
+                    put("sens.cs.fluxmatchlosgs", 100 * share[i], "{:.0f}")
+                    put("sens.cs.fluxmatchhisgs", 100 * share[i + 1], "{:.0f}")
+            dyn_share = (les.get(f"les{n}_fd4rk4_dsmag") or {})
+            if "eps_sgs" in dyn_share:
+                put("sens.dsmag.sgsoverflux", dyn_share["eps_sgs"] / dyn_share["eps_in"] / target, "{:.2f}")
         # gain of the static model with C_s = 0.5 and 0.6 over the dynamic model
         dyn_run = les.get(f"les{n}_fd4rk4_dsmag") or {}
         for cs in (0.5, 0.6):
@@ -723,6 +768,72 @@ def numbers_shock():
     return th, ss
 
 
+def numbers_sweep(les):
+    """Resolution sweep with the fourth-order scheme: convergence rates and the scaling of the coefficients."""
+    def series(tag, key):
+        return np.array([(les.get(tag.format(n=n)) or {}).get(key, np.nan) for n in SWEEP_N], dtype=float)
+
+    nn = np.array(SWEEP_N, dtype=float)
+    i128, i512, i2048 = SWEEP_N.index(128), SWEEP_N.index(N_LES), SWEEP_N.index(2048)
+    for model, tag in (("none", "les{n}_fd4rk4_none"), ("smag", "les{n}_fd4rk4_smag"), ("dsmag", "les{n}_fd4rk4_dsmag"),
+                       ("dwl", "les{n}_fd4rk4_dwl"), ("tke", "les{n}_fd4rk4_tke"), ("dgrad", "les{n}_fd4rk4_dgrad"),
+                       ("weno5", "les{n}_weno5_none")):
+        err = series(tag, "err_l2")
+        if np.isfinite(err).all():
+            put(f"sweep.{model}.ratecoarse", np.log(err[i128] / err[i512]) / np.log(4.0), "{:.2f}")
+            put(f"sweep.{model}.ratefine", np.log(err[i512] / err[i2048]) / np.log(4.0), "{:.2f}")
+            put(f"sweep.{model}.ratelast", np.log2(err[i2048 - 1] / err[i2048]), "{:.2f}")
+    # resolution from which the dynamic Smagorinsky model is more accurate than the implicit LES
+    ds, weno = series("les{n}_fd4rk4_dsmag", "err_l2"), series("les{n}_weno5_none", "err_l2")
+    if np.isfinite(ds).all() and np.isfinite(weno).all():
+        better = [n for n, a, b in zip(SWEEP_N, ds, weno) if a < b]
+        if better:
+            put("sweep.cross.eu", min(better), "{:d}")
+        put("sweep.weno.advantage64", weno[0] / ds[0], "{:.2f}")
+    # dynamic coefficients against the resolution
+    cs2 = series("les{n}_fd4rk4_dsmag", "coef_mean")
+    if np.isfinite(cs2).all():
+        put("sweep.cs2.min", cs2.min(), "{:.3f}")
+        put("sweep.cs2.max", cs2.max(), "{:.3f}")
+        put("sweep.cs2.spread", 100 * (cs2.max() - cs2.min()) / cs2.mean(), "{:.0f}")
+    cwl, amp = series("les{n}_fd4rk4_dwl", "coef_mean"), series("les{n}_fd4rk4_dwl", "shock_amp")
+    if np.isfinite(cwl).all() and np.isfinite(amp).all():
+        put("sweep.cwl.growth", cwl[-1] / cwl[0], "{:.1f}")
+        put("sweep.cwl.slope", np.polyfit(np.log(nn), np.log(cwl), 1)[0], "{:.2f}")
+        put("sweep.cwl.third", (nn[-1] / nn[0]) ** (1.0 / 3.0), "{:.1f}")
+        put("sweep.aeff.drop", 100 * (1 - amp[-1] / amp[0]), "{:.0f}")
+        theta = cwl * (2.0 * np.pi / nn) ** (1.0 / 3.0) / amp
+        put("sweep.theta.min", theta.min(), "{:.3f}")
+        put("sweep.theta.max", theta.max(), "{:.3f}")
+        put("sweep.cwl.slopeamp", np.polyfit(np.log(nn), np.log(cwl / amp), 1)[0], "{:.2f}")
+    # share of the dissipation carried by the closure against the flux of the DNS through the cut-off
+    ref = load_npz("dns_fd4")
+    if ref is not None:
+        for n in SWEEP_N:
+            kc = n // 2 - 1
+            target = float(ref["flux"][kc] / ref["cum_in"][kc])
+            for model, tag in (("dsmag", f"les{n}_fd4rk4_dsmag"), ("dwl", f"les{n}_fd4rk4_dwl"), ("dgrad", f"les{n}_fd4rk4_dgrad"),
+                               ("smag", f"les{n}_fd4rk4_smag"), ("tke", f"les{n}_fd4rk4_tke")):
+                r = les.get(tag) or {}
+                if "eps_sgs" in r:
+                    put(f"sweep.{n}.{model}.sgsoverflux", r["eps_sgs"] / r["eps_in"] / target, "{:.2f}")
+            r = les.get(f"les{n}_weno5_none") or {}
+            if "eps_conv" in r:
+                put(f"sweep.{n}.weno5.numoverflux", r["eps_conv"] / r["eps_in"] / target, "{:.2f}")
+
+
+def numbers_beta(les):
+    """Forcing-exponent study: gain of the dynamic Smagorinsky model over the run without closure."""
+    gains = []
+    for tag in ("_b050", "", "_b100", "_b150"):
+        none, ds = les.get(f"les{N_LES}_fd4rk4_none{tag}") or {}, les.get(f"les{N_LES}_fd4rk4_dsmag{tag}") or {}
+        if "err_l2" in none and "err_l2" in ds:
+            gains.append(ds["err_l2"] / none["err_l2"])
+    if gains:
+        put("beta.dsovernone.min", 100 * min(gains), "{:.0f}")
+        put("beta.dsovernone.max", 100 * max(gains), "{:.0f}")
+
+
 def numbers_shockcmp(les, th):
     """Coefficients of the turbulent LES against the single-shock fixed points."""
     if not les or not th:
@@ -758,10 +869,23 @@ def numbers_sync():
         return
     for tag, v in s.items():
         put_sci(f"sync.{tag}.final", v["dist_final"] / v["urms"])
+        put(f"sync.{tag}.finalf", v["dist_final"] / v["urms"], "{:.2f}")
+        put(f"sync.{tag}.initialf", v["dist_initial"] / v["urms"], "{:.1f}")
+        put(f"sync.{tag}.at100f", v["dist_100"] / v["urms"], "{:.2f}")
         put_sci(f"sync.{tag}.initial", v["dist_initial"] / v["urms"])
         put_sci(f"sync.{tag}.at100", v["dist_100"] / v["urms"])
         if v.get("t_1pct") is not None:
             put(f"sync.{tag}.t1pct", v["t_1pct"], "{:.0f}")
+    d = load_npz("sync")
+    if d is not None:
+        for tag in s:
+            t, dist = d[f"{tag}_t"], d[f"{tag}_dist"]
+            sel = t >= 100.0
+            rate = np.polyfit(t[sel], np.log(dist[sel]), 1)[0]
+            put(f"sync.{tag}.efold", round(-1.0 / rate, -1), "{:.0f}")
+            early = (t >= 30.0) & (t <= 100.0)
+            put(f"sync.{tag}.plateaumin", (dist[early] / float(d[f"{tag}_norm"])).min(), "{:.2f}")
+            put(f"sync.{tag}.plateaumax", (dist[early] / float(d[f"{tag}_norm"])).max(), "{:.2f}")
 
 
 # ---------------------------------------------------------------------------
@@ -771,7 +895,7 @@ def table_les_baseline():
     """A posteriori metrics of the twelve baseline LES (project items 5 and 6)."""
     lines = [r"\begin{tabular}{llcccccccc}", r"\toprule",
              r"Scheme & Closure & $K^R/K^R_{\rm DNS}$ & $e_u$ & $\rho$ & $e_E$ & $\varepsilon_{\rm sgs}$ & "
-             r"$\varepsilon_\nu$ & $S_3$ & Coefficient \\", r"\midrule"]
+             r"$\varepsilon_\nu$ & $\mathrm{Sk}$ & Coefficient \\", r"\midrule"]
     for tag, lab in (("fd2ab2", "FC2, AB2"), ("fd4rk4", "FC4, RK4")):
         for j, model in enumerate(MODELS):
             p = f"les{N_LES}_{tag}_{model}"
@@ -919,6 +1043,15 @@ def table_apriori_step():
     lines.append(r"\midrule")
     first = True
     for order, lab in ((2, "second order"), (4, "fourth order")):
+        q = f"apstep.fd{order}_trap"
+        if cell(f"{q}.dns.cs2flux") == "--":
+            continue
+        lines.append(("Flux-matched" if first else "") + f" & nodal, {lab} & " + cell(f"{q}.cs2flux") + " & "
+                     + cell(f"{q}.dns.cs2flux") + " & " + cell(f"{q}.fluxratio") + r" \\")
+        first = False
+    lines.append(r"\midrule")
+    first = True
+    for order, lab in ((2, "second order"), (4, "fourth order")):
         for filt, flab in (("trap", r"trapezoid, $\alpha=2$"), ("simp", r"Simpson, $\alpha=2$"),
                            ("trap6", r"trapezoid, $\alpha=\sqrt6$")):
             q = f"apstep.fd{order}_{filt}"
@@ -965,22 +1098,22 @@ def table_summary():
     b = f"les{N_LES}_fd4rk4_"
     groups = (
         ("Closure", (
-            ("no closure $\\to$ dynamic Smagorinsky", b + "none", b + "dsmag"),
-            ("Smagorinsky, $C_s=0.16\\to0.5$", b + "smag", b + "smag_cs050"),
-            ("Deardorff, $C_k=0.1\\to0.25$", b + "tke", b + "tke_ck025"),
-            ("dynamic Smagorinsky $\\to$ dynamic Wong--Lilly", b + "dsmag", b + "dwl"),
-            ("dynamic Smagorinsky $\\to$ dynamic mixed", b + "dsmag", b + "dgrad"))),
+            ("no closure $\\to$ dynamic Smagorinsky", b + "none", b + "dsmag", "none2ds"),
+            ("Smagorinsky, $C_s=0.16\\to0.5$", b + "smag", b + "smag_cs050", "cs"),
+            ("Deardorff, $C_k=0.1\\to0.25$", b + "tke", b + "tke_ck025", "ck"),
+            ("dynamic Smagorinsky $\\to$ dynamic Wong--Lilly", b + "dsmag", b + "dwl", "ds2dwl"),
+            ("dynamic Smagorinsky $\\to$ dynamic mixed", b + "dsmag", b + "dgrad", "ds2dm"))),
         ("Numerical method (dynamic Smagorinsky)", (
-            ("scheme, FC2 $\\to$ FC4", f"les{N_LES}_fd2rk4_dsmag", b + "dsmag"),
-            ("scheme, FC4 $\\to$ FC6", b + "dsmag", f"les{N_LES}_fd6rk4_dsmag"),
-            ("scheme, FC4 $\\to$ Fourier (cut-off test filter)", b + "dsmag", f"les{N_LES}_specrk4_dsmag"),
-            ("SGS stencil, wide $\\to$ compact", b + "dsmag", b + "dsmag_stag"),
-            ("test filter, trapezoid $\\to$ Simpson", b + "dsmag", b + "dsmag_simp"),
-            ("time integration, RK4 $\\to$ AB2 (FC2)", f"les{N_LES}_fd2rk4_dsmag", f"les{N_LES}_fd2ab2_dsmag"))),
+            ("scheme, FC2 $\\to$ FC4", f"les{N_LES}_fd2rk4_dsmag", b + "dsmag", "fc24"),
+            ("scheme, FC4 $\\to$ FC6", b + "dsmag", f"les{N_LES}_fd6rk4_dsmag", "fc46"),
+            ("scheme, FC4 $\\to$ Fourier (cut-off test filter)", b + "dsmag", f"les{N_LES}_specrk4_dsmag", "fc4spec"),
+            ("SGS stencil, wide $\\to$ compact", b + "dsmag", b + "dsmag_stag", "stencil"),
+            ("test filter, trapezoid $\\to$ Simpson", b + "dsmag", b + "dsmag_simp", "filter"),
+            ("time integration, RK4 $\\to$ AB2 (FC2)", f"les{N_LES}_fd2rk4_dsmag", f"les{N_LES}_fd2ab2_dsmag", "time"))),
         ("Problem (dynamic Smagorinsky)", (
-            ("resolution, $N=256\\to512$", "les256_fd4rk4_dsmag", b + "dsmag"),
-            ("resolution, $N=512\\to1024$", b + "dsmag", "les1024_fd4rk4_dsmag"),
-            ("forcing exponent, $\\beta=-3/4\\to-1$", b + "dsmag", b + "dsmag_b100"))),
+            ("resolution, $N=256\\to512$", "les256_fd4rk4_dsmag", b + "dsmag", "n256"),
+            ("resolution, $N=512\\to1024$", b + "dsmag", "les1024_fd4rk4_dsmag", "n1024"),
+            ("forcing exponent, $\\beta=-3/4\\to-1$", b + "dsmag", b + "dsmag_b100", "beta"))),
     )
     lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
              r" & \multicolumn{3}{c}{$e_u$} & \multicolumn{3}{c}{$e_E$} \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
@@ -990,13 +1123,14 @@ def table_summary():
         if gi:
             lines.append(r"\addlinespace")
         lines.append(r"\multicolumn{7}{l}{\emph{" + title + r"}} \\")
-        for label, a, c in rows:
+        for label, a, c, slug in rows:
             ra, rc = les.get(a, {}), les.get(c, {})
             row = [label]
-            for key in ("err_l2", "spec_err"):
+            for key, short in (("err_l2", "eu"), ("spec_err", "ee")):
                 if key in ra and key in rc:
                     chg = 100.0 * (rc[key] / ra[key] - 1.0)
                     row += [f"{ra[key]:.3f}", f"{rc[key]:.3f}", "$0$" if abs(chg) < 0.5 else f"${chg:+.0f}$"]
+                    put(f"sum.{slug}.{short}", abs(chg), "{:.0f}")
                     if key == "err_l2":
                         rank.append((abs(chg), label))
                 else:
@@ -1006,6 +1140,8 @@ def table_summary():
     if all("err_l2" in r for r in runs):
         eu = [r["err_l2"] for r in runs]
         ee = [r["spec_err"] for r in runs]
+        put("sum.seeds.eu", 50 * (max(eu) - min(eu)) / np.mean(eu), "{:.0f}")
+        put("sum.seeds.ee", 50 * (max(ee) - min(ee)) / np.mean(ee), "{:.0f}")
         lines.append(f"realisation of the force (range of {len(runs)}) & {min(eu):.3f} & {max(eu):.3f} & "
                      f"$\\pm{50 * (max(eu) - min(eu)) / np.mean(eu):.0f}$ & {min(ee):.3f} & {max(ee):.3f} & "
                      f"$\\pm{50 * (max(ee) - min(ee)) / np.mean(ee):.0f}$ \\\\")
@@ -1151,6 +1287,8 @@ def main():
     numbers_sensitivity(les)
     th, ss = numbers_shock()
     numbers_shockcmp(les, th)
+    numbers_sweep(les)
+    numbers_beta(les)
     numbers_sync()
     table_les_baseline()
     table_numerics()

@@ -74,7 +74,7 @@ def test_skew_form_conserves_momentum_and_energy(order):
 
 
 @pytest.mark.parametrize("order", ORDERS)
-def test_divergence_form_conserves_momentum_only(order):
+def test_divergence_and_advective_forms_conserve_momentum_only(order):
     rng = np.random.default_rng(10 + order)
     n = 200
     h = 2.0 * np.pi / n
@@ -84,7 +84,10 @@ def test_divergence_form_conserves_momentum_only(order):
     assert abs(c.sum()) < 1e-9 * n / h
     assert abs(np.dot(u, c)) > 1.0  # energy is not conserved
     a = K.conv_adv(p, n, h, order)
+    assert abs(a.sum()) < 1e-9 * n / h  # the central advective form conserves momentum as well
     assert abs(np.dot(u, a)) > 1.0
+    # its energy error is -2 times that of the divergence form
+    assert np.isclose(np.dot(u, a), -2.0 * np.dot(u, c), rtol=1e-10)
     # the conservative form is the 2/3 - 1/3 combination of the two
     assert np.allclose(K.conv_skew(p, n, h, order), (2.0 * c + a) / 3.0, rtol=1e-12, atol=1e-9)
 

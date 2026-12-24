@@ -54,7 +54,7 @@ Burgers equation with fully conservative finite-difference schemes of order two,
 dealiased Fourier method and a fifth-order WENO scheme, six SGS closures, two discretisations of the
 SGS term, three discrete test filters and a spectral cut-off. The stochastic forcing is constructed such that simulations at
 different resolutions are driven by the same realisation. Because solutions of the randomly forced
-Burgers equation forget their initial condition and are slaved to the forcing
+Burgers equation do not depend sensitively on perturbations and are in the long run slaved to the forcing
 \citep{E2000a}, this makes \emph{pointwise} comparisons between an LES and the filtered DNS meaningful,
 in addition to the usual statistical ones.
 \item \emph{A systematic a priori and a posteriori study.} A reference DNS on $8192$ points, checked
@@ -64,8 +64,8 @@ second- and fourth-order schemes, and to
 quantify the sensitivity to the order of accuracy, the SGS stencil, the convective form, the time
 integrator, the test filter, the model constants, the resolution (from $64$ to $2048$ points) and the
 forcing exponent, in $\val{campaign.nles}$ coarse simulations altogether. The order of the
-scheme, the stencil of the SGS term and the test filter each change the errors more than the choice
-among the dynamic closures does, the time integrator has no effect, and a convective term that
+scheme, the stencil of the SGS term and the test filter each change the pointwise error more than the
+choice among the dynamic closures does, the time integrator has no effect, and a convective term that
 does not conserve energy makes the simulation fail with or without a closure.
 \item \emph{An explanation of the dynamic coefficients.} We show that in this flow the dynamic
 procedure is a self-calibrating shock-capturing viscosity. The one-dimensional Smagorinsky closure is

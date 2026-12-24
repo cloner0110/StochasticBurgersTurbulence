@@ -104,7 +104,7 @@ def task_verification():
     out["cons_t_weno5"] = res.t
     out["cons_ke_weno5"] = res.ke / res.ke[0]
     # energy error of the conservative form versus time step (time-integration error only)
-    cons_dt = np.array([8.0e-3, 4.0e-3, 2.0e-3, 1.0e-3])
+    cons_dt = np.array([8.0e-3, 4.0e-3, 2.0e-3, 1.0e-3, 5.0e-4])
     drift = []
     for dt in cons_dt:
         res = bg.run(bg.Config(order=4, convection="skew", **{**base, "dt": float(dt), "sample_every": 1}))
@@ -143,6 +143,7 @@ def task_verification():
                       for s in ("euler", "ab2", "rk2", "rk3", "rk4")},
         "cons_drift": dict(zip([f"{d:g}" for d in cons_dt], drift)),
         "cons_drift_rate": float(np.log2(drift[0] / drift[1])),
+        "cons_drift_rate_last": float(np.log2(drift[-2] / drift[-1])),
         "cons_final": {key[8:]: float(out[key][-1]) for key in out if key.startswith("cons_ke_")},
         "cons_tfinal": {key[7:]: float(out[key][-1]) for key in out if key.startswith("cons_t_")},
         "forcing_ratio_mean": float(np.mean(out["forcing_measured"][1:-1] / out["forcing_theory"][1:-1])),
@@ -181,7 +182,8 @@ def dns_statistics(name, full=True):
     ux = dg.spectral_derivative(snaps)
     eps = float(nu * np.mean(ux**2))
     lam = urms / np.sqrt(np.mean(ux**2))
-    eta = (nu**3 / eps) ** 0.25
+    # dissipation scale from the dissipation of the discrete system, which is the rate that enters the budget
+    eta = (nu**3 / float(res.eps_visc[sel].mean())) ** 0.25
     # integral scale from the spectrum: L = (pi / u'^2) E_1D(0) ~ sum E(k)/k
     w = np.full(k.size, 2.0)
     w[0] = w[-1] = 1.0

@@ -219,13 +219,18 @@ def conv_skew(p, n, h, order):
 
 @njit
 def conv_div(p, n, h, order):
-    """Divergence form ``(1/2) d(u^2)/dx`` (conserves momentum only)."""
+    """Divergence form ``(1/2) d(u^2)/dx`` (conserves momentum but not energy)."""
     return 0.5 * ddx(p * p, n, h, order)
 
 
 @njit
 def conv_adv(p, n, h, order):
-    """Advective form ``u du/dx`` (conserves neither momentum nor energy)."""
+    """Advective form ``u du/dx``.
+
+    On a periodic grid the central stencils conserve momentum (the sum of
+    ``u_i (u_{i+m} - u_{i-m})`` telescopes) but not energy; the energy error
+    is -2 times that of the divergence form.
+    """
     return p[G : G + n] * ddx(p, n, h, order)
 
 

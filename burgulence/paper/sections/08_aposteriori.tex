@@ -18,7 +18,7 @@ forcing follow in Section~\ref{sec:sensitivity}.
 \caption{Baseline LES on $N=512$ points compared with the filtered DNS, averaged over $100\le t\le200$:
 ratio of resolved kinetic energies, pointwise error $e_u$, correlation $\rho$, spectral error $e_E$, SGS
 dissipation $\epssgs$ and resolved viscous dissipation $\epsnu$ as fractions of the energy injected into the resolved scales,
-skewness $S_3$ of the resolved velocity gradient (filtered DNS: \val{les.ref.skew}), and the
+skewness $\mathrm{Sk}$ of the resolved velocity gradient (filtered DNS: \val{les.ref.skew}), and the
 coefficient (mean and standard deviation in time for the dynamic models: $\Cs^2$, $\Cwl$ and the
 coefficient $C$ of \eqref{eq:mixed}).}
 \label{tab:les-baseline}
@@ -50,7 +50,8 @@ the LES grid; colour: LES.}
 
 Figure~\ref{fig:les-fields} compares the velocity at the end of the simulations with the filtered DNS.
 After $2\times10^6$ time steps every LES still follows the DNS in its large-scale features, including the
-positions of the shocks, as the synchronisation by a common force implies. The differences are at
+positions of the shocks, as expected of solutions that are driven by the same force from the same
+initial state and do not depend sensitively on perturbations. The differences are at
 small scales. Without a closure the solution carries oscillations at the scale of the grid whose
 amplitude is a sizeable fraction of the shock amplitudes; the correlation with the filtered DNS is
 $\rho=\val{les512_fd4rk4_none.corr}$ for the fourth-order and \val{les512_fd2ab2_none.corr} for the

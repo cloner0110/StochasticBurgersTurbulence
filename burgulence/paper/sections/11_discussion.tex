@@ -7,8 +7,8 @@
 The three parts of this study lead to the same conclusion. \emph{A priori}, the transfer of energy to
 the subgrid scales is confined to the shocks: one per cent of the grid points carry
 $\val{ap.box.diss1}\,\%$ of it, the transfer is one-signed there, and the stress of a filtered shock
-has exactly the Smagorinsky form, with a coefficient that follows from the geometry of a ramp
-(Section~\ref{sec:apriori}). \emph{A posteriori}, the closures divide into those that dissipate enough
+scales as the Smagorinsky stress, with the squares of the filter width and of the gradient, and with
+a coefficient that follows from the geometry of a ramp (Section~\ref{sec:apriori}). \emph{A posteriori}, the closures divide into those that dissipate enough
 at the shocks and those that do not, and little else distinguishes them: the dynamic Smagorinsky,
 Wong--Lilly and mixed models, whose formulations differ considerably, give nearly the same solution,
 and the Deardorff model joins them once its constant is raised
@@ -50,14 +50,19 @@ $\Cs^2a^3$, and therefore
   \label{eq:lilly-shock}
 \end{equation}
 for any filter width, if the gradient is evaluated exactly. With the filter width equal to the grid
-spacing the value depends on how the gradient is approximated, and it rises to $0.41$ for
-fourth-order and $0.47$ for second-order differences; in the filtered DNS, where expansions and
-smooth regions contribute as well, the dissipation-matched values are
-$\val{ap.box_fd4.512.csdiss}$ and $\val{ap.box_fd2.512.csdiss}$. The dynamic procedure settles at
+spacing a difference formula underestimates the gradient across the cell that contains the shock,
+and the constant for which the model still dissipates $a^3/12$ rises to
+$\val{apstep.fd4_trap.csflux}$ for fourth-order and $\val{apstep.fd2_trap.csflux}$ for second-order
+differences; in the filtered DNS, where expansions and smooth regions contribute as well, the
+corresponding values are $\val{apstep.fd4_trap.dns.csflux}$ and $\val{apstep.fd2_trap.dns.csflux}$
+(Section~\ref{sec:apriori-coef}). The simulations agree with these estimates: with the fourth-order
+scheme the static model dissipates the share of the injection that crosses the cut-off in the DNS for
+$\Cs\approx\val{sens.cs.fluxmatch}$, and it performs best with $\Cs$ between $0.4$ and $0.6$, depending on the
+measure (Section~\ref{sec:constants}). The dynamic procedure settles somewhat lower, at
 $\Cs=\val{les512_fd6rk4_dsmag.cs}$ to $\val{les512_fd2rk4_dsmag.cs}$, depending on the order of
-the scheme, and the static model performs best with $\Cs$ between $0.4$ and $0.6$, depending on the
-measure (Section~\ref{sec:constants}). All of these values are about two to three times the
-three-dimensional one, which amounts to a factor of three to nine in the eddy viscosity. The same holds for the Deardorff model:
+the scheme. All of these values are between two and four times the three-dimensional one. In terms
+of the eddy viscosity, which varies as $\Cs^2$, the customary constant is too small by a factor of
+six at least. The same holds for the Deardorff model:
 its standard constants correspond to $\Cs=0.19$, and with $C_k=0.25$, which corresponds to
 $\Cs=0.39$, it performs like the dynamic models.
 
@@ -77,9 +82,11 @@ The dynamic procedure rests on the assumption that the same model, with the same
 describes the stresses at the grid-filter and at the test-filter level. In a turbulent cascade this is
 an assumption of scale similarity. At a shock it holds for a simpler reason: a discontinuity has no
 scale, and looks the same at both levels. The resolved stress $\mathcal L$ and the model term $M$ are
-then non-zero at the same few points and both proportional to the square of the jump, the Germano
-identity is satisfied point by point (Appendix~\ref{app:step}), and the coefficient is a pure number
-fixed by the difference stencil and the weights of the test filter.
+then non-zero at the same few points and both proportional to the square of the jump. The Germano
+identity is satisfied point by point for second-order differences with the trapezoidal filter, and
+with a residual of about ten per cent in the least-squares sense for the other discretisations
+(Appendix~\ref{app:step}), and the coefficient is a pure number fixed by the difference stencil and
+the weights of the test filter.
 
 The coefficient then acts back on the shock. A larger coefficient makes the shock wider, a wider
 shock returns a smaller coefficient, and the loop closes at the fixed point of
@@ -139,10 +146,13 @@ are seldom reported.
 \subsection{Pointwise comparison}
 \label{sec:disc-pointwise}
 
-Solutions of the randomly forced Burgers equation are slaved to the realisation of the force, and the
-simulations confirm this for the LES as well as for the DNS (Section~\ref{sec:seeds}). Driving the LES
-with the force of the DNS, restricted to the wavenumbers of the coarse grid, turns the comparison into
-a deterministic one. The gain in precision is large. The resolved energy of the dynamic models
+Perturbations of a solution of the randomly forced Burgers equation decay, and all solutions that
+are driven by one realisation of the force approach each other. The simulations confirm this for the
+LES as well as for the DNS, although the approach takes several hundred time units when the solutions
+differ at the largest scales (Section~\ref{sec:seeds}). An LES that is driven by the force of the
+DNS, restricted to the wavenumbers of the coarse grid, and started from the same state therefore
+stays as close to the filtered DNS as its closure and its discretisation permit, and the comparison
+becomes a deterministic one. The gain in precision is large. The resolved energy of the dynamic models
 differs from the reference by $\val{sens.dynke.maxdev}\,\%$ at most, whereas the mean energy over the statistics window
 varies by $\val{dnsseeds.kecv}\,\%$ from one realisation of the force to another
 (Section~\ref{sec:dns-flow}); differences of this size between closures could not be established from
