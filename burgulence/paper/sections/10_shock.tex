@@ -132,10 +132,7 @@ are $6$ to $23\,\%$ larger (Section~\ref{sec:wave-train}).
 The coefficients of the turbulent LES are close to these values: in the $\val{shockcmp.les.n}$
 configurations of Table~\ref{tab:shock} they differ from the fixed points by between
 $\val{shockcmp.les.widemin}$ and $\val{shockcmp.les.widemax}\,\%$ with the wide stencil and by
-$\val{shockcmp.les.compactmax}\,\%$ with the compact stencil. The dynamic coefficient in the LES of Burgers
-turbulence, $\Cs^2\approx0.16$ for the baseline, is thus the coefficient that the procedure assigns to
-an under-resolved shock, determined by the difference stencil and the test filter, and not a property
-of an inertial range; shocks dominate the averages in \eqref{eq:dyn} because $\mathcal L M$ and $M^2$
+$\val{shockcmp.les.compactmax}\,\%$ with the compact stencil. Shocks dominate the averages in \eqref{eq:dyn} because $\mathcal L M$ and $M^2$
 scale with the fourth power of the velocity jump over a few grid spacings.
 
 \subsection{Moving shocks, wave trains and the stencil of the SGS term}

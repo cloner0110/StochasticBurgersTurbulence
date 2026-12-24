@@ -64,11 +64,9 @@ steps agrees with \eqref{eq:forcing} (Figure~\ref{fig:verif-forcing}a): the rati
 forced wavenumbers, is $\val{ver.forcing.mean}$ with a mode-to-mode scatter of $\val{ver.forcing.std}$,
 the expected sampling error. The force generated on $512$ points coincides with the force generated on
 $8192$ points and truncated to the wavenumbers of the coarse grid to within $\val{ver.forcing.trunc}$
-in relative terms (Figure~\ref{fig:verif-forcing}b). The test suite also verifies that the compact
-gradient and divergence are exact negative transposes of each other, that the energy removed by every
-closure equals the recorded SGS dissipation to round-off, that the Deardorff model changes the sum of
-resolved and subgrid energy only through the molecular and modelled dissipation, and that the dynamic
-coefficients agree with an independent implementation.
+in relative terms (Figure~\ref{fig:verif-forcing}b). The test suite also verifies the adjointness of
+the compact gradient and divergence, the energy bookkeeping of every closure to round-off, and the
+dynamic coefficients against an independent implementation.
 
 \begin{figure}[t]
 \centering

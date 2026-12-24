@@ -4,17 +4,18 @@
 \paragraph{Burgers turbulence.}
 The Cole--Hopf transformation maps the unforced equation onto the heat equation
 \citep{Hopf1950,Cole1951}; for $\nu\to0$ the solution consists of ramps separated by shocks
-\citep{Frisch2001,Bec2007}. \citet{Chekhlov1995a} drove the equation with a white-in-time force with a $k^{-1}$
+\citep{Frisch2001,Bec2007}. \citet{Chekhlov1995a,Chekhlov1995b} drove the equation with a white-in-time force with a $k^{-1}$
 spectrum and found $E(k)\propto k^{-5/3}$ together with ``biscaling'' of the structure functions,
 $S_p(r)=\avg{|u(x+r)-u(x)|^p}\propto r^{p/3}$ for $p\le3$ and $S_p\propto r$ for $p>3$.
 \citet{Hayot1996,Hayot1997} varied the exponent $\beta$ of the noise variance,
-$\avg{|\hat\eta(k)|^2}\propto|k|^{\beta}$: for $-1<\beta<0$ the low-order exponents remain
+$\avg{|\hat\eta(k)|^2}\propto|k|^{\beta}$ \citep[see also][]{Medina1989}: for $-1<\beta<0$ the low-order exponents remain
 $\zeta_p=-p\beta/3$, the high orders are dominated by shocks, and $E(k)\sim k^{-1+2\beta/3}$
 \citep{Hayot2000}. \citet{Mitra2005} showed that apparent multiscaling at intermediate orders is an
 artefact of slow cross-overs, so that bifractal scaling, $\zeta_p=\min(-p\beta/3,1)$, is likely. The
 exponent $\beta=-3/4$ of \citet{Basu2009} and of this work gives $E\propto k^{-3/2}$ and a cross-over
 at $p=4$. The probability density function (PDF) of the velocity gradient has an algebraic left tail
-caused by nascent shocks, for which \citet{E1999,E2000b} argued for the exponent $-7/2$. Two exact
+caused by nascent shocks; its exponent was long debated \citep{Polyakov1995,E1997,Gotoh1998}, and
+\citet{E1999,E2000b} argued for $-7/2$. Two exact
 results matter here. For a force that is periodic in space and white in time, almost every realisation
 has a unique solution that attracts all others driven by the same force \citep{E2000a}; this ``one
 force, one solution'' principle is what makes pointwise comparisons meaningful
@@ -35,25 +36,27 @@ backscatter \citep{Piomelli1991}. The closure cannot be separated from the numer
 truncation error of low-order schemes can exceed the SGS force over much of the resolved range
 \citep{Ghosal1996}, aliasing errors and the form of the nonlinear term matter
 \citep{Kravchenko1997,Chow2003}, and the discretisation of the SGS term changes a Smagorinsky LES
-markedly \citep{Vire2009}. The three-point trapezoidal test filter, commonly used with an assumed width
+markedly \citep[see also \citealp{Mehta2019}]{Vire2009}. The three-point trapezoidal test filter, commonly used with an assumed width
 ratio of two, has by its second moment a width of $\sqrt6$ grid spacings and the Simpson filter a
 width of two \citep{Lund1997}, and dynamic models are sensitive to this ratio \citep{Najjar1996}.
-Non-dissipative schemes are preferred for LES because numerical dissipation competes with the model
-\citep{Mittal1997}. Fully conservative finite differences of higher order are due to
+Non-dissipative schemes are preferred for LES because numerical dissipation competes with the model \citep{Mittal1997,Garnier1999}. Fully conservative finite differences of higher order are due to
 \citet{Morinishi1998}; for the Burgers equation the energy-conserving form weights the divergence and
 advective forms by $2/3$ and $1/3$ \citep{Zabusky1965,Fornberg1973}. Implicit LES instead lets the
 truncation error of a dissipative scheme, such as a weighted essentially non-oscillatory (WENO) scheme
-\citep{Jiang1996}, act as the closure \citep{Boris1992,Grinstein2007}.
+\citep{Jiang1996}, act as the closure \citep{Boris1992,Grinstein2007}, as analysed for Burgers
+turbulence by \citet{SolanFustero2021}.
 
 \paragraph{The Burgers equation as a test bed.}
 After \citet{Love1980} and \citet{Basu2009}, optimal LES \citep{Das2002}, the filter shape
 \citep{DeStefano2002} and implicit modelling by deconvolution \citep{Adams2004} were studied on this
-equation, further closures were tested \citep{LaBryer2015,Bayona2018,Dolaptchiev2013a}, and explicit
-and implicit closures were compared \citep{Li2016,Maulik2018}. The forced Burgers equation has also
+equation, further closures were tested
+\citep{LaBryer2015,Bayona2018,Dolaptchiev2013a,Dolaptchiev2013b,Ross2023,ZhaoYin2024,Sun2025}, and
+explicit and implicit closures were compared \citep{Li2016,Heinz2016,Maulik2018}. The forced Burgers equation has also
 become a standard first test of data-driven closures \citep{Duraisamy2019,Sanderse2024}.
 \citet{BarSinai2019} learned discretisations that remain accurate on coarse grids; \citet{Subel2021}
 obtained stable LES from neural-network closures and attributed the instability of naively trained
-models to the localisation of the SGS term around shocks; \citet{Melchers2023} found that fitting the
+models to the localisation of the SGS term around shocks; \citet{Alcala2021} learned the distribution of the
+subgrid flux with a generative model; \citet{Melchers2023} found that fitting the
 closure term alone works poorly, and \citet{Shankar2023} and \citet{vanGastelen2024} embedded known
 closures and discrete energy conservation in the learned models. In several of these studies the
 dynamic Smagorinsky model is the baseline \citep{Subel2021,TabeJamaat2022}, which is one motivation

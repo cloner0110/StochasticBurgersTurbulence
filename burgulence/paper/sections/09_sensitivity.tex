@@ -70,9 +70,8 @@ SGS share of the dissipation rises from $\val{les512_fd4rk4_dsmag.sgsfrac}$ to
 $\val{les512_fd4rk4_dsmag_stag.sgsfrac}\,\%$ of the injection, above the flux of
 $\val{dnsflux.512.fluxfrac}\,\%$ in the DNS, and the variance of the resolved gradient falls from
 $\val{les512_fd4rk4_dsmag.gradvar}$ to $\val{les512_fd4rk4_dsmag_stag.gradvar}$ times that of the
-filtered DNS. An eddy viscosity applied with the wide stencil does not act on the shortest waves of
-the grid, which are the ones the convective scheme generates at a shock; the compact stencil damps
-them most.
+filtered DNS. The wide stencil does not act on the shortest waves of the grid
+(Section~\ref{sec:wave-train}).
 
 The dynamic Smagorinsky coefficient is lower with the compact stencil, by about the same amount as in
 the single-shock problem (Table~\ref{tab:shock}), and steadier: its standard deviation in time falls
@@ -109,16 +108,13 @@ share of the dissipation falls to about one half. The mixed model suffers most, 
 amount $c_g/2$ by which its coefficient is lower is then a larger part of the whole (its coefficient
 drops to $\val{sens.filter.dgrad_simp.coef}$ of the baseline value with the Simpson filter).
 Consistency of the nominal filter width is therefore no advantage here: the customary inconsistent
-choice performs best because it produces the largest eddy viscosity, and the sensitivity known from
-three-dimensional studies \citep{Najjar1996,Lund1997} has a single cause, the value
-that each filter assigns to a discontinuity.
+choice performs best because it produces the largest eddy viscosity.
 
 In the Fourier solver the trapezoidal filter also gives a larger coefficient than the spectral cut-off
 test filter, but there it is the worse choice: the pointwise and spectral errors rise and the resolved
 energy falls from $\val{les512_specrk4_dsmag.keratio}$ to $\val{les512_specrk4_dsmag_trap.keratio}$ of
 the reference. The Fourier discretisation of the SGS term acts fully on the highest wavenumbers, as
-the compact stencil does, and needs less eddy viscosity: which test filter performs best depends on
-how the rest of the equation is discretised, of which the dynamic procedure has no knowledge.
+the compact stencil does, and needs less eddy viscosity.
 
 \subsection{Form of the convective term}
 \label{sec:form-results}
@@ -142,7 +138,7 @@ $\val{sens.div.dsmag.umax}$ where $\urms=\val{dns_fd4.urms}$ in the DNS, and tak
 units to return; a second, milder episode falls into the statistics window, over which
 $e_u=\val{les512_fd4rk4_dsmag_div.err}$.
 
-The way in which the closure fails is instructive. A convective term that does not conserve energy
+A convective term that does not conserve energy
 produces steep \emph{positive} jumps of the velocity at the smallest resolved scales, which an
 admissible solution does not contain. In the Germano identity $\mathcal L$, a
 filtered variance, is never negative, whereas $M$ changes sign with the velocity gradient, so that
@@ -185,10 +181,8 @@ $\val{les512_fd4rk4_smag_cs060.err}$ at $\Cs=0.6$, and the spectral error is sma
 there a coefficient $\val{sens.cs.050.coefratio}$ times that of the dynamic model gives a pointwise
 error $\val{sens.cs.050.gainerr}\,\%$ and a spectral error $\val{sens.cs.050.gainspec}\,\%$ below its
 values. Only the resolved energy is best at $\Cs=0.4$; at $0.6$ it is
-$\val{les512_fd4rk4_smag_cs060.kedef}\,\%$ too low. With the wide stencil the simulation thus benefits
-from more dissipation than the dynamic procedure provides: the fixed point follows from the
-geometry of the discrete shock, not from an optimisation, and lies at the lower edge of the range of
-good values. The energy budget points the same way: the SGS dissipation of the static model rises
+$\val{les512_fd4rk4_smag_cs060.kedef}\,\%$ too low. The fixed point follows from the geometry of the discrete shock, not from an
+optimisation, and lies at the lower edge of the range of good values. The energy budget points the same way: the SGS dissipation of the static model rises
 from $\val{sens.cs.fluxmatchlosgs}\,\%$ of the injection at $\Cs=\val{sens.cs.fluxmatchlo}$ to
 $\val{sens.cs.fluxmatchhisgs}\,\%$ at $\Cs=\val{sens.cs.fluxmatchhi}$ and equals the share that crosses
 the cut-off in the DNS for $\Cs\approx\val{sens.cs.fluxmatch}$, the flux-matched constant
@@ -279,9 +273,8 @@ $\val{les512_weno5_none.gradvar}$ and $\val{les64_weno5_none.gradvar}$ of that o
 all resolutions, and the spectral error remains between $\val{les64_weno5_none.spec}$ and
 $\val{les512_weno5_none.spec}$: at half the cut-off wavenumber the spectrum on $512$ points has
 $\val{les512_weno5_none.spec.rhalf}$ of the energy of the DNS. The scheme treats the rough field
-between the shocks as noise, whereas in a flow that is forced at all scales that field is part of the
-solution; the pointwise error, which is dominated by the
-shocks, does not register its loss on the coarse grids.
+between the shocks as noise, a loss that the pointwise error, dominated by the shocks, does not
+register on the coarse grids.
 
 \paragraph{Energy budget and coefficients.} For $N\le512$ the dynamic Smagorinsky model supplies
 $\val{sweep.64.dsmag.sgsoverflux}$ to $\val{sweep.512.dsmag.sgsoverflux}$ of the flux through the
@@ -367,9 +360,8 @@ $\val{sync.dns.efold}$ time units, to $\val{sync.dns.finalf}\,\urms$ at $t=200$.
 dynamic Smagorinsky model follows the same history ($\val{sync.les_dsmag.finalf}\,\urms$ at $t=200$),
 and without a closure the approach is slower ($\val{sync.les_none.finalf}\,\urms$). The pointwise
 comparisons of this paper therefore rest on the common initial condition as well as on the common force. But a perturbation of the size of the solution itself decays, whereas in a chaotic
-system a perturbation of any size would grow to that level: the error of an LES that starts from the
-state of the DNS measures what the closure and the discretisation do, and not the divergence of
-trajectories.
+system any perturbation would grow to that level: the error of an LES measures what the closure and
+the discretisation do, not the divergence of trajectories.
 
 \subsection{Forcing exponent}
 \label{sec:beta}
@@ -403,18 +395,15 @@ and the increase for the steep spectra comes from the upper half of the resolved
 $\val{les512_fd4rk4_dsmag_b150.spechigh}$ for $\beta=-3/2$, with $\val{les512_fd4rk4_dsmag.speclow}$
 and $\val{les512_fd4rk4_dsmag_b150.speclow}$ in the lower half); at the cut-off the spectrum of the LES
 is $\val{les512_fd4rk4_dsmag.spec.rkc}$ and $\val{les512_fd4rk4_dsmag_b150.spec.rkc}$ times that of the
-DNS. A plausible reading is that a force which acts at all scales supplies part of the energy at
-these wavenumbers directly, whereas for $\beta=-3/2$ the spectrum near the cut-off is that of the
-shocks as the scheme and the closure shape them.
+DNS.
 
 As $\beta$ decreases, the Smagorinsky coefficient and the ratio $\theta$ of the Wong--Lilly model rise
 towards the values of the single-shock problem with the same discretisation,
 $\val{ss.dsmag_fd4_trap.coef}$ and $\val{ss.dwl_fd4_trap.theta}$ (Table~\ref{tab:shock}). The numerator
 of the dynamic procedure shows why: the negative contribution of the expansions to
 $\avg{\mathcal LM}$ amounts to $\val{les512_fd4rk4_dsmag_b050.lmneg}\,\%$ of that of the compressions
-for $\beta=-1/2$ but to $\val{les512_fd4rk4_dsmag_b150.lmneg}\,\%$ for $\beta=-3/2$. The force at small
-scales maintains a rough velocity field between the shocks, with gradients of both signs at the scale
-of the grid, which lowers the coefficients of the turbulent simulations below those of a single shock;
+for $\beta=-1/2$ but to $\val{les512_fd4rk4_dsmag_b150.lmneg}\,\%$ for $\beta=-3/2$. The rough field that the
+small-scale force maintains between the shocks lowers the coefficients below those of a single shock;
 for $\beta=-3/2$ the flow consists of separate shocks on smooth ramps, and the analysis of
 Section~\ref{sec:shock} applies almost exactly.
 
@@ -450,9 +439,7 @@ come next: the order of the convective scheme, the stencil of the SGS term and t
 of which is a property of a closure. The smallest effects are those of the choice among the dynamic
 closures, which are comparable with the half-range between realisations of the force, although for a
 given realisation the dynamic Smagorinsky model has the smaller pointwise error in every case; only
-the spectral error of the dynamic Wong--Lilly model stands out. The time integrator has no measurable
-effect, and a convective term that does not conserve energy makes the simulation fail, with or without
-a closure. A ranking obtained with one scheme, one stencil and one test filter need not hold with
+the spectral error of the dynamic Wong--Lilly model stands out. A ranking obtained with one scheme, one stencil and one test filter need not hold with
 another (Table~\ref{tab:numerics}): with FC2 the dynamic Wong--Lilly model has the smallest pointwise
 error of all closures, with FC4, FC6 and the Fourier method the dynamic Smagorinsky model; and the
 smallest spectral error is that of the dynamic Smagorinsky model with the wide stencil but that of the

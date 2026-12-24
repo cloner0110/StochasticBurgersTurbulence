@@ -166,10 +166,14 @@ at 300 dpi. If the page layout is changed, change `WIDTH` with it.
 The manuscript compiles with pdfLaTeX and BibTeX (`latexmk -pdf main.tex`). It
 is set compactly (A4, 10 pt, 18 mm margins, reference list in two columns) and
 has 29 pages with 26 figures and 14 tables; the layout is set in the preamble
-of `paper/main.tex`, the text is in `paper/sections`. A source upload to arXiv
-needs `paper/main.tex`, `paper/main.bbl` (kept in the repository for this
-purpose), and the directories `paper/sections`, `paper/generated` and
-`paper/figures` (the PDF files).
+of `paper/main.tex`, the text is in `paper/sections`. The reference list is
+numbered in the order of citation, with author initials
+(`paper/unsrtnat-initials.bst`, a copy of natbib's `unsrtnat.bst` with that
+one change) and abbreviated journal names; `paper/refs.bib` holds more entries
+than the text cites. A source upload to arXiv needs `paper/main.tex`,
+`paper/main.bbl` (kept in the repository for this purpose), and the
+directories `paper/sections`, `paper/generated` and `paper/figures` (the PDF
+files).
 
 ## Tests
 

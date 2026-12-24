@@ -1,4 +1,4 @@
-\begin{thebibliography}{90}
+\begin{thebibliography}{104}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -9,16 +9,14 @@
 J.~Smagorinsky.
 \newblock General circulation experiments with the primitive equations: {I}.
   {T}he basic experiment.
-\newblock \emph{Monthly Weather Review}, 91\penalty0 (3):\penalty0 99--164,
-  1963.
+\newblock \emph{Mon. Weather Rev.}, 91\penalty0 (3):\penalty0 99--164, 1963.
 \newblock \doi{10.1175/1520-0493(1963)091<0099:GCEWTP>2.3.CO;2}.
 
 \bibitem[Deardorff(1970)]{Deardorff1970}
 J.~W. Deardorff.
 \newblock A numerical study of three-dimensional turbulent channel flow at
   large {R}eynolds numbers.
-\newblock \emph{Journal of Fluid Mechanics}, 41\penalty0 (2):\penalty0
-  453--480, 1970.
+\newblock \emph{J. Fluid Mech.}, 41\penalty0 (2):\penalty0 453--480, 1970.
 \newblock \doi{10.1017/S0022112070000691}.
 
 \bibitem[Sagaut(2006)]{Sagaut2006}
@@ -47,10 +45,11 @@ J.~M. Burgers.
 \newblock \emph{Adv. Appl. Mech.}, 1:\penalty0 171--199, 1948.
 \newblock \doi{10.1016/S0065-2156(08)70100-5}.
 
-\bibitem[Chekhlov and Yakhot(1995)]{Chekhlov1995a}
+\bibitem[Chekhlov and Yakhot(1995{\natexlab{a}})]{Chekhlov1995a}
 A.~Chekhlov and V.~Yakhot.
 \newblock {K}olmogorov turbulence in a random-force-driven {B}urgers equation.
-\newblock \emph{Phys. Rev. E}, 51\penalty0 (4):\penalty0 R2739--R2742, 1995.
+\newblock \emph{Phys. Rev. E}, 51\penalty0 (4):\penalty0 R2739--R2742,
+  1995{\natexlab{a}}.
 \newblock \doi{10.1103/PhysRevE.51.R2739}.
 
 \bibitem[Hayot and Jayaprakash(1996)]{Hayot1996}
@@ -71,8 +70,7 @@ U.~Frisch and J.~Bec.
 \bibitem[Love(1980)]{Love1980}
 M.~D. Love.
 \newblock Subgrid modelling studies with {B}urgers' equation.
-\newblock \emph{Journal of Fluid Mechanics}, 100\penalty0 (1):\penalty0
-  87--110, 1980.
+\newblock \emph{J. Fluid Mech.}, 100\penalty0 (1):\penalty0 87--110, 1980.
 \newblock \doi{10.1017/S0022112080001024}.
 
 \bibitem[Basu(2009)]{Basu2009}
@@ -83,7 +81,7 @@ S.~Basu.
 \newblock \doi{10.1080/14685240902852719}.
 
 \bibitem[E et~al.(2000)E, Khanin, Mazel, and Sinai]{E2000a}
-Weinan E, K.~Khanin, A.~Mazel, and Ya. Sinai.
+W.~E, K.~Khanin, A.~Mazel, and Y.~Sinai.
 \newblock Invariant measures for {B}urgers equation with stochastic forcing.
 \newblock \emph{Ann. Math.}, 151\penalty0 (3):\penalty0 877--960, 2000.
 \newblock \doi{10.2307/121126}.
@@ -113,12 +111,27 @@ J.~Bec and K.~Khanin.
 \newblock \emph{Phys. Rep.}, 447\penalty0 (1--2):\penalty0 1--66, 2007.
 \newblock \doi{10.1016/j.physrep.2007.04.002}.
 
+\bibitem[Chekhlov and Yakhot(1995{\natexlab{b}})]{Chekhlov1995b}
+A.~Chekhlov and V.~Yakhot.
+\newblock {K}olmogorov turbulence in a random-force-driven {B}urgers equation:
+  Anomalous scaling and probability density functions.
+\newblock \emph{Phys. Rev. E}, 52\penalty0 (5):\penalty0 5681--5684,
+  1995{\natexlab{b}}.
+\newblock \doi{10.1103/PhysRevE.52.5681}.
+
 \bibitem[Hayot and Jayaprakash(1997{\natexlab{a}})]{Hayot1997}
 F.~Hayot and C.~Jayaprakash.
 \newblock From scaling to multiscaling in the stochastic {B}urgers equation.
 \newblock \emph{Phys. Rev. E}, 56\penalty0 (4):\penalty0 4259--4262,
   1997{\natexlab{a}}.
 \newblock \doi{10.1103/PhysRevE.56.4259}.
+
+\bibitem[Medina et~al.(1989)Medina, Hwa, Kardar, and Zhang]{Medina1989}
+E.~Medina, T.~Hwa, M.~Kardar, and Y.-C. Zhang.
+\newblock {B}urgers equation with correlated noise: Renormalization-group
+  analysis and applications to directed polymers and interface growth.
+\newblock \emph{Phys. Rev. A}, 39\penalty0 (6):\penalty0 3053--3075, 1989.
+\newblock \doi{10.1103/PhysRevA.39.3053}.
 
 \bibitem[Hayot and Jayaprakash(2000)]{Hayot2000}
 F.~Hayot and C.~Jayaprakash.
@@ -135,15 +148,34 @@ D.~Mitra, J.~Bec, R.~Pandit, and U.~Frisch.
 \newblock \emph{Phys. Rev. Lett.}, 94\penalty0 (19):\penalty0 194501, 2005.
 \newblock \doi{10.1103/PhysRevLett.94.194501}.
 
+\bibitem[Polyakov(1995)]{Polyakov1995}
+A.~M. Polyakov.
+\newblock Turbulence without pressure.
+\newblock \emph{Phys. Rev. E}, 52\penalty0 (6):\penalty0 6183--6188, 1995.
+\newblock \doi{10.1103/PhysRevE.52.6183}.
+
+\bibitem[E et~al.(1997)E, Khanin, Mazel, and Sinai]{E1997}
+W.~E, K.~Khanin, A.~Mazel, and Y.~Sinai.
+\newblock Probability distribution functions for the random forced {B}urgers
+  equation.
+\newblock \emph{Phys. Rev. Lett.}, 78\penalty0 (10):\penalty0 1904--1907, 1997.
+\newblock \doi{10.1103/PhysRevLett.78.1904}.
+
+\bibitem[Gotoh and Kraichnan(1998)]{Gotoh1998}
+T.~Gotoh and R.~H. Kraichnan.
+\newblock Steady-state {B}urgers turbulence with large-scale forcing.
+\newblock \emph{Phys. Fluids}, 10\penalty0 (11):\penalty0 2859--2866, 1998.
+\newblock \doi{10.1063/1.869807}.
+
 \bibitem[E and {Vanden Eijnden}(1999)]{E1999}
-Weinan E and E.~{Vanden Eijnden}.
+W.~E and E.~{Vanden Eijnden}.
 \newblock Asymptotic theory for the probability density functions in {B}urgers
   turbulence.
 \newblock \emph{Phys. Rev. Lett.}, 83\penalty0 (13):\penalty0 2572--2575, 1999.
 \newblock \doi{10.1103/PhysRevLett.83.2572}.
 
 \bibitem[E and {Vanden Eijnden}(2000)]{E2000b}
-Weinan E and E.~{Vanden Eijnden}.
+W.~E and E.~{Vanden Eijnden}.
 \newblock Statistical theory for the stochastic {B}urgers equation in the
   inviscid limit.
 \newblock \emph{Commun. Pure Appl. Math.}, 53\penalty0 (7):\penalty0 852--901,
@@ -173,13 +205,13 @@ F.~Hayot and C.~Jayaprakash.
 \bibitem[Meneveau and Katz(2000)]{Meneveau2000}
 C.~Meneveau and J.~Katz.
 \newblock Scale-invariance and turbulence models for large-eddy simulation.
-\newblock \emph{Annual Review of Fluid Mechanics}, 32:\penalty0 1--32, 2000.
+\newblock \emph{Annu. Rev. Fluid Mech.}, 32:\penalty0 1--32, 2000.
 \newblock \doi{10.1146/annurev.fluid.32.1.1}.
 
 \bibitem[Moser et~al.(2021)Moser, Haering, and Yalla]{Moser2021}
 R.~D. Moser, S.~W. Haering, and G.~R. Yalla.
 \newblock Statistical properties of subgrid-scale turbulence models.
-\newblock \emph{Annual Review of Fluid Mechanics}, 53:\penalty0 255--286, 2021.
+\newblock \emph{Annu. Rev. Fluid Mech.}, 53:\penalty0 255--286, 2021.
 \newblock \doi{10.1146/annurev-fluid-060420-023735}.
 
 \bibitem[Lilly(1967)]{Lilly1967}
@@ -195,29 +227,27 @@ D.~K. Lilly.
 J.~W. Deardorff.
 \newblock Stratocumulus-capped mixed layers derived from a three-dimensional
   model.
-\newblock \emph{Boundary-Layer Meteorology}, 18:\penalty0 495--527, 1980.
+\newblock \emph{Bound.-Layer Meteorol.}, 18:\penalty0 495--527, 1980.
 \newblock \doi{10.1007/BF00119502}.
 
 \bibitem[Moeng(1984)]{Moeng1984}
 C.-H. Moeng.
 \newblock A large-eddy-simulation model for the study of planetary
   boundary-layer turbulence.
-\newblock \emph{Journal of the Atmospheric Sciences}, 41\penalty0
-  (13):\penalty0 2052--2062, 1984.
+\newblock \emph{J. Atmos. Sci.}, 41\penalty0 (13):\penalty0 2052--2062, 1984.
 \newblock \doi{10.1175/1520-0469(1984)041<2052:ALESMF>2.0.CO;2}.
 
 \bibitem[Leonard(1975)]{Leonard1975}
 A.~Leonard.
 \newblock Energy cascade in large-eddy simulations of turbulent fluid flows.
-\newblock \emph{Advances in Geophysics}, 18A:\penalty0 237--248, 1975.
+\newblock \emph{Adv. Geophys.}, 18A:\penalty0 237--248, 1975.
 \newblock \doi{10.1016/S0065-2687(08)60464-1}.
 
 \bibitem[Clark et~al.(1979)Clark, Ferziger, and Reynolds]{Clark1979}
 R.~A. Clark, J.~H. Ferziger, and W.~C. Reynolds.
 \newblock Evaluation of subgrid-scale models using an accurately simulated
   turbulent flow.
-\newblock \emph{Journal of Fluid Mechanics}, 91\penalty0 (1):\penalty0 1--16,
-  1979.
+\newblock \emph{J. Fluid Mech.}, 91\penalty0 (1):\penalty0 1--16, 1979.
 \newblock \doi{10.1017/S002211207900001X}.
 
 \bibitem[Bardina et~al.(1980)Bardina, Ferziger, and Reynolds]{Bardina1980}
@@ -232,76 +262,76 @@ J.~Bardina, J.~H. Ferziger, and W.~C. Reynolds.
 Y.~Zang, R.~L. Street, and J.~R. Koseff.
 \newblock A dynamic mixed subgrid-scale model and its application to turbulent
   recirculating flows.
-\newblock \emph{Physics of Fluids A}, 5\penalty0 (12):\penalty0 3186--3196,
-  1993.
+\newblock \emph{Phys. Fluids A}, 5\penalty0 (12):\penalty0 3186--3196, 1993.
 \newblock \doi{10.1063/1.858675}.
 
 \bibitem[Germano et~al.(1991)Germano, Piomelli, Moin, and Cabot]{Germano1991}
 M.~Germano, U.~Piomelli, P.~Moin, and W.~H. Cabot.
 \newblock A dynamic subgrid-scale eddy viscosity model.
-\newblock \emph{Physics of Fluids A}, 3\penalty0 (7):\penalty0 1760--1765,
-  1991.
+\newblock \emph{Phys. Fluids A}, 3\penalty0 (7):\penalty0 1760--1765, 1991.
 \newblock \doi{10.1063/1.857955}.
 
 \bibitem[Lilly(1992)]{Lilly1992}
 D.~K. Lilly.
 \newblock A proposed modification of the {G}ermano subgrid-scale closure
   method.
-\newblock \emph{Physics of Fluids A}, 4\penalty0 (3):\penalty0 633--635, 1992.
+\newblock \emph{Phys. Fluids A}, 4\penalty0 (3):\penalty0 633--635, 1992.
 \newblock \doi{10.1063/1.858280}.
 
 \bibitem[Vreman et~al.(1996)Vreman, Geurts, and Kuerten]{Vreman1996Clark}
 B.~Vreman, B.~Geurts, and H.~Kuerten.
 \newblock Large-eddy simulation of the temporal mixing layer using the {C}lark
   model.
-\newblock \emph{Theoretical and Computational Fluid Dynamics}, 8:\penalty0
-  309--324, 1996.
+\newblock \emph{Theor. Comput. Fluid Dyn.}, 8:\penalty0 309--324, 1996.
 \newblock \doi{10.1007/BF00639698}.
 
 \bibitem[Wong and Lilly(1994)]{Wong1994}
 V.~C. Wong and D.~K. Lilly.
 \newblock A comparison of two dynamic subgrid closure methods for turbulent
   thermal convection.
-\newblock \emph{Physics of Fluids}, 6\penalty0 (2):\penalty0 1016--1023, 1994.
+\newblock \emph{Phys. Fluids}, 6\penalty0 (2):\penalty0 1016--1023, 1994.
 \newblock \doi{10.1063/1.868335}.
 
 \bibitem[Piomelli et~al.(1991)Piomelli, Cabot, Moin, and Lee]{Piomelli1991}
 U.~Piomelli, W.~H. Cabot, P.~Moin, and S.~Lee.
 \newblock Subgrid-scale backscatter in turbulent and transitional flows.
-\newblock \emph{Physics of Fluids A}, 3\penalty0 (7):\penalty0 1766--1771,
-  1991.
+\newblock \emph{Phys. Fluids A}, 3\penalty0 (7):\penalty0 1766--1771, 1991.
 \newblock \doi{10.1063/1.857956}.
 
 \bibitem[Ghosal(1996)]{Ghosal1996}
 S.~Ghosal.
 \newblock An analysis of numerical errors in large-eddy simulations of
   turbulence.
-\newblock \emph{Journal of Computational Physics}, 125\penalty0 (1):\penalty0
-  187--206, 1996.
+\newblock \emph{J. Comput. Phys.}, 125\penalty0 (1):\penalty0 187--206, 1996.
 \newblock \doi{10.1006/jcph.1996.0088}.
 
 \bibitem[Kravchenko and Moin(1997)]{Kravchenko1997}
 A.~G. Kravchenko and P.~Moin.
 \newblock On the effect of numerical errors in large eddy simulations of
   turbulent flows.
-\newblock \emph{Journal of Computational Physics}, 131\penalty0 (2):\penalty0
-  310--322, 1997.
+\newblock \emph{J. Comput. Phys.}, 131\penalty0 (2):\penalty0 310--322, 1997.
 \newblock \doi{10.1006/jcph.1996.5597}.
 
 \bibitem[Chow and Moin(2003)]{Chow2003}
 F.~K. Chow and P.~Moin.
 \newblock A further study of numerical errors in large-eddy simulations.
-\newblock \emph{Journal of Computational Physics}, 184:\penalty0 366--380,
-  2003.
+\newblock \emph{J. Comput. Phys.}, 184:\penalty0 366--380, 2003.
 \newblock \doi{10.1016/S0021-9991(02)00020-7}.
 
 \bibitem[Vir{\'e} and Knaepen(2009)]{Vire2009}
 A.~Vir{\'e} and B.~Knaepen.
 \newblock On discretization errors and subgrid scale model implementations in
   large eddy simulations.
-\newblock \emph{Journal of Computational Physics}, 228\penalty0 (22):\penalty0
-  8203--8213, 2009.
+\newblock \emph{J. Comput. Phys.}, 228\penalty0 (22):\penalty0 8203--8213,
+  2009.
 \newblock \doi{10.1016/j.jcp.2008.12.024}.
+
+\bibitem[Mehta et~al.(2019)Mehta, Zhang, van Zuijlen, and Bijl]{Mehta2019}
+D.~Mehta, Y.~Zhang, A.~van Zuijlen, and H.~Bijl.
+\newblock Large eddy simulation with energy-conserving schemes and the
+  {S}magorinsky model: {A} note on accuracy and computational efficiency.
+\newblock \emph{Energies}, 12\penalty0 (1):\penalty0 129, 2019.
+\newblock \doi{10.3390/en12010129}.
 
 \bibitem[Lund(1997)]{Lund1997}
 T.~S. Lund.
@@ -313,53 +343,55 @@ T.~S. Lund.
 F.~M. Najjar and D.~K. Tafti.
 \newblock Study of discrete test filters and finite difference approximations
   for the dynamic subgrid-scale stress model.
-\newblock \emph{Physics of Fluids}, 8\penalty0 (4):\penalty0 1076--1088, 1996.
+\newblock \emph{Phys. Fluids}, 8\penalty0 (4):\penalty0 1076--1088, 1996.
 \newblock \doi{10.1063/1.868887}.
 
 \bibitem[Mittal and Moin(1997)]{Mittal1997}
 R.~Mittal and P.~Moin.
 \newblock Suitability of upwind-biased finite difference schemes for large-eddy
   simulation of turbulent flows.
-\newblock \emph{AIAA Journal}, 35\penalty0 (8):\penalty0 1415--1417, 1997.
+\newblock \emph{AIAA J.}, 35\penalty0 (8):\penalty0 1415--1417, 1997.
 \newblock \doi{10.2514/2.253}.
+
+\bibitem[Garnier et~al.(1999)Garnier, Mossi, Sagaut, Comte, and
+  Deville]{Garnier1999}
+E.~Garnier, M.~Mossi, P.~Sagaut, P.~Comte, and M.~Deville.
+\newblock On the use of shock-capturing schemes for large-eddy simulation.
+\newblock \emph{J. Comput. Phys.}, 153\penalty0 (2):\penalty0 273--311, 1999.
+\newblock \doi{10.1006/jcph.1999.6268}.
 
 \bibitem[Morinishi et~al.(1998)Morinishi, Lund, Vasilyev, and
   Moin]{Morinishi1998}
 Y.~Morinishi, T.~S. Lund, O.~V. Vasilyev, and P.~Moin.
 \newblock Fully conservative higher order finite difference schemes for
   incompressible flow.
-\newblock \emph{Journal of Computational Physics}, 143\penalty0 (1):\penalty0
-  90--124, 1998.
+\newblock \emph{J. Comput. Phys.}, 143\penalty0 (1):\penalty0 90--124, 1998.
 \newblock \doi{10.1006/jcph.1998.5962}.
 
 \bibitem[Zabusky and Kruskal(1965)]{Zabusky1965}
 N.~J. Zabusky and M.~D. Kruskal.
 \newblock Interaction of ``solitons'' in a collisionless plasma and the
   recurrence of initial states.
-\newblock \emph{Physical Review Letters}, 15\penalty0 (6):\penalty0 240--243,
-  1965.
+\newblock \emph{Phys. Rev. Lett.}, 15\penalty0 (6):\penalty0 240--243, 1965.
 \newblock \doi{10.1103/PhysRevLett.15.240}.
 
 \bibitem[Fornberg(1973)]{Fornberg1973}
 B.~Fornberg.
 \newblock On the instability of leap-frog and {C}rank--{N}icolson
   approximations of a nonlinear partial differential equation.
-\newblock \emph{Mathematics of Computation}, 27\penalty0 (121):\penalty0
-  45--57, 1973.
+\newblock \emph{Math. Comput.}, 27\penalty0 (121):\penalty0 45--57, 1973.
 \newblock \doi{10.1090/S0025-5718-1973-0395249-2}.
 
 \bibitem[Jiang and Shu(1996)]{Jiang1996}
 G.-S. Jiang and C.-W. Shu.
 \newblock Efficient implementation of weighted {ENO} schemes.
-\newblock \emph{Journal of Computational Physics}, 126\penalty0 (1):\penalty0
-  202--228, 1996.
+\newblock \emph{J. Comput. Phys.}, 126\penalty0 (1):\penalty0 202--228, 1996.
 \newblock \doi{10.1006/jcph.1996.0130}.
 
 \bibitem[Boris et~al.(1992)Boris, Grinstein, Oran, and Kolbe]{Boris1992}
 J.~P. Boris, F.~F. Grinstein, E.~S. Oran, and R.~L. Kolbe.
 \newblock New insights into large eddy simulation.
-\newblock \emph{Fluid Dynamics Research}, 10\penalty0 (4--6):\penalty0
-  199--228, 1992.
+\newblock \emph{Fluid Dyn. Res.}, 10\penalty0 (4--6):\penalty0 199--228, 1992.
 \newblock \doi{10.1016/0169-5983(92)90023-P}.
 
 \bibitem[Grinstein et~al.(2007)Grinstein, Margolin, and Rider]{Grinstein2007}
@@ -369,31 +401,39 @@ F.~F. Grinstein, L.~G. Margolin, and W.~J. Rider, editors.
 \newblock Cambridge University Press, Cambridge, 2007.
 \newblock \doi{10.1017/CBO9780511618604}.
 
+\bibitem[Sol{\'a}n-Fustero et~al.(2021)Sol{\'a}n-Fustero, Navas-Montilla,
+  Ferrer, Manzanero, and Garc{\'i}a-Navarro]{SolanFustero2021}
+P.~Sol{\'a}n-Fustero, A.~Navas-Montilla, E.~Ferrer, J.~Manzanero, and
+  P.~Garc{\'i}a-Navarro.
+\newblock Application of approximate dispersion-diffusion analyses to
+  under-resolved {B}urgers turbulence using high resolution {WENO} and {UWC}
+  schemes.
+\newblock \emph{J. Comput. Phys.}, 435:\penalty0 110246, 2021.
+\newblock \doi{10.1016/j.jcp.2021.110246}.
+
 \bibitem[Das and Moser(2002)]{Das2002}
-Arup Das and Robert~D. Moser.
+A.~Das and R.~D. Moser.
 \newblock Optimal large-eddy simulation of forced {B}urgers equation.
-\newblock \emph{Physics of Fluids}, 14\penalty0 (12):\penalty0 4344--4351,
-  2002.
+\newblock \emph{Phys. Fluids}, 14\penalty0 (12):\penalty0 4344--4351, 2002.
 \newblock \doi{10.1063/1.1516212}.
 
 \bibitem[De~Stefano and Vasilyev(2002)]{DeStefano2002}
 G.~De~Stefano and O.~V. Vasilyev.
 \newblock Sharp cutoff versus smooth filtering in large eddy simulation.
-\newblock \emph{Physics of Fluids}, 14\penalty0 (1):\penalty0 362--369, 2002.
+\newblock \emph{Phys. Fluids}, 14\penalty0 (1):\penalty0 362--369, 2002.
 \newblock \doi{10.1063/1.1421368}.
 
 \bibitem[Adams et~al.(2004)Adams, Hickel, and Franz]{Adams2004}
 N.~A. Adams, S.~Hickel, and S.~Franz.
 \newblock Implicit subgrid-scale modeling by adaptive deconvolution.
-\newblock \emph{Journal of Computational Physics}, 200\penalty0 (2):\penalty0
-  412--431, 2004.
+\newblock \emph{J. Comput. Phys.}, 200\penalty0 (2):\penalty0 412--431, 2004.
 \newblock \doi{10.1016/j.jcp.2004.04.010}.
 
 \bibitem[LaBryer et~al.(2015)LaBryer, Attar, and Vedula]{LaBryer2015}
 A.~LaBryer, P.~J. Attar, and P.~Vedula.
 \newblock A framework for large eddy simulation of {B}urgers turbulence based
   upon spatial and temporal statistical information.
-\newblock \emph{Physics of Fluids}, 27\penalty0 (3):\penalty0 035116, 2015.
+\newblock \emph{Phys. Fluids}, 27\penalty0 (3):\penalty0 035116, 2015.
 \newblock \doi{10.1063/1.4916132}.
 
 \bibitem[Bayona et~al.(2018)Bayona, Baiges, and Codina]{Bayona2018}
@@ -401,107 +441,146 @@ C.~Bayona, J.~Baiges, and R.~Codina.
 \newblock Variational multiscale approximation of the one-dimensional forced
   {B}urgers equation: {T}he role of orthogonal subgrid scales in turbulence
   modeling.
-\newblock \emph{International Journal for Numerical Methods in Fluids},
-  86\penalty0 (5):\penalty0 313--328, 2018.
+\newblock \emph{Int. J. Numer. Methods Fluids}, 86\penalty0 (5):\penalty0
+  313--328, 2018.
 \newblock \doi{10.1002/fld.4420}.
 
-\bibitem[Dolaptchiev et~al.(2013)Dolaptchiev, Achatz, and
+\bibitem[Dolaptchiev et~al.(2013{\natexlab{a}})Dolaptchiev, Achatz, and
   Timofeyev]{Dolaptchiev2013a}
 S.~I. Dolaptchiev, U.~Achatz, and I.~Timofeyev.
 \newblock Stochastic closure for local averages in the finite-difference
   discretization of the forced {B}urgers equation.
-\newblock \emph{Theoretical and Computational Fluid Dynamics}, 27\penalty0
-  (3--4):\penalty0 297--317, 2013.
+\newblock \emph{Theor. Comput. Fluid Dyn.}, 27\penalty0 (3--4):\penalty0
+  297--317, 2013{\natexlab{a}}.
 \newblock \doi{10.1007/s00162-012-0270-1}.
 
+\bibitem[Dolaptchiev et~al.(2013{\natexlab{b}})Dolaptchiev, Timofeyev, and
+  Achatz]{Dolaptchiev2013b}
+S.~I. Dolaptchiev, I.~Timofeyev, and U.~Achatz.
+\newblock Subgrid-scale closure for the inviscid {B}urgers-{H}opf equation.
+\newblock \emph{Commun. Math. Sci.}, 11\penalty0 (3):\penalty0 757--777,
+  2013{\natexlab{b}}.
+\newblock \doi{10.4310/CMS.2013.v11.n3.a5}.
+
+\bibitem[Ross and Bindra(2023)]{Ross2023}
+M.~Ross and H.~Bindra.
+\newblock Development of a subgrid-scale model for {B}urgers turbulence using
+  statistical mechanics-based methods.
+\newblock \emph{Phys. Fluids}, 35\penalty0 (12):\penalty0 125144, 2023.
+\newblock \doi{10.1063/5.0177940}.
+
+\bibitem[Zhao and Yin(2024)]{ZhaoYin2024}
+X.~Zhao and K.~Yin.
+\newblock A sub-grid scale model for {B}urgers turbulence based on the
+  artificial neural network method.
+\newblock \emph{Theor. Appl. Mech. Lett.}, 14\penalty0 (3):\penalty0 100519,
+  2024.
+\newblock \doi{10.1016/j.taml.2024.100519}.
+
+\bibitem[Sun et~al.(2025)Sun, Liu, Li, Yue, and Xu]{Sun2025}
+W.~Sun, Q.~Liu, Z.~Li, X.~Yue, and Y.~Xu.
+\newblock Data-driven large-eddy simulation with stochastic surrogate closure
+  for capturing intermittency in generalized stochastic {B}urgers turbulence.
+\newblock \emph{Phys. Fluids}, 37\penalty0 (11):\penalty0 115124, 2025.
+\newblock \doi{10.1063/5.0292698}.
+
 \bibitem[Li and Wang(2016)]{Li2016}
-Yanan Li and Z.~J. Wang.
+Y.~Li and Z.~J. Wang.
 \newblock A priori and a posteriori evaluations of sub-grid scale models for
   the {B}urgers' equation.
-\newblock \emph{Computers \& Fluids}, 139:\penalty0 92--104, 2016.
+\newblock \emph{Comput. Fluids}, 139:\penalty0 92--104, 2016.
 \newblock \doi{10.1016/j.compfluid.2016.04.015}.
 
+\bibitem[Heinz(2016)]{Heinz2016}
+S.~Heinz.
+\newblock Comments on a priori and a posteriori evaluations of sub-grid scale
+  models for the {B}urgers' equation.
+\newblock \emph{Comput. Fluids}, 138:\penalty0 35--37, 2016.
+\newblock \doi{10.1016/j.compfluid.2016.08.009}.
+
 \bibitem[Maulik and San(2018)]{Maulik2018}
-Romit Maulik and Omer San.
+R.~Maulik and O.~San.
 \newblock Explicit and implicit {LES} closures for {B}urgers turbulence.
-\newblock \emph{Journal of Computational and Applied Mathematics},
-  327:\penalty0 12--40, 2018.
+\newblock \emph{J. Comput. Appl. Math.}, 327:\penalty0 12--40, 2018.
 \newblock \doi{10.1016/j.cam.2017.06.003}.
 
 \bibitem[Duraisamy et~al.(2019)Duraisamy, Iaccarino, and Xiao]{Duraisamy2019}
-Karthik Duraisamy, Gianluca Iaccarino, and Heng Xiao.
+K.~Duraisamy, G.~Iaccarino, and H.~Xiao.
 \newblock Turbulence modeling in the age of data.
-\newblock \emph{Annual Review of Fluid Mechanics}, 51:\penalty0 357--377, 2019.
+\newblock \emph{Annu. Rev. Fluid Mech.}, 51:\penalty0 357--377, 2019.
 \newblock \doi{10.1146/annurev-fluid-010518-040547}.
 
 \bibitem[Sanderse et~al.(2025)Sanderse, Stinis, Maulik, and
   Ahmed]{Sanderse2024}
-Benjamin Sanderse, Panos Stinis, Romit Maulik, and Shady~E. Ahmed.
+B.~Sanderse, P.~Stinis, R.~Maulik, and S.~E. Ahmed.
 \newblock Scientific machine learning for closure models in multiscale
   problems: a review.
-\newblock \emph{Foundations of Data Science}, 7\penalty0 (1):\penalty0
-  298--337, 2025.
+\newblock \emph{Found. Data Sci.}, 7\penalty0 (1):\penalty0 298--337, 2025.
 \newblock \doi{10.3934/fods.2024043}.
 
 \bibitem[Bar-Sinai et~al.(2019)Bar-Sinai, Hoyer, Hickey, and
   Brenner]{BarSinai2019}
-Yohai Bar-Sinai, Stephan Hoyer, Jason Hickey, and Michael~P. Brenner.
+Y.~Bar-Sinai, S.~Hoyer, J.~Hickey, and M.~P. Brenner.
 \newblock Learning data-driven discretizations for partial differential
   equations.
-\newblock \emph{Proceedings of the National Academy of Sciences}, 116\penalty0
-  (31):\penalty0 15344--15349, 2019.
+\newblock \emph{Proc. Natl. Acad. Sci. U.S.A.}, 116\penalty0 (31):\penalty0
+  15344--15349, 2019.
 \newblock \doi{10.1073/pnas.1814058116}.
 
 \bibitem[Subel et~al.(2021)Subel, Chattopadhyay, Guan, and
   Hassanzadeh]{Subel2021}
-Adam Subel, Ashesh Chattopadhyay, Yifei Guan, and Pedram Hassanzadeh.
+A.~Subel, A.~Chattopadhyay, Y.~Guan, and P.~Hassanzadeh.
 \newblock Data-driven subgrid-scale modeling of forced {B}urgers turbulence
   using deep learning with generalization to higher {R}eynolds numbers via
   transfer learning.
-\newblock \emph{Physics of Fluids}, 33\penalty0 (3):\penalty0 031702, 2021.
+\newblock \emph{Phys. Fluids}, 33\penalty0 (3):\penalty0 031702, 2021.
 \newblock \doi{10.1063/5.0040286}.
+
+\bibitem[Alcala and Timofeyev(2021)]{Alcala2021}
+J.~Alcala and I.~Timofeyev.
+\newblock Subgrid-scale parametrization of unresolved scales in forced
+  {B}urgers equation using generative adversarial networks ({GAN}).
+\newblock \emph{Theor. Comput. Fluid Dyn.}, 35:\penalty0 875--894, 2021.
+\newblock \doi{10.1007/s00162-021-00581-z}.
 
 \bibitem[Melchers et~al.(2023)Melchers, Crommelin, Koren, Menkovski, and
   Sanderse]{Melchers2023}
-Hugo Melchers, Daan Crommelin, Barry Koren, Vlado Menkovski, and Benjamin
-  Sanderse.
+H.~Melchers, D.~Crommelin, B.~Koren, V.~Menkovski, and B.~Sanderse.
 \newblock Comparison of neural closure models for discretised {PDE}s.
-\newblock \emph{Computers \& Mathematics with Applications}, 143:\penalty0
-  94--107, 2023.
+\newblock \emph{Comput. Math. Appl.}, 143:\penalty0 94--107, 2023.
 \newblock \doi{10.1016/j.camwa.2023.04.030}.
 
 \bibitem[Shankar et~al.(2023)Shankar, Puri, Balakrishnan, Maulik, and
   Viswanathan]{Shankar2023}
-Varun Shankar, Vedant Puri, Ramesh Balakrishnan, Romit Maulik, and
-  Venkatasubramanian Viswanathan.
+V.~Shankar, V.~Puri, R.~Balakrishnan, R.~Maulik, and V.~Viswanathan.
 \newblock Differentiable physics-enabled closure modeling for {B}urgers'
   turbulence.
-\newblock \emph{Machine Learning: Science and Technology}, 4\penalty0
-  (1):\penalty0 015017, 2023.
+\newblock \emph{Mach. Learn.: Sci. Technol.}, 4\penalty0 (1):\penalty0 015017,
+  2023.
 \newblock \doi{10.1088/2632-2153/acb19c}.
 
 \bibitem[van Gastelen et~al.(2024)van Gastelen, Edeling, and
   Sanderse]{vanGastelen2024}
 T.~van Gastelen, W.~Edeling, and B.~Sanderse.
 \newblock Energy-conserving neural network for turbulence closure modeling.
-\newblock \emph{Journal of Computational Physics}, 508:\penalty0 113003, 2024.
+\newblock \emph{J. Comput. Phys.}, 508:\penalty0 113003, 2024.
 \newblock \doi{10.1016/j.jcp.2024.113003}.
 
 \bibitem[{Tabe Jamaat} and Hattori(2022)]{TabeJamaat2022}
-Golsa {Tabe Jamaat} and Yuji Hattori.
+G.~{Tabe Jamaat} and Y.~Hattori.
 \newblock Development of subgrid-scale model for {LES} of {B}urgers turbulence
   with large filter size.
-\newblock \emph{Physics of Fluids}, 34\penalty0 (4):\penalty0 045120, 2022.
+\newblock \emph{Phys. Fluids}, 34\penalty0 (4):\penalty0 045120, 2022.
 \newblock \doi{10.1063/5.0087761}.
 
 \bibitem[Gibbs(2026)]{Gibbs_pyBurgers}
-Jeremy~A. Gibbs.
+J.~A. Gibbs.
 \newblock {PyBurgers}: {1D} stochastic {B}urgers equation solver.
 \newblock Zenodo, version 2.1.0, doi:10.5281/zenodo.19560805, 2026.
 \newblock URL \url{https://github.com/jeremygibbs/pyburgers}.
 
 \bibitem[Sharifi(2024)]{Sharifi2024}
-Mehran Sharifi.
+M.~Sharifi.
 \newblock Large-eddy simulations of stochastic {B}urgers turbulence using fully
   conservative higher-order schemes, 2024.
 \newblock arXiv:2410.16753.
@@ -509,22 +588,21 @@ Mehran Sharifi.
 \bibitem[Vreman et~al.(1994)Vreman, Geurts, and Kuerten]{Vreman1994}
 B.~Vreman, B.~Geurts, and H.~Kuerten.
 \newblock On the formulation of the dynamic mixed subgrid-scale model.
-\newblock \emph{Physics of Fluids}, 6\penalty0 (12):\penalty0 4057--4059, 1994.
+\newblock \emph{Phys. Fluids}, 6\penalty0 (12):\penalty0 4057--4059, 1994.
 \newblock \doi{10.1063/1.868333}.
 
 \bibitem[Majda and Timofeyev(2002)]{Majda2002}
 A.~J. Majda and I.~Timofeyev.
 \newblock Statistical mechanics for truncations of the {B}urgers--{H}opf
   equation: a model for intrinsic stochastic behavior with scaling.
-\newblock \emph{Milan Journal of Mathematics}, 70\penalty0 (1):\penalty0
-  39--96, 2002.
+\newblock \emph{Milan J. Math.}, 70\penalty0 (1):\penalty0 39--96, 2002.
 \newblock \doi{10.1007/s00032-002-0003-9}.
 
 \bibitem[Jameson(2008)]{Jameson2008}
 A.~Jameson.
 \newblock The construction of discretely conservative finite volume schemes
   that also globally conserve energy or entropy.
-\newblock \emph{Journal of Scientific Computing}, 34:\penalty0 152--187, 2008.
+\newblock \emph{J. Sci. Comput.}, 34:\penalty0 152--187, 2008.
 \newblock \doi{10.1007/s10915-007-9171-7}.
 
 \bibitem[Fisher et~al.(2013)Fisher, Carpenter, Nordstr{\"o}m, Yamaleev, and
@@ -533,16 +611,14 @@ T.~C. Fisher, M.~H. Carpenter, J.~Nordstr{\"o}m, N.~K. Yamaleev, and
   C.~Swanson.
 \newblock Discretely conservative finite-difference formulations for nonlinear
   conservation laws in split form: {T}heory and boundary conditions.
-\newblock \emph{Journal of Computational Physics}, 234:\penalty0 353--375,
-  2013.
+\newblock \emph{J. Comput. Phys.}, 234:\penalty0 353--375, 2013.
 \newblock \doi{10.1016/j.jcp.2012.09.026}.
 
 \bibitem[Orszag(1971)]{Orszag1971}
 S.~A. Orszag.
 \newblock On the elimination of aliasing in finite-difference schemes by
   filtering high-wavenumber components.
-\newblock \emph{Journal of the Atmospheric Sciences}, 28\penalty0 (6):\penalty0
-  1074, 1971.
+\newblock \emph{J. Atmos. Sci.}, 28\penalty0 (6):\penalty0 1074, 1971.
 \newblock \doi{10.1175/1520-0469(1971)028<1074:OTEOAI>2.0.CO;2}.
 
 \bibitem[Canuto et~al.(2006)Canuto, Hussaini, Quarteroni, and Zang]{Canuto2006}
@@ -555,7 +631,7 @@ C.~Canuto, M.~Y. Hussaini, A.~Quarteroni, and T.~A. Zang.
 C.-W. Shu and S.~Osher.
 \newblock Efficient implementation of essentially non-oscillatory
   shock-capturing schemes.
-\newblock \emph{Journal of Computational Physics}, 77:\penalty0 439--471, 1988.
+\newblock \emph{J. Comput. Phys.}, 77:\penalty0 439--471, 1988.
 \newblock \doi{10.1016/0021-9991(88)90177-5}.
 
 \bibitem[Kloeden and Platen(1992)]{Kloeden1992}
@@ -567,21 +643,21 @@ P.~E. Kloeden and E.~Platen.
 \newblock \doi{10.1007/978-3-662-12616-5}.
 
 \bibitem[Harris et~al.(2020)Harris, Millman, van~der Walt, et~al.]{Harris2020}
-Charles~R. Harris, K.~Jarrod Millman, St{\'e}fan~J. van~der Walt, et~al.
+C.~R. Harris, K.~J. Millman, S.~J. van~der Walt, et~al.
 \newblock Array programming with {NumPy}.
 \newblock \emph{Nature}, 585\penalty0 (7825):\penalty0 357--362, 2020.
 \newblock \doi{10.1038/s41586-020-2649-2}.
 
 \bibitem[Virtanen et~al.(2020)Virtanen, Gommers, Oliphant,
   et~al.]{Virtanen2020}
-Pauli Virtanen, Ralf Gommers, Travis~E. Oliphant, et~al.
+P.~Virtanen, R.~Gommers, T.~E. Oliphant, et~al.
 \newblock {SciPy} 1.0: fundamental algorithms for scientific computing in
   {P}ython.
-\newblock \emph{Nature Methods}, 17\penalty0 (3):\penalty0 261--272, 2020.
+\newblock \emph{Nat. Methods}, 17\penalty0 (3):\penalty0 261--272, 2020.
 \newblock \doi{10.1038/s41592-019-0686-2}.
 
 \bibitem[Lam et~al.(2015)Lam, Pitrou, and Seibert]{Lam2015}
-Siu~Kwan Lam, Antoine Pitrou, and Stanley Seibert.
+S.~K. Lam, A.~Pitrou, and S.~Seibert.
 \newblock Numba: a {LLVM}-based {P}ython {JIT} compiler.
 \newblock In \emph{Proceedings of the Second Workshop on the {LLVM} Compiler
   Infrastructure in {HPC} ({LLVM} '15)}, pages 1--6. Association for Computing
@@ -590,10 +666,9 @@ Siu~Kwan Lam, Antoine Pitrou, and Stanley Seibert.
 \newblock Article No. 7.
 
 \bibitem[Hunter(2007)]{Hunter2007}
-John~D. Hunter.
+J.~D. Hunter.
 \newblock Matplotlib: {A} {2D} graphics environment.
-\newblock \emph{Computing in Science \& Engineering}, 9\penalty0 (3):\penalty0
-  90--95, 2007.
+\newblock \emph{Comput. Sci. Eng.}, 9\penalty0 (3):\penalty0 90--95, 2007.
 \newblock \doi{10.1109/MCSE.2007.55}.
 
 \bibitem[Moin(2010)]{Moin2010}
@@ -606,7 +681,7 @@ P.~Moin.
 S.~Liu, C.~Meneveau, and J.~Katz.
 \newblock On the properties of similarity subgrid-scale models as deduced from
   measurements in a turbulent jet.
-\newblock \emph{Journal of Fluid Mechanics}, 275:\penalty0 83--119, 1994.
+\newblock \emph{J. Fluid Mech.}, 275:\penalty0 83--119, 1994.
 \newblock \doi{10.1017/S0022112094002296}.
 
 \bibitem[Richtmyer and Morton(1967)]{Richtmyer1967}
@@ -618,34 +693,33 @@ R.~D. Richtmyer and K.~W. Morton.
 \bibitem[Meyers et~al.(2003)Meyers, Geurts, and Baelmans]{Meyers2003}
 J.~Meyers, B.~J. Geurts, and M.~Baelmans.
 \newblock Database analysis of errors in large-eddy simulation.
-\newblock \emph{Physics of Fluids}, 15\penalty0 (9):\penalty0 2740--2755, 2003.
+\newblock \emph{Phys. Fluids}, 15\penalty0 (9):\penalty0 2740--2755, 2003.
 \newblock \doi{10.1063/1.1597683}.
 
 \bibitem[Lund(2003)]{Lund2003}
 T.~S. Lund.
 \newblock The use of explicit filters in large eddy simulation.
-\newblock \emph{Computers \& Mathematics with Applications}, 46\penalty0
-  (4):\penalty0 603--616, 2003.
+\newblock \emph{Comput. Math. Appl.}, 46\penalty0 (4):\penalty0 603--616, 2003.
 \newblock \doi{10.1016/S0898-1221(03)90019-8}.
 
 \bibitem[Gullbrand and Chow(2003)]{Gullbrand2003}
 J.~Gullbrand and F.~K. Chow.
 \newblock The effect of numerical errors and turbulence models in large-eddy
   simulations of channel flow, with and without explicit filtering.
-\newblock \emph{Journal of Fluid Mechanics}, 495:\penalty0 323--341, 2003.
+\newblock \emph{J. Fluid Mech.}, 495:\penalty0 323--341, 2003.
 \newblock \doi{10.1017/S0022112003006268}.
 
 \bibitem[Bose et~al.(2010)Bose, Moin, and You]{Bose2010}
 S.~T. Bose, P.~Moin, and D.~You.
 \newblock Grid-independent large-eddy simulation using explicit filtering.
-\newblock \emph{Physics of Fluids}, 22\penalty0 (10):\penalty0 105103, 2010.
+\newblock \emph{Phys. Fluids}, 22\penalty0 (10):\penalty0 105103, 2010.
 \newblock \doi{10.1063/1.3485774}.
 
 \bibitem[Ghosal et~al.(1995)Ghosal, Lund, Moin, and Akselvoll]{Ghosal1995}
 S.~Ghosal, T.~S. Lund, P.~Moin, and K.~Akselvoll.
 \newblock A dynamic localization model for large-eddy simulation of turbulent
   flows.
-\newblock \emph{Journal of Fluid Mechanics}, 286:\penalty0 229--255, 1995.
+\newblock \emph{J. Fluid Mech.}, 286:\penalty0 229--255, 1995.
 \newblock \doi{10.1017/S0022112095000711}.
 
 \bibitem[Kim and Menon(1995)]{Kim1995}

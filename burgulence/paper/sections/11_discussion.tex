@@ -55,10 +55,10 @@ dynamic models by a quarter to a third, and a compact discretisation of the SGS 
 fifth to a quarter, independently; the same closure discretised in two ways differs more than
 different closures discretised in the same way. The test filter changes the error by up to
 $\val{sens.filtererr.max}\,\%$, the time-integration scheme not at all, and non-conservative forms of
-the convective term fail with or without a closure. That numerical errors are of the size of the SGS
-term when the filter width equals the grid spacing is well known for the Navier--Stokes equations
-\citep{Ghosal1996,Kravchenko1997,Chow2003,Meyers2003,Vire2009}; here there is no separation at all
-between the shocks and the grid, and rankings of closures cannot be transferred from one code to
+the convective term fail with or without a closure. That numerical errors rival the SGS term when
+the filter width equals the grid spacing is known for the Navier--Stokes equations
+\citep{Ghosal1996,Kravchenko1997,Chow2003,Meyers2003,Vire2009}; here, with no separation at all
+between the shocks and the grid, rankings of closures cannot be transferred from one code to
 another unless the numerical method is the same, down to the stencil of the SGS term and the test
 filter.
 \item \emph{The comparison can be made pointwise.} Since perturbations of a solution decay, an LES
