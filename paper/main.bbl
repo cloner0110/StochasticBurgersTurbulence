@@ -1,4 +1,4 @@
-\begin{thebibliography}{104}
+\begin{thebibliography}{105}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -734,5 +734,11 @@ W.-W. Kim and S.~Menon.
   January 1995. AIAA.
 \newblock \doi{10.2514/6.1995-356}.
 \newblock AIAA Paper 95-0356.
+
+\bibitem[Taran(2026)]{Taran2026}
+A.~Taran.
+\newblock A consistent coupled level-set and volume-of-fluid solver for
+  two-phase flow in {OpenFOAM}, 2026.
+\newblock \href{https://doi.org/10.48550/arXiv.2610.24225}{arXiv:2610.24225}.
 
 \end{thebibliography}
