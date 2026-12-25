@@ -4,12 +4,12 @@ The present study examines what this benchmark measures. Direct numerical simula
 are the reference for $\val{campaign.nles}$ LES on $64$ to $2048$ points. The LES vary the closure
 (Smagorinsky, dynamic Smagorinsky, dynamic Wong--Lilly, Deardorff, gradient, dynamic mixed, implicit
 WENO), the order of the conservative scheme, the discretisation of the subgrid term, the test filter
-and the forcing exponent. Since perturbations decay, simulations sharing the force and the initial state are compared point by point. The subgrid transfer is concentrated in the shocks, where the exact
-stress has the Smagorinsky form, and the closure acts as an artificial viscosity. A single-shock
+and the forcing exponent. Since perturbations of a solution decay, simulations sharing the force and the initial state are compared point by point. The subgrid energy transfer is concentrated in the shocks, where the exact
+stress has the Smagorinsky form, and a closure acts as an artificial viscosity. A single-shock
 analysis shows that the dynamic procedure settles at the coefficient that spreads a shock over one
 grid spacing. This coefficient is set by the difference stencil and the test filter and does not involve
 an inertial range. The parameter-free analysis reproduces the dynamic
-Smagorinsky coefficients of the turbulent simulations to within
+Smagorinsky coefficients of the LES to within
 $\val{shockcmp.les.maxdevall}\,\%$. Constants calibrated for three-dimensional turbulence give an eddy
 viscosity several times too small, and static closures with a suitable constant perform like dynamic
 ones. The order of the scheme and the discretisation of the subgrid term change the pointwise error

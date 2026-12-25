@@ -9,13 +9,13 @@ The velocity $u(x,t)$ on the periodic domain $0\le x<L=2\pi$ is governed by
   \pd{u}{t} + \pd{}{x}\!\left(\frac{u^2}{2}\right) = \nu\,\pd{^2u}{x^2} + \eta(x,t), \qquad u(x,0)=0 .
   \label{eq:burgers}
 \end{equation}
-With $u=\sum_k \hat u_k(t)\,\ee^{\ii kx}$ and the same convention for $\eta$, the force is Gaussian with
+With $u=\sum_k \hat u_k(t)\,\ee^{\ii kx}$ and the same convention for $\eta$, the force $\eta$ is Gaussian with
 zero mean and
 \begin{equation}
   \avg{\hat\eta_k(t)\,\hat\eta_{k'}(t')} = 2D\,|k|^{\beta}\,\delta_{k+k',0}\,\delta(t-t'), \qquad 1\le |k|\le k_f ,
   \label{eq:forcing}
 \end{equation}
-white in time and with a power-law variance spectrum up to the wavenumber $k_f$. In a simulation, the
+i.e.\ white in time and with a power-law variance spectrum up to the wavenumber $k_f$. In a simulation, the
 force is constant during a time step $\Delta t$, and $\delta(t-t')$ becomes $\delta_{tt'}/\Delta t$
 \citep{Basu2009,Gibbs_pyBurgers}. Unless stated otherwise, $\nu=10^{-5}$, $D=10^{-6}$ and
 $\beta=-3/4$, and the simulations run to $t=200$ with $\Delta t=10^{-4}$.
@@ -37,21 +37,18 @@ below $k$,
   \Pi(k) = 2D\sum_{k'=1}^{k} k'^{\beta} \;-\; 4\nu\sum_{k'=1}^{k} k'^2E(k') .
   \label{eq:flux}
 \end{equation}
-Two features distinguish the problem from turbulence forced at large scales. First, for $\beta>-1$
-the injection is dominated by the \emph{small} forced scales. Every resolved mode except the Nyquist
+Unlike in turbulence forced at large scales, the injection for $\beta>-1$ is dominated by the small forced scales. Every resolved mode except the Nyquist
 mode is forced, $k_f=N/2-1$ for $N$ grid points, so that the injection rate depends on the resolution.
 It is $\epsin=\val{dns_fd4.epsin5}\times10^{-5}$ for $N=8192$ and $\val{dnsflux.512.epsin5}\times10^{-5}$ for
 $N=512$. An LES is driven by the filtered force only, and the rest of the energy that the DNS receives is injected directly into the subgrid range, where it
-is dissipated. Second, there is no range of constant flux. Each octave
-receives an injection $\varepsilon(k)\sim D\,k^{1+\beta}$, and where viscosity is negligible
-$\Pi(k)\propto k^{1+\beta}$. The Kolmogorov estimate $E(k)\sim\varepsilon(k)^{2/3}k^{-5/3}$ then gives
+is dissipated. There is also no range of constant flux, since each octave receives an injection $\varepsilon(k)\sim D\,k^{1+\beta}$ and $\Pi(k)\propto k^{1+\beta}$ where viscosity is negligible. The Kolmogorov estimate $E(k)\sim\varepsilon(k)^{2/3}k^{-5/3}$ then gives
 \begin{equation}
   E(k)\propto k^{-1+2\beta/3}, \qquad \zeta_p=\min(-p\beta/3,\,1),
   \label{eq:spectrum-law}
 \end{equation}
 the spectrum of \citet{Hayot2000}, $k^{-3/2}$ for $\beta=-3/4$, and the bifractal exponents of the
 structure functions $S_p(r)=\avg{|\delta u|^p}$, $\delta u=u(x+r)-u(x)$. For $\beta<-1$ the flux is
-dominated by the largest scales. However, the estimate can be expected to hold while it gives a spectrum
+dominated by the largest scales. However, the estimate can be expected to hold if it gives a spectrum
 less steep than the $k^{-2}$ of a field of shocks, i.e.\ for $\beta>-3/2$ (Section~\ref{sec:beta}).
 
 For $S_3^{\pm}(r)=\avg{(\delta u)^3}$ the equation for the two-point correlation gives the exact

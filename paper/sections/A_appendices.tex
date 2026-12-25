@@ -68,16 +68,14 @@ $10^{-14}$ after each time step.
 The central discretisation of the transport term does not preserve the positivity of $k_s$. At the
 shocks, it produces negative values, which the limiter removes. In the baseline simulation with FC4,
 $k_s$ is at its lower limit at $\val{sens.tke.wide.floor}\,\%$ of the grid points and instants of the
-statistics window ($\val{sens.tke.compact.floor}\,\%$ with the compact stencil). The limiter thereby adds
-SGS energy. The mean dissipation of $k_s$, $C_\varepsilon\avg{k_s^{3/2}}/\Delta$, is
+statistics window ($\val{sens.tke.compact.floor}\,\%$ with the compact stencil), and the limiter thereby adds SGS energy. The mean dissipation of $k_s$, $C_\varepsilon\avg{k_s^{3/2}}/\Delta$, is
 $\val{les512_fd4rk4_tke.ksdiss}\,\epsin^R$ and the production is $\val{les512_fd4rk4_tke.ksprod}\,\epsin^R$,
 so that the limiter supplies $\val{les512_fd4rk4_tke.kslimprod}$ times the production
 ($\val{les512_fd4rk4_tke_stag.kslimprod}$ with the compact stencil,
 $\val{les512_fd4rk4_tke_ck025.kslimprod}$ and $\val{les512_fd4rk4_tke_stag_ck025.kslimprod}$ with
 $C_k=0.25$, and $\val{sweep.tke.kslimprod.min}$ to $\val{sweep.tke.kslimprod.max}$ on the other
 grids). The budget of the total energy is therefore not closed. The resolved field is affected
-only through the eddy viscosity, which the added SGS energy raises. As a check, the code offers
-first-order donor-cell (upwind) transport of $k_s$, which is conservative and keeps
+only through the eddy viscosity, which the added SGS energy raises. As a check, $k_s$ was also transported with the first-order donor-cell (upwind) scheme, which is conservative and keeps
 $k_s$ positive. The limit is then practically never reached, and production and dissipation of $k_s$
 balance. The model is also less dissipative (the SGS dissipation falls from
 $\val{les512_fd4rk4_tke.sgsfrac}$ to $\val{les512_fd4rk4_tke_upw.sgsfrac}\,\%$ of the injection with
@@ -85,14 +83,11 @@ the wide stencil and from $\val{les512_fd4rk4_tke_stag.sgsfrac}$ to
 $\val{les512_fd4rk4_tke_stag_upw.sgsfrac}\,\%$ with the compact one). By its errors, SGS
 dissipation and resolved energy, it is equivalent to the Smagorinsky model with $\Cs=\val{sens.tke.cseq.upwind.min}$ to
 $\val{sens.tke.cseq.upwind.max}$ instead of $\val{sens.tke.cseq.central.min}$ to
-$\val{sens.tke.cseq.central.max}$. The pointwise error changes by $\val{sens.tke.upw.errmax}\,\%$ at
-most ($e_u=\val{les512_fd4rk4_tke_upw.err}$ instead of $\val{les512_fd4rk4_tke.err}$ with the wide
+$\val{sens.tke.cseq.central.max}$. The pointwise error changes by $\val{sens.tke.upw.errmax}\,\%$ at most and the spectral error by up to $\val{sens.tke.upw.specmax}\,\%$ ($e_u=\val{les512_fd4rk4_tke_upw.err}$ instead of $\val{les512_fd4rk4_tke.err}$ with the wide
 stencil and $\val{les512_fd4rk4_tke_stag_upw.err}$ instead of $\val{les512_fd4rk4_tke_stag.err}$ with
 the compact one, and with $C_k=0.25$, $\val{les512_fd4rk4_tke_upw_ck025.err}$ instead of
 $\val{les512_fd4rk4_tke_ck025.err}$ and $\val{les512_fd4rk4_tke_stag_upw_ck025.err}$ instead of
-$\val{les512_fd4rk4_tke_stag_ck025.err}$), and the spectral error by up to
-$\val{sens.tke.upw.specmax}\,\%$. The limiter thus makes the present Deardorff model somewhat
-more dissipative than its equations. Without the limiter, the model with its standard constants performs
+$\val{les512_fd4rk4_tke_stag_ck025.err}$). The limiter thus makes the present Deardorff model more dissipative than its equations prescribe. Without the limiter, the model with its standard constants performs
 like the Smagorinsky model with $\Cs=0.16$ ($e_u=\val{les512_fd4rk4_smag.err}$), whereas with it
 the error is slightly smaller.
 The central discretisation, that of the momentum equation, is retained.

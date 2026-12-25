@@ -19,10 +19,7 @@ spacings. Since the strongest shocks are marginally resolved, the reference is c
 \centering
 \caption{Reference DNS (FC4, RK4, $N=8192$, seed 1), averaged over $100\le t\le200$;
 $L_u=\sum_k k^{-1}E(k)/\sum_k E(k)$ and $\ell_d=(\nu^3/\varepsilon)^{1/4}$. The gradient moments,
-from differences over one grid spacing, depend on the resolution: the $\val{conv.dns_fd4_n16384.nfields}$
-fields stored with $16384$ points give $\val{conv.dns_fd4_n16384.skew}$ and
-$\val{conv.dns_fd4_n16384.flat}$, against $\val{conv.dns_fd4_n16384.skewref}$ and
-$\val{conv.dns_fd4_n16384.flatref}$.}
+from differences over one grid spacing, depend on $h$: the $\val{conv.dns_fd4_n16384.nfields}$ fields stored with $16384$ points give $\val{conv.dns_fd4_n16384.skew}$ and $\val{conv.dns_fd4_n16384.flat}$, against $\val{conv.dns_fd4_n16384.skewref}$ and $\val{conv.dns_fd4_n16384.flatref}$ with $8192$.}
 \label{tab:dns}
 \footnotesize
 \begin{tabular}{@{}lc@{\hspace{2em}}lc@{}}
@@ -61,13 +58,12 @@ same realisation of the force acting on $|k|\le4095$, obtained with FC2, FC6 and
 and with FC4 on $16384$ points. The last three are more accurate than the reference. They agree
 with it to about one part in $10^4$ in the mean energy and dissipation rate, to within $10^{-4}$
 in the fields on the $512$ modes of the baseline LES grid, and to half a per cent at full resolution. On
-the modes of each LES grid, the differences are at least two orders of magnitude smaller than the
-smallest LES error reported below. The differences are
+the modes of each LES grid, the pointwise differences are smaller than the smallest LES error reported below by about two orders of magnitude or more. The differences are
 concentrated at the highest wavenumbers, where the solution depends on the discrete viscous operator.
 For example, the dissipation rate evaluated from the reference fields with spectral derivatives is
 $\val{dns_fd4.epsspecpct}\,\%$ larger than that of the discrete system, which is the quantity that
 enters the budget. The FC2 solution on the same grid is further away by a factor of forty ($\val{conv.dns_fd2.err512}$ on the
-$512$ modes), so that fourth order is needed at this resolution.
+$512$ modes). Fourth order is therefore needed at this resolution.
 
 \subsection{Flow structure and energy budget}
 \label{sec:dns-flow}
@@ -97,9 +93,7 @@ realisations of the force.}
 \end{figure}
 
 The small scales reach equilibrium quickly (Figure~\ref{fig:dns-timeseries}). Over $10<t\le20$, the
-dissipation already amounts to $\val{dns_fd4.epsearly}\,\%$ of the injection. In contrast, the large
-scales adjust slowly.
-The time needed to inject the energy of the mode pair $\pm k$, $E(k)/Dk^\beta$, is
+dissipation already amounts to $\val{dns_fd4.epsearly}\,\%$ of the injection. In contrast, the large scales adjust slowly. The time $E(k)/Dk^\beta$ needed to inject the energy of the mode pair $\pm k$ is
 $\val{dns_fd4.t1}$ time units for $k=1$, a mode that holds $\val{dns_fd4.e1frac}\,\%$ of the energy
 (the first three modes hold $\val{dns_fd4.e3frac}\,\%$). Consequently, $K$ overshoots to
 $\val{dns_fd4.kemax4}\times10^{-4}$ at $t\approx\val{dns_fd4.kemaxt}$ and varies between
@@ -107,7 +101,7 @@ $\val{dns_fd4.kemin4}\times10^{-4}$ and $\val{dns_fd4.kewmax4}\times10^{-4}$ wit
 window, with a standard deviation of $\val{dns_fd4.kecv}\,\%$ of its mean. The window means of the
 \val{dnsseeds.nword} realisations have a standard deviation of $\val{dnsseeds.kecv}\,\%$. A window of six
 turnover times is therefore too short for accurate one-point statistics of the large scales, which is
-the practical reason for comparing each LES with the DNS of the \emph{same} realisation. Over the
+the practical reason for comparing each LES with the DNS of the same realisation. Over the
 window, the dissipation rate is $\val{dns_fd4.budgetpct}\,\%$ smaller than $\epsin$ and the energy increases at a
 mean rate of $\val{dns_fd4.dkdt}\,\%$ of $\epsin$. Both values are within the statistical uncertainty
 of the injection. The work of the force on the mode pair $\pm k$ over a time $T$ has the variance
@@ -146,8 +140,8 @@ $\val{dnshighk.2048}$, $\val{dnshighk.3072}$ and $\val{dnshighk.4000}$ times thi
 $2048$, $3072$ and $4000$.
 
 The flux computed from the nonlinear term agrees with \eqref{eq:flux} to within
-$\val{dnsens.budgetres}\,\%$ of $\epsin$ at all wavenumbers (Figure~\ref{fig:dns-budget}). There is no range of constant flux, since $\Pi(k)$ increases with $k$ while the dissipation is negligible, reaches its maximum of $\val{dnsens.fluxmax}\,\%$ of the total injection at $k\approx\val{dnsens.fluxmaxk}$ and
-decreases beyond. However, the local-flux estimate behind \eqref{eq:spectrum-law} holds, with
+$\val{dnsens.budgetres}\,\%$ of $\epsin$ at all wavenumbers (Figure~\ref{fig:dns-budget}). There is no range of constant flux, since $\Pi(k)$ increases with $k$ where the dissipation is negligible, reaches its maximum of $\val{dnsens.fluxmax}\,\%$ of the total injection at $k\approx\val{dnsens.fluxmaxk}$ and
+decreases beyond. However, the Kolmogorov estimate that gives \eqref{eq:spectrum-law} holds, with
 $E(k)\,k^{5/3}\,\Pi(k)^{-2/3}$ constant over $16\le k\le128$ within the scatter, at
 $\val{dnsens.fluxconst}\pm\val{dnsens.fluxconststd}$ (twice this for a one-sided
 spectral density that integrates to $K$).
@@ -177,8 +171,7 @@ fits, the DNS satisfies
 the exact relation \eqref{eq:khm} to within $\val{dnsens.khmerr01}\,\%$ for $r<0.1$ and
 $\val{dnsens.khmerr03}\,\%$ for $r<0.3$. A power law fitted to $-S_3^{\pm}$ over the same range has
 the exponent $\val{dnsens.zeta3}$ instead of $-\beta=0.75$, and the same fit applied to the right-hand
-side of \eqref{eq:khm} gives $\val{dnsens.zeta3exact}$. Thus, the measured exponent is the exact
-finite-range value. By the expansion in \eqref{eq:khm}, the local exponent of the forcing term is
+side of \eqref{eq:khm} gives $\val{dnsens.zeta3exact}$. Thus, the measured exponent is close to the exact finite-range value. By the expansion in \eqref{eq:khm}, the local exponent of the forcing term is
 $0.56$ at $r=0.1$ and $0.67$ at $r=0.01$, the correction being of relative size $0.77\,r^{1/4}$. For
 $r>0.3$, the relation is not satisfied by the present sample, because it involves the injection into
 the first few modes, whose realised value over the window differs from its expectation by a relative
@@ -221,6 +214,5 @@ grids. An LES
 resolves almost all of the kinetic energy ($\val{dnsflux.512.kefrac}\,\%$ on $512$ points) but
 receives only part of the injection ($\val{dnsflux.512.cumin}\,\%$). The energy that a closure has to remove is the flux $\Pi(k_c)$,
 which on $512$ points is $\val{dnsflux.512.fluxfrac}\,\%$ of the resolved injection. Most of the
-remainder is dissipated by the molecular viscosity at resolved scales. This share grows from
-$\val{dnsflux.64.dissfrac}\,\%$ on $64$ points to $\val{dnsflux.2048.dissfrac}\,\%$ on $2048$ points,
-where the simulation is a coarse DNS.
+remainder is dissipated by the molecular viscosity at resolved scales. The viscous share grows from $\val{dnsflux.64.dissfrac}\,\%$ on $64$ points to $\val{dnsflux.2048.dissfrac}\,\%$ on $2048$ points,
+where the LES is a coarse DNS.

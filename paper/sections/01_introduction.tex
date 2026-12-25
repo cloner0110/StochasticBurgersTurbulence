@@ -4,14 +4,13 @@
 The accuracy of a large-eddy simulation (LES) depends on its subgrid-scale (SGS) closure
 \citep{Smagorinsky1963,Deardorff1970,Pope2000,Sagaut2006}, and closures are developed and assessed by
 comparison with filtered direct numerical simulations (DNS). For the Navier--Stokes equations, such
-comparisons are computationally expensive and, because realisations diverge, can only be statistical.
+comparisons are computationally expensive and, because nearby solutions diverge, can only be statistical.
 The one-dimensional Burgers equation \citep{Bateman1915,Burgers1948} has therefore long served as an
 inexpensive surrogate. It retains the quadratic nonlinearity and the transfer of energy to small
 scales. When it is driven by a random force with a power-law spectrum, it develops a power-law
 energy spectrum and intermittent small-scale statistics \citep{Chekhlov1995a,Hayot1996}. A fully resolved reference solution is obtained in minutes, and every term of the filtered equation
 can be evaluated exactly. Data-driven closures \citep{Duraisamy2019,Sanderse2024} are now commonly tested first on the forced
-Burgers equation. However, the conclusions that such a test permits depend on what the benchmark
-itself tests.
+Burgers equation. However, the conclusions that such a test permits depend on what the benchmark tests.
 
 The flow itself is well understood. The Cole--Hopf transformation maps the unforced equation onto the
 heat equation \citep{Hopf1950,Cole1951}. For vanishing viscosity, the solution consists of ramps
@@ -19,10 +18,9 @@ separated by shocks \citep{Bec2007}. This state, known as `burgulence' \citep{Fr
 pressure and no vortex stretching. \citet{Chekhlov1995a,Chekhlov1995b} drove the equation with a
 white-in-time force with a $k^{-1}$ spectrum. They found $E(k)\propto k^{-5/3}$ together with
 `biscaling' of the structure functions, $S_p(r)=\avg{|u(x+r)-u(x)|^p}\propto r^{p/3}$ for $p\le3$ and
-$S_p\propto r$ for $p>3$. \citet{Hayot1996,Hayot1997} varied the exponent $\beta$ of the noise
-variance, $\avg{|\hat\eta_k|^2}\propto|k|^{\beta}$ \citep[see also][]{Medina1989}. They reported that, for $-1<\beta<0$, the low-order exponents remain $\zeta_p=-p\beta/3$, the high orders are dominated by shocks, and
+$S_p\propto r$ for $p>3$. \citet{Hayot1996,Hayot1997} varied the exponent $\beta$ of the force variance, $\avg{|\hat\eta_k|^2}\propto|k|^{\beta}$ \citep[see also][]{Medina1989}. They reported that, for $-1<\beta<0$, the low-order exponents remain $\zeta_p=-p\beta/3$, the high orders are dominated by shocks, and
 $E(k)\sim k^{-1+2\beta/3}$ \citep{Hayot2000}. \citet{Mitra2005} showed that apparent multiscaling at
-intermediate orders is an artefact of slow cross-overs, so that bifractal scaling,
+intermediate orders is an artefact of slow cross-overs and that bifractal scaling,
 $\zeta_p=\min(-p\beta/3,1)$, is likely. The probability density function (PDF) of the velocity
 gradient has an algebraic left tail caused by nascent shocks. Its exponent was long debated
 \citep{Polyakov1995,E1997,Gotoh1998}, and \citet{E1999,E2000b} argued for $-7/2$. The analogue of Kolmogorov's four-fifths law reads
@@ -80,33 +78,27 @@ schemes and reported that the second-order scheme amplifies the fluctuations of 
 coefficients.
 
 The test problem itself has received less attention than the closures tested on it. To the author's
-knowledge, it has not been explained why the dynamic coefficients take the values they do in a flow whose small scales are shocks and not an inertial range. It has also not been established whether constants calibrated for
-three-dimensional turbulence are appropriate. The influence of the discretisation of the SGS term and of the test filter has not been separated from that of the closure. Finally, LES have
+knowledge, it has not been explained why the dynamic coefficients take the values they do in a flow whose small scales are shocks. It has also not been established whether constants calibrated for
+three-dimensional turbulence are appropriate for this flow. The influence of the discretisation of the SGS term and of the test filter has not been separated from that of the closure. Finally, LES have
 been compared with DNS statistically, although the solution is determined by the force. It is therefore not clear what the performance of a closure on this benchmark indicates, or how demanding the conventional baselines for new closures are.
 
 To address these points, $\val{campaign.nles}$ LES on $64$ to $2048$ points are compared with DNS on
 $8192$ points, whose accuracy is established with other schemes
 and a finer grid. The LES vary the closure, the convective scheme, the discretisation of the SGS term,
 the test filter, the time integration, the model constants, and the realisation and the exponent of
-the forcing. The convective schemes are fully conservative finite differences of order two, four and
-six, a Fourier method, and a WENO scheme as an implicit LES. Each LES is driven by the realisation
-of the force of its DNS, truncated to the resolved wavenumbers, and starts from the same state, so that the two can be compared point by point as well as statistically. The closures are examined
+the forcing. The convective schemes include fully conservative finite differences of order two, four and
+six, a Fourier method, and a WENO scheme as an implicit LES. Each LES is driven by the force of its DNS, truncated to the resolved wavenumbers, and starts from the same state, so that the two can be compared point by point as well as statistically. The closures are examined
 a priori and a posteriori. The observations are explained by the behaviour of each closure at
 a single shock.
 
 The main result is that the subgrid problem of this flow is a shock-capturing problem. The transfer
 to the subgrid scales is concentrated in the shocks, where the exact stress has the Smagorinsky form.
 In compression, the one-dimensional Smagorinsky closure is the artificial viscosity of
-\citet{VonNeumann1950}, and the dynamic procedure is a self-calibrating version of it. Its coefficient
-is the fixed point at which the coefficient computed on the steady shock of the model reproduces that
-shock. This number is set by the difference stencil and the test filter and does not involve an inertial range. The argument has no adjustable parameter and reproduces the dynamic Smagorinsky
-coefficients of the turbulent simulations to within $\val{shockcmp.les.maxdev}\,\%$ on the baseline
-grid and $\val{shockcmp.les.maxdevall}\,\%$ overall, including their dependence on the order of the
+\citet{VonNeumann1950}, and the dynamic Smagorinsky model is a self-calibrating version of it. Its coefficient is the fixed point at which the dynamic procedure, applied to the steady shock of the model, returns the coefficient with which that shock was computed. This number is set by the difference stencil and the test filter and does not involve an inertial range. The argument has no adjustable parameter and reproduces the dynamic Smagorinsky
+coefficients of the turbulent simulations to within $\val{shockcmp.les.maxdev}\,\%$ for $\beta=-3/4$ on $512$ points and $\val{shockcmp.les.maxdevall}\,\%$ overall, including their dependence on the order of the
 scheme and the test filter.
 In keeping with this, the constants of three-dimensional turbulence give an eddy viscosity several
-times too small, and static closures with a suitable constant perform like dynamic ones. The order of the scheme and the discretisation of the SGS term change the pointwise error more than the
-choice among the dynamic closures. Thus, the benchmark tests shock capturing on the given grid rather
-than the modelling of a cascade. The solver, \burg, and the processed results are openly available.
+times too small, and static closures with a suitable constant perform like dynamic ones. The order of the scheme and the discretisation of the SGS term change the pointwise error more than the choice of dynamic closure. The solver, \burg, and the processed results are openly available.
 
 Sections~\ref{sec:formulation} and~\ref{sec:numerics} set out the problem, the closures and the
 numerical method, verified in Section~\ref{sec:verification}. Section~\ref{sec:dns} presents
