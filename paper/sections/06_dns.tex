@@ -6,13 +6,13 @@
 
 The reference solution is computed on $N=8192$ points with FC4 and RK4 (Table~\ref{tab:dns}), in
 about $\val{dns_fd4.wallmin}$ minutes on one processor core. The smallest scale of
-Burgers turbulence is the thickness of the strongest shocks: a steady viscous shock with jump $a$ has
+Burgers turbulence is the thickness of the strongest shocks. A steady viscous shock with jump $a$ has
 the profile $u=-(a/2)\tanh(ax/4\nu)$, the maximum compression rate $a^2/8\nu$ and the thickness
 $\delta=4\nu/a$, and $80\,\%$ of the jump takes place over $2.2\,\delta$. The strongest shock in the
-stored fields, located by the largest compression rate $|\partial_xu|=\val{dns_fd4.gradmin}$, has the
-jump $a_{\max}$ of Table~\ref{tab:dns}, measured between the averages of the velocity over eight grid
-points on either side of it, and the corresponding thickness: $80\,\%$ of this jump takes place within
-one grid spacing, whereas a shock of amplitude $2\urms$ extends over about $\val{dns_fd4.typwidth}$
+stored fields is located by the largest compression rate, $|\partial_xu|=\val{dns_fd4.gradmin}$. Its
+jump $a_{\max}$ and thickness are listed in Table~\ref{tab:dns}, the jump being measured between the
+averages of the velocity over eight grid points on either side of it. For this shock, $80\,\%$ of the
+jump takes place within one grid spacing, whereas a shock of amplitude $2\urms$ extends over about $\val{dns_fd4.typwidth}$
 spacings. Since the strongest shocks are marginally resolved, the reference is checked directly.
 
 \begin{table}[t]
@@ -56,17 +56,17 @@ stated wavenumbers.}
 \input{generated/table_dns_convergence}
 \end{table}
 
-Table~\ref{tab:dns-convergence} compares it with solutions of the same problem (the same realisation
-of the force, acting on $|k|\le4095$) obtained with FC2, FC6 and the Fourier method on the same grid
-and with FC4 on $16384$ points. The last three, which are more accurate than the reference, agree
-with it to about one part in $10^4$ in the mean energy and dissipation rate, to better than $10^{-4}$
-in the fields on the $512$ modes of the baseline LES grid, and to half a per cent at full resolution; on
-the modes of each LES grid the differences are at least two orders of magnitude smaller than the
+Table~\ref{tab:dns-convergence} compares the reference with solutions of the same problem, i.e.\ the
+same realisation of the force acting on $|k|\le4095$, obtained with FC2, FC6 and the Fourier method on the same grid
+and with FC4 on $16384$ points. The last three are more accurate than the reference. They agree
+with it to about one part in $10^4$ in the mean energy and dissipation rate, to within $10^{-4}$
+in the fields on the $512$ modes of the baseline LES grid, and to half a per cent at full resolution. On
+the modes of each LES grid, the differences are at least two orders of magnitude smaller than the
 smallest LES error reported below. The differences are
-concentrated at the highest wavenumbers, where the solution depends on the discrete viscous operator:
-the dissipation rate evaluated from the reference fields with spectral derivatives is
-$\val{dns_fd4.epsspecpct}\,\%$ larger than that of the discrete system, the quantity that enters the
-budget. FC2 on the same grid is further away by a factor of forty ($\val{conv.dns_fd2.err512}$ on the
+concentrated at the highest wavenumbers, where the solution depends on the discrete viscous operator.
+For example, the dissipation rate evaluated from the reference fields with spectral derivatives is
+$\val{dns_fd4.epsspecpct}\,\%$ larger than that of the discrete system, which is the quantity that
+enters the budget. The FC2 solution on the same grid is further away by a factor of forty ($\val{conv.dns_fd2.err512}$ on the
 $512$ modes), so that fourth order is needed at this resolution.
 
 \subsection{Flow structure and energy budget}
@@ -81,11 +81,12 @@ the Fourier modes of a $512$-point grid and sampled on it.}
 \end{figure}
 
 The velocity consists of a few large-scale ramps bounded by strong shocks, on which shocks of all
-smaller amplitudes are superposed; these are generated continuously by the small-scale forcing, travel
-towards the stronger shocks and merge with them (Figure~\ref{fig:dns-fields}). The grid spacing of an
+smaller amplitudes are superposed (Figure~\ref{fig:dns-fields}). The smaller shocks are generated
+continuously by the small-scale forcing, travel towards the stronger shocks and merge with them. The
+grid spacing of an
 LES on $512$ points is $\val{les.hratio}$ times that of the DNS and $\val{les.hthick}$ times the
-thickness of the strongest shock: shocks are subgrid-scale features, and the cut-off-filtered field
-oscillates around them.
+thickness of the strongest shock. The shocks are therefore subgrid-scale features, and the cut-off-filtered
+field oscillates around them.
 
 \begin{figure}[t]
 \centering
@@ -95,20 +96,21 @@ realisations of the force.}
 \label{fig:dns-timeseries}
 \end{figure}
 
-The small scales equilibrate quickly (Figure~\ref{fig:dns-timeseries}): over $10<t\le20$ the
-dissipation already amounts to $\val{dns_fd4.epsearly}\,\%$ of the injection. The large scales do not.
+The small scales reach equilibrium quickly (Figure~\ref{fig:dns-timeseries}). Over $10<t\le20$, the
+dissipation already amounts to $\val{dns_fd4.epsearly}\,\%$ of the injection. In contrast, the large
+scales adjust slowly.
 The time needed to inject the energy of the mode pair $\pm k$, $E(k)/Dk^\beta$, is
 $\val{dns_fd4.t1}$ time units for $k=1$, a mode that holds $\val{dns_fd4.e1frac}\,\%$ of the energy
-(the first three: $\val{dns_fd4.e3frac}\,\%$). Consequently $K$ overshoots to
+(the first three modes hold $\val{dns_fd4.e3frac}\,\%$). Consequently, $K$ overshoots to
 $\val{dns_fd4.kemax4}\times10^{-4}$ at $t\approx\val{dns_fd4.kemaxt}$ and varies between
 $\val{dns_fd4.kemin4}\times10^{-4}$ and $\val{dns_fd4.kewmax4}\times10^{-4}$ within the statistics
-window, with a standard deviation of $\val{dns_fd4.kecv}\,\%$ of its mean, and the window means of the
+window, with a standard deviation of $\val{dns_fd4.kecv}\,\%$ of its mean. The window means of the
 \val{dnsseeds.nword} realisations have a standard deviation of $\val{dnsseeds.kecv}\,\%$. A window of six
-turnover times is too short for accurate one-point statistics of the large scales, the practical
-reason for comparing each LES with the DNS of the \emph{same} realisation. Over the window the
-dissipation rate is $\val{dns_fd4.budgetpct}\,\%$ smaller than $\epsin$ and the energy increases at a
-mean rate of $\val{dns_fd4.dkdt}\,\%$ of $\epsin$, both within the statistical uncertainty of the
-injection: the work of the force on the mode pair $\pm k$ over a time $T$ has the variance
+turnover times is therefore too short for accurate one-point statistics of the large scales, which is
+the practical reason for comparing each LES with the DNS of the \emph{same} realisation. Over the
+window, the dissipation rate is $\val{dns_fd4.budgetpct}\,\%$ smaller than $\epsin$ and the energy increases at a
+mean rate of $\val{dns_fd4.dkdt}\,\%$ of $\epsin$. Both values are within the statistical uncertainty
+of the injection. The work of the force on the mode pair $\pm k$ over a time $T$ has the variance
 $8Dk^\beta E(k)\,T$, which for $T=100$ gives a standard deviation of $\val{dns_fd4.injstd}\,\%$ for the
 total injection and of $\val{dns_fd4.inj1std}\,\%$ for the first mode.
 
@@ -135,20 +137,18 @@ A power law fitted to the spectrum over $8\le k\le128$ (Figure~\ref{fig:dns-spec
 $\val{dns_fd4.slope8_128}\pm\val{dns_fd4.slopeerr8_128}$ for the reference realisation (standard error
 of the fit) and $\val{dnsseeds.slope}\pm\val{dnsseeds.slopestd}$ on average over the realisations
 (standard deviation between them), in agreement with the prediction $-3/2$. The local slope departs
-from this value above $k\approx100$, falls to $-3$ near $k=1300$ and rises again beyond:
-the force acts on all wavenumbers, and where the transfer becomes small the spectral budget reduces to
-a balance between forcing and dissipation, $E(k)\to Dk^{\beta}/2\nu\tilde k^2$, so that the far
-dissipation range is algebraic. Here $\tilde k^2$ is the symbol of the discrete viscous operator; in the
+from this value above $k\approx100$, falls to $-3$ near $k=1300$ and rises again beyond.
+The force acts on all wavenumbers, and where the transfer becomes small the spectral
+budget reduces to a balance between forcing and dissipation, $E(k)\to Dk^{\beta}/2\nu\tilde k^2$, so that the far
+dissipation range is algebraic. Here, $\tilde k^2$ is the symbol of the discrete viscous operator. In the
 continuum, $\tilde k^2=k^2$ and the slope is $\beta-2$. The measured spectrum is $\val{dnshighk.1024}$,
 $\val{dnshighk.2048}$, $\val{dnshighk.3072}$ and $\val{dnshighk.4000}$ times this limit at $k=1024$,
 $2048$, $3072$ and $4000$.
 
 The flux computed from the nonlinear term agrees with \eqref{eq:flux} to within
-$\val{dnsens.budgetres}\,\%$ of $\epsin$ at all wavenumbers (Figure~\ref{fig:dns-budget}). There is no
-range of constant flux: $\Pi(k)$ increases with $k$ while the dissipation is negligible, reaches its
-maximum of $\val{dnsens.fluxmax}\,\%$ of the total injection at $k\approx\val{dnsens.fluxmaxk}$ and
-decreases beyond. Nevertheless the local-flux estimate behind \eqref{eq:spectrum-law} is well
-satisfied: $E(k)\,k^{5/3}\,\Pi(k)^{-2/3}$ is constant over $16\le k\le128$ to within the scatter,
+$\val{dnsens.budgetres}\,\%$ of $\epsin$ at all wavenumbers (Figure~\ref{fig:dns-budget}). There is no range of constant flux, since $\Pi(k)$ increases with $k$ while the dissipation is negligible, reaches its maximum of $\val{dnsens.fluxmax}\,\%$ of the total injection at $k\approx\val{dnsens.fluxmaxk}$ and
+decreases beyond. However, the local-flux estimate behind \eqref{eq:spectrum-law} holds, with
+$E(k)\,k^{5/3}\,\Pi(k)^{-2/3}$ constant over $16\le k\le128$ within the scatter, at
 $\val{dnsens.fluxconst}\pm\val{dnsens.fluxconststd}$ (twice this for a one-sided
 spectral density that integrates to $K$).
 
@@ -168,19 +168,19 @@ and its forcing term alone.}
 Exponents fitted over $\val{dnsens.zetarlo}\le r\le\val{dnsens.zetarhi}$, from $30h$ to about two
 thirds of the integral scale, are $\zeta_1=\val{dnsens.zeta.1}$, $\zeta_2=\val{dnsens.zeta.2}$,
 $\zeta_3=\val{dnsens.zeta.3}$, $\zeta_4=\val{dnsens.zeta.4}$, $\zeta_6=\val{dnsens.zeta.6}$ and
-$\zeta_8=\val{dnsens.zeta.8}$ (Figure~\ref{fig:dns-structure}). They show the two regimes of the
-bifractal picture but not its values, $\min(p/4,1)$: the low-order exponents are larger, the high-order
-ones saturate below one, and all depend on the range of the fit (in its lower part the high-order
-exponents are close to $\val{dnsens.zetalo.6}$), as is to be expected with barely more than one decade
-of scaling range \citep{Mitra2005}. For the signed third-order structure function, whose
-exponent should be $-\beta$, the deviation can be traced. Within the range of the fits the DNS satisfies
+$\zeta_8=\val{dnsens.zeta.8}$ (Figure~\ref{fig:dns-structure}). They show the two regimes of bifractal scaling, although their values differ from $\min(p/4,1)$. The low-order exponents are larger, the high-order
+ones level off below one, and all depend on the range of the fit. In its lower part, for example, the
+high-order exponents are close to $\val{dnsens.zetalo.6}$. Such deviations are to be expected with
+little more than one decade of scaling range \citep{Mitra2005}. For the signed third-order structure
+function, whose exponent should be $-\beta$, the deviation can be explained. Within the range of the
+fits, the DNS satisfies
 the exact relation \eqref{eq:khm} to within $\val{dnsens.khmerr01}\,\%$ for $r<0.1$ and
 $\val{dnsens.khmerr03}\,\%$ for $r<0.3$. A power law fitted to $-S_3^{\pm}$ over the same range has
 the exponent $\val{dnsens.zeta3}$ instead of $-\beta=0.75$, and the same fit applied to the right-hand
-side of \eqref{eq:khm} gives $\val{dnsens.zeta3exact}$: the measured exponent is the exact
-finite-range value. By the expansion in \eqref{eq:khm} the local exponent of the forcing term is only
+side of \eqref{eq:khm} gives $\val{dnsens.zeta3exact}$. Thus, the measured exponent is the exact
+finite-range value. By the expansion in \eqref{eq:khm}, the local exponent of the forcing term is
 $0.56$ at $r=0.1$ and $0.67$ at $r=0.01$, the correction being of relative size $0.77\,r^{1/4}$. For
-$r>0.3$ the relation is not satisfied by the present sample, because it involves the injection into
+$r>0.3$, the relation is not satisfied by the present sample, because it involves the injection into
 the first few modes, whose realised value over the window differs from its expectation by a relative
 amount of order one.
 
@@ -193,13 +193,12 @@ deviation, for negative and positive values separately.}
 \label{fig:dns-pdfs}
 \end{figure}
 
-The PDFs of the velocity increments are strongly skewed (Figure~\ref{fig:dns-pdfs}a): negative
+The PDFs of the velocity increments are skewed (Figure~\ref{fig:dns-pdfs}a). Negative
 increments, produced by shocks, have a wide tail at small separations, and positive ones are
 sub-Gaussian except at the smallest separation. The left tail of the PDF of the velocity gradient is algebraic over about a decade, with
-a fitted exponent of $-\val{dnsens.tailexp}$ for $4\le|\xi|\le30$ ($\xi$: gradient divided by
-its standard deviation), and falls off more steeply beyond $|\xi|\approx40$, where viscosity limits the
-compression rate inside the strongest shocks ($|\xi|=\val{dns_fd4.gradminsig}$ at most in the reference
-realisation; Figure~\ref{fig:dns-pdfs}b). At a
+a fitted exponent of $-\val{dnsens.tailexp}$ for $4\le|\xi|\le30$, where $\xi$ is the gradient divided by
+its standard deviation. It falls off more steeply beyond $|\xi|\approx40$, where viscosity limits the
+compression rate inside the strongest shocks ($|\xi|=\val{dns_fd4.gradminsig}$ at most in the reference realisation, Figure~\ref{fig:dns-pdfs}b). At a
 finite Reynolds number and with a force at all scales, the simulation cannot discriminate
 between the exponents proposed for the inviscid limit \citep{Polyakov1995,E1997,Gotoh1998,E1999,E2000b}.
 
@@ -220,9 +219,8 @@ sum differs from $100\,\%$ because the window is finite.}
 Table~\ref{tab:dns-cutoff} gives the terms of \eqref{eq:flux} at the cut-off wavenumbers of the LES
 grids. An LES
 resolves almost all of the kinetic energy ($\val{dnsflux.512.kefrac}\,\%$ on $512$ points) but
-receives only part of the injection ($\val{dnsflux.512.cumin}\,\%$); the rest is injected into, and
-dissipated in, the subgrid range. The energy that a closure has to remove is the flux $\Pi(k_c)$, on
-$512$ points $\val{dnsflux.512.fluxfrac}\,\%$ of the resolved injection; most of the remainder is
-dissipated by the molecular viscosity at resolved scales, a share that grows from
+receives only part of the injection ($\val{dnsflux.512.cumin}\,\%$). The energy that a closure has to remove is the flux $\Pi(k_c)$,
+which on $512$ points is $\val{dnsflux.512.fluxfrac}\,\%$ of the resolved injection. Most of the
+remainder is dissipated by the molecular viscosity at resolved scales. This share grows from
 $\val{dnsflux.64.dissfrac}\,\%$ on $64$ points to $\val{dnsflux.2048.dissfrac}\,\%$ on $2048$ points,
-where the simulation is a coarse DNS rather than an LES.
+where the simulation is a coarse DNS.

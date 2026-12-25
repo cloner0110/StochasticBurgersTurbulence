@@ -5,20 +5,18 @@
 \label{sec:apriori-procedure}
 
 The analysis uses \val{ap.nsnap} fields of the reference DNS, one every $0.5$ time units over
-$100\le t\le200$ (every second of them for the statistics of the unsampled fields), filtered and sampled
-on $N=64,\dots,2048$ points with the box filter of width $h=L/N$ (the cell average) or with the sharp
-cut-off that retains $|k|<N/2$. For
-the cut-off, a projection, the stress is defined as the projection of $u^2-\ub^{\,2}$, so that its mean
-transfer equals the flux \eqref{eq:flux}. The gradient $S$, the SGS force and the transfer
+$100\le t\le200$ (every second of them for the statistics of the unsampled fields). The fields are filtered and
+sampled on $N=64,\dots,2048$ points with the box filter of width $h=L/N$, i.e.\ the cell average, or
+with the sharp cut-off that retains $|k|<N/2$. The cut-off is a projection, and its stress is defined
+as the projection of $u^2-\ub^{\,2}$, so that its mean transfer equals the flux \eqref{eq:flux}. The gradient $S$, the SGS force and the transfer
 $\Pi_\Delta=-\tfrac12\tau S$ are evaluated at the nodes of the LES grid with the differences of the LES,
 of fourth order unless stated otherwise (spectral derivatives for the cut-off), and $\Delta=h$. The
-Smagorinsky, Wong--Lilly and gradient ($c_g=1/12$) models, and the mixed model \eqref{eq:mixed} with
-the coefficient of its Smagorinsky part chosen to reproduce the mean transfer, are judged by the
-correlation coefficients between modelled and exact stress, force and transfer. Two values of each
-coefficient are extracted: the \emph{dissipation-matched} one, which reproduces the mean transfer as
-it is evaluated on the LES grid, e.g.\ $\Cs^2=\avg{\Pi_\Delta}/\avg{\Delta^2|S|^3}$, and the one that
-the dynamic procedure \eqref{eq:dyn} returns for the filtered DNS field; a third, flux-matched, value
-is introduced below.
+Smagorinsky, Wong--Lilly and gradient ($c_g=1/12$) models are assessed by the
+correlation coefficients between modelled and exact stress, force and transfer. The same is done for
+the mixed model \eqref{eq:mixed}, with the coefficient of its Smagorinsky part chosen to reproduce the
+mean transfer. The \emph{dissipation-matched} value of a coefficient reproduces the mean transfer as it is evaluated on the LES grid, e.g.\
+$\Cs^2=\avg{\Pi_\Delta}/\avg{\Delta^2|S|^3}$. A second value is that returned by the dynamic procedure \eqref{eq:dyn} for the filtered DNS field,
+and a third, flux-matched value is introduced below.
 
 \subsection{The exact stress and the energy transfer}
 \label{sec:apriori-stress}
@@ -34,36 +32,34 @@ transfer normalised by its mean, for both filters.}
 \end{figure}
 
 The exact stress is a sequence of isolated spikes, one at each shock, on a low background
-(Figure~\ref{fig:apriori-fields}a,b); its standard deviation is \val{ap.taucv} times its mean. The
+(Figure~\ref{fig:apriori-fields}a,b). Its standard deviation is \val{ap.taucv} times its mean. The
 closures place their maxima at the same points, but with dissipation-matched coefficients they
 underestimate the largest spike in the window by factors of \val{ap.sample.smagratio} (Smagorinsky),
-\val{ap.sample.wlratio} (Wong--Lilly) and \val{ap.sample.gradratio} (gradient): the exact stress of a
-thin shock is confined to the cell that contains it, whereas a finite-difference gradient is spread
-over the neighbouring nodes. The eddy-viscosity stresses are negative where the flow expands, which the
-exact stress of the box filter never is.
+\val{ap.sample.wlratio} (Wong--Lilly) and \val{ap.sample.gradratio} (gradient). The exact stress of a thin shock is confined to the cell that contains it, whereas a finite-difference gradient is spread
+over the neighbouring nodes. The eddy-viscosity stresses are negative where the flow expands, which the exact stress of the box
+filter never is.
 
 The mean stress conditioned on the gradient shows two regimes (Figure~\ref{fig:apriori-fields}c). For
-gradients weaker than about $0.3$ times the root-mean-square gradient $S_{\rm rms}$ it hardly depends on
-$S$ and is nearly the same in compression and in expansion,
+gradients weaker than about $0.3$ times the root-mean-square gradient $S_{\rm rms}$, it hardly depends on
+$S$ and is nearly the same in compression and expansion,
 $\avg{\tau\,|\,S}\approx\val{ap.cond.plateauneg}$ and $\val{ap.cond.plateaupos}\,\Delta^2S_{\rm rms}^2$, or
-\val{ap.cond.plateaufracneg} and $\val{ap.cond.plateaufrac}\,\%$ of the unconditional mean: this is the SGS energy of the rough field
-between the shocks, which the forcing maintains at all scales and which no closure based on the local
-gradient represents. In compression stronger than about $2S_{\rm rms}$ the stress grows as $S^2$,
-the Smagorinsky form $2\Cs^2\Delta^2S^2$, with $\Cs^2\approx\val{ap.cond.cs2mid}$ for
-$2\le|S|/S_{\rm rms}\le4.5$, rising to \val{ap.cond.cs2max} at the strongest compressions sampled
-($|S|\approx\val{ap.cond.smax}S_{\rm rms}$); the gradient model, which has the same form with
+\val{ap.cond.plateaufracneg} and $\val{ap.cond.plateaufrac}\,\%$ of the unconditional mean. This is the SGS energy of the rough field
+between the shocks, which the forcing maintains at all scales and no closure based on the local gradient represents. In compression stronger than about $2S_{\rm rms}$, the stress grows as $S^2$, the Smagorinsky form $2\Cs^2\Delta^2S^2$. The coefficient is
+$\Cs^2\approx\val{ap.cond.cs2mid}$ for $2\le|S|/S_{\rm rms}\le4.5$ and rises to \val{ap.cond.cs2max}
+at the strongest compressions sampled
+($|S|\approx\val{ap.cond.smax}S_{\rm rms}$). The gradient model, which has the same form with
 $\Cs^2=1/24$, is a factor of three or more too small. Expansions stronger than about
-$\val{ap.cond.sposmax}S_{\rm rms}$ are practically absent: the ramps flatten.
+$\val{ap.cond.sposmax}S_{\rm rms}$ hardly occur, as the ramps flatten.
 
-The transfer is more intermittent still (Figure~\ref{fig:apriori-fields}d). For the box filter, the one
+The transfer is even more intermittent (Figure~\ref{fig:apriori-fields}d). For the box filter, the one
 per cent of the grid points with the strongest compression provide $\val{ap.box.diss1}\,\%$ of the net
-transfer and the five per cent with the strongest compression $\val{ap.box.diss5}\,\%$. Backscatter is
-frequent and weak: it occurs exactly where the resolved flow expands, at
+transfer, and the five per cent with the strongest compression provide $\val{ap.box.diss5}\,\%$.
+Backscatter is frequent and weak, and it occurs exactly where the resolved flow expands, at
 $\val{ap.box_fd4.512.backfrac}\,\%$ of all points, which together return
-$\val{ap.box_fd4.512.backratio}\,\%$ of the forward transfer (cut-off filter:
+$\val{ap.box_fd4.512.backratio}\,\%$ of the forward transfer (for the cut-off filter,
 $\val{ap.cut_spec.512.backfrac}\,\%$ and $\val{ap.cut_spec.512.backratio}\,\%$). An eddy viscosity cannot
-represent this return of energy; the gradient model can, and in one dimension at the correct points,
-because its transfer $-\tfrac1{24}\Delta^2S^3$ also has the sign of $-S$.
+represent this return of energy, whereas the gradient model does so at the correct points in one
+dimension, because its transfer $-\tfrac1{24}\Delta^2S^3$ also has the sign of $-S$.
 
 \subsection{Correlations}
 \label{sec:apriori-corr}
@@ -86,28 +82,28 @@ the LES resolution.}
 \label{fig:apriori-correlations}
 \end{figure}
 
-With the box filter the Smagorinsky, gradient and mixed models correlate equally well with the exact
-stress and force, and better still with the transfer (Table~\ref{tab:apriori},
-Figure~\ref{fig:apriori-correlations}). They are indistinguishable by this measure, as relation (i) of
-Section~\ref{sec:exact} leads one to expect: where the stress is large the flow is compressive, and
+With the box filter, the Smagorinsky, gradient and mixed models correlate equally well with the exact
+stress and force, and even better with the transfer (Table~\ref{tab:apriori},
+Figure~\ref{fig:apriori-correlations}). They are indistinguishable by this measure, as expected from relation (i) of
+Section~\ref{sec:exact}. Where the stress is large, the flow is compressive, and
 there the gradient model \emph{is} a Smagorinsky model. The Wong--Lilly model correlates less well,
 because a stress proportional to $S$ gives too little weight to the shocks and has the wrong sign in
-the expansions. For the Smagorinsky model these values are far above those known from
-three-dimensional turbulence \citep{Clark1979,Bardina1980,Liu1994,Meneveau2000}, where the low
-correlation reflects the misalignment of the stress and strain-rate tensors; here both are scalars,
-the stress is positive, and its magnitude follows that of the gradient at the shocks.
-(\citet{Li2016} reported very little correlation for the Smagorinsky models in their a priori test of
-the Burgers equation, with a different discretisation, filter and flow.) With the box filter the
+the expansions. For the Smagorinsky model, these values are far above those of three-dimensional turbulence \citep{Clark1979,Bardina1980,Liu1994,Meneveau2000}, where the low
+correlation is caused by the misalignment of the stress and strain-rate tensors. Here, both are
+scalars, the stress is positive, and its magnitude follows that of the gradient at the shocks.
+\citet{Li2016} reported little correlation for the Smagorinsky models in their a priori test of
+the Burgers equation, with a different discretisation, filter and flow. With the box filter, the
 stress correlations of the Smagorinsky and gradient models rise, though not monotonically, from
 \val{ap.box_fd4.64.corr.stress.smag} and \val{ap.box_fd4.64.corr.stress.grad} at $N=64$ to
 \val{ap.box_fd4.2048.corr.stress.smag} and \val{ap.box_fd4.2048.corr.stress.grad} at $N=2048$,
 whereas that of the Wong--Lilly model falls from \val{ap.box_fd4.64.corr.stress.wl} to
-\val{ap.box_fd4.2048.corr.stress.wl}. With the cut-off filter the stress oscillates around each shock
-with the Gibbs phenomenon; the stress correlation of the Smagorinsky model remains between
+\val{ap.box_fd4.2048.corr.stress.wl}. With the cut-off filter, the stress oscillates around each shock
+with the Gibbs phenomenon. The stress correlation of the Smagorinsky model then remains between
 \val{ap.cut_spec.64.corr.stress.smag} and \val{ap.cut_spec.512.corr.stress.smag}, and the gradient
 model, derived for smooth positive filters, is the least accurate of the three nonlinear closures.
-The transfer, however, is captured almost perfectly: the energy that crosses the cut-off does so at
-the shocks, in proportion to the cube of their amplitude, and $|S|^3$ singles out the same events.
+However, the transfer is captured almost perfectly, because the energy that crosses the cut-off does
+so at the shocks, in proportion to the cube of their amplitude, and $|S|^3$ is concentrated in the same
+events.
 
 \subsection{Coefficients}
 \label{sec:apriori-coef}
@@ -135,26 +131,27 @@ transfer.}
 \end{table}
 
 \paragraph{Matched Smagorinsky coefficients.}
-On the baseline grid the dissipation of the Smagorinsky model equals the mean transfer of the
+On the baseline grid, the dissipation of the Smagorinsky model equals the mean transfer of the
 box-filtered DNS, both evaluated at the nodes with fourth-order differences, for
 $\Cs^2=\val{ap.box_fd4.512.cs2diss}$, i.e.\ $\Cs=\val{ap.box_fd4.512.csdiss}$
-(Figure~\ref{fig:coefficients}a); a least-squares fit of the force gives
+(Figure~\ref{fig:coefficients}a). A least-squares fit of the force gives
 $\Cs^2=\val{ap.box_fd4.512.cs2ls}$, and with $\Cs=0.16$ the model would extract only
-$\val{ap.box_fd4.512.classic}\,\%$ of this transfer. The dissipation-matched value is not a property of the flow alone: it
+$\val{ap.box_fd4.512.classic}\,\%$ of this transfer. The dissipation-matched value also depends on the discretisation. It
 changes to \val{ap.box_fd2.512.cs2diss} with second-order differences and to \val{apc.512.cs2} when the
 filtered field is not sampled and its derivative is exact. All three values follow from the geometry
-of one thin shock (Appendix~\ref{app:step}, Table~\ref{tab:apriori-step}). After box filtering it is a
-ramp of width $\Delta$, whose transfer integrates to $a^3/12$, the dissipation of the shock, which the
-Smagorinsky model reproduces for $\Cs^2=1/12$. On the LES grid the ramp occupies a single cell, at
+of one thin shock (Appendix~\ref{app:step}, Table~\ref{tab:apriori-step}). After box filtering, the shock is a
+ramp of width $\Delta$, whose transfer integrates to $a^3/12$, the dissipation of the shock. The
+Smagorinsky model reproduces this value for $\Cs^2=1/12$. On the LES grid, the ramp occupies a single
+cell, at
 whose node the difference formula gives the gradient $-\sigma a/h$ instead of $-a/h$, with
-$\sigma=\tfrac12$, $\tfrac7{12}$ and $\tfrac{37}{60}$ for order two, four and six; the nodal product
+$\sigma=\tfrac12$, $\tfrac7{12}$ and $\tfrac{37}{60}$ for order two, four and six. The nodal product
 $-\tfrac12\tau S$ then captures only the fraction $\sigma$ of the transfer, and the matched coefficient
-becomes $2/9$ and \val{apstep.fd4_trap.cs2diss} for second- and fourth-order differences. In the DNS the fraction of the transfer that survives the nodal evaluation is
+becomes $2/9$ and \val{apstep.fd4_trap.cs2diss} for second- and fourth-order differences. In the DNS, the fraction of the transfer that remains after the nodal evaluation is
 $\val{apstep.fd2_trap.dns.frac}\,\%$ and $\val{apstep.fd4_trap.dns.frac}\,\%$ for the two orders, and the
 gradient model supplies $\val{apstep.fd2_trap.dns.grad}\,\%$ and $\val{apstep.fd4_trap.dns.grad}\,\%$ of the
 transfer, against $\val{apstep.fd2_trap.grad}\,\%$ and $\val{apstep.fd4_trap.grad}\,\%$ for one shock. The
 DNS coefficients are \val{apstep.fd4_trap.dissratio} to \val{apstep.fd2_trap.dissratio} of the
-isolated-shock values because of the flow between the shocks: in the unsampled fields the ratio of
+isolated-shock values because of the flow between the shocks. In the unsampled fields, the ratio of
 exact transfer to Smagorinsky dissipation restricted to the compressive points is
 \val{apc.512.cs2comp}, close to $1/12=0.083$, but the backscatter in the expansions removes
 $\val{apc.512.backratio}\,\%$ of the forward transfer, and $\val{apc.512.smagexp}\,\%$ of the dissipation of
@@ -162,54 +159,51 @@ the model is produced at expanding points. The dissipation-matched coefficient d
 $N\ge1024$, to \val{ap.box_fd4.2048.cs2diss} at $N=2048$, where the shocks are no longer thin compared
 with the cell.
 
-Because of the factor $\sigma$, the transfer evaluated on the grid is itself too small: the exact
-stress, inserted into the difference equations, would remove only about half of the energy that
-crosses the filter scale. A closure that is to remove \emph{all} of this energy from the sampled field
-needs a coefficient larger by the factor $1/\sigma$, which we call \emph{flux-matched}: for one shock
-$\Cs^2=4/9$ with second-order and \val{apstep.fd4_trap.cs2flux} with fourth-order differences
-($\Cs=\val{apstep.fd2_trap.csflux}$ and \val{apstep.fd4_trap.csflux}), and in the DNS
-\val{apstep.fd2_trap.dns.cs2flux} and \val{apstep.fd4_trap.dns.cs2flux}, that is
-$\Cs=\val{apstep.fd2_trap.dns.csflux}$ and \val{apstep.fd4_trap.dns.csflux}; against this requirement
-the customary constant supplies $\val{ap.box_fd4.512.classicflux}\,\%$ of the energy. Which of the two
-matched coefficients is relevant cannot be decided a priori, because the profile of a
-shock in an LES is not that of the filtered DNS (Section~\ref{sec:constants}).
+Because of the factor $\sigma$, the transfer evaluated on the grid is itself too small. The exact
+stress, inserted into the difference equations, would remove only about half of the energy crossing the filter scale. A closure that removes \emph{all} of this energy from the sampled field
+needs a coefficient larger by the factor $1/\sigma$, called \emph{flux-matched} here. For one
+shock, it is $\Cs^2=4/9$ with second-order and \val{apstep.fd4_trap.cs2flux} with fourth-order differences
+($\Cs=\val{apstep.fd2_trap.csflux}$ and \val{apstep.fd4_trap.csflux}). In the DNS, it is
+\val{apstep.fd2_trap.dns.cs2flux} and \val{apstep.fd4_trap.dns.cs2flux}, i.e.\
+$\Cs=\val{apstep.fd2_trap.dns.csflux}$ and \val{apstep.fd4_trap.dns.csflux}. Against this requirement,
+the customary constant supplies $\val{ap.box_fd4.512.classicflux}\,\%$ of the energy. Which matched coefficient is relevant cannot be decided a priori, because the shock profile of an LES differs from that of the filtered DNS (Section~\ref{sec:constants}).
 
 \paragraph{Dynamic procedure.}
 Applied to the same filtered fields with the trapezoidal test filter and $\alpha=2$, the dynamic
 procedure returns $\Cs^2=\val{ap.box_fd4.512.cs2dyn}\pm\val{ap.box_fd4.512.cs2dynstd}$ (mean and
-standard deviation over the fields), \val{ap.box_fd4.512.dynoverdiss} times the dissipation-matched
-and \val{ap.box_fd4.512.dynoverflux} times the flux-matched value: a priori, the Germano identity
-returns a coefficient of the magnitude that the transfer requires. The value hardly changes with
+standard deviation over the fields). This is \val{ap.box_fd4.512.dynoverdiss} times the
+dissipation-matched and \val{ap.box_fd4.512.dynoverflux} times the flux-matched value. Thus, a priori,
+the Germano identity returns a coefficient of the magnitude that the transfer requires. The value hardly changes with
 resolution (\val{ap.box_fd4.cs2dynmin} to \val{ap.box_fd4.cs2dynmax} for $128\le N\le2048$), as
-expected for a quantity determined by discontinuities, which have no scale of their own, and it does
-not follow the decrease of the matched coefficients on the finest grids: at $N=2048$ it exceeds the
+expected for a quantity determined by discontinuities, which have no scale. It does
+not follow the decrease of the matched coefficients on the finest grids. At $N=2048$, it exceeds the
 dissipation-matched value by a factor of \val{ap.box_fd4.2048.dynoverdiss} and the flux-matched one
-by \val{ap.box_fd4.2048.dynoverflux}. It is again a property of a filtered shock on the grid: for an
-isolated shock the procedure gives \val{apstep.fd4_trap.cs2dyn} with fourth-order and
+by \val{ap.box_fd4.2048.dynoverflux}. The dynamic value is again a property of a filtered shock on the
+grid. For an isolated shock, the procedure gives \val{apstep.fd4_trap.cs2dyn} with fourth-order and
 \val{apstep.fd2_trap.cs2dyn} with second-order differences, and the DNS values are
 \val{apstep.fd4_trap.dynratio} to \val{apstep.fd2_trap.dynratio} of these. The Simpson filter and the
 trapezoidal filter with $\alpha=\sqrt6$ lower the coefficient to \val{ap.box_fd4.512.cs2dynsimp} and
-\val{ap.box_fd4.512.cs2dyntrap6}, little more than half the baseline and well below the
-dissipation-matched value: the test filter and its nominal width, whose influence in
+\val{ap.box_fd4.512.cs2dyntrap6}, little more than half the baseline and below the
+dissipation-matched value. Hence, the test filter and its nominal width, whose influence in
 three-dimensional flows was examined by \citet{Najjar1996} and \citet{Lund1997}, change the
-coefficient by a factor of almost two. For the mixed model the procedure returns
-\val{ap.box_fd4.512.cmixdyn}, below the dynamic Smagorinsky coefficient by \val{ap.mixdiff};
-relation \eqref{eq:mixed-identity}, for compression everywhere, gives $1/24=0.042$.
+coefficient by a factor of almost two. For the mixed model, the procedure returns
+\val{ap.box_fd4.512.cmixdyn}, below the dynamic Smagorinsky coefficient by \val{ap.mixdiff}.
+Relation \eqref{eq:mixed-identity}, for compression everywhere, gives $1/24=0.042$.
 
 \paragraph{Wong--Lilly coefficient.}
 The dissipation-matched coefficient is $\Cwl=\val{ap.box_fd4.512.cwldiss}\times10^{-2}$ at $N=512$
-(flux-matched: $\val{ap.box_fd4.512.cwlflux}\times10^{-2}$), and the dynamic procedure returns
+(the flux-matched value is $\val{ap.box_fd4.512.cwlflux}\times10^{-2}$), and the dynamic procedure returns
 $(\val{ap.box_fd4.512.cwldyn}\pm\val{ap.box_fd4.512.cwldynstd})\times10^{-2}$
 (Figure~\ref{fig:coefficients}b). The closure was designed so that its coefficient does not depend on
-the filter width in an inertial range with Kolmogorov scaling \citep{Wong1994}. Here the dynamic
+the filter width in an inertial range with Kolmogorov scaling \citep{Wong1994}. In the present flow, the dynamic
 coefficient grows by a factor of \val{ap.box_fd4.cwlgrowth} between $N=64$ and $N=2048$, on average as
-$N^{\val{ap.box_fd4.cwlslope}}$: an eddy viscosity that is uniform across a shock of amplitude $a$ must
+$N^{\val{ap.box_fd4.cwlslope}}$. An eddy viscosity that is uniform across a shock of amplitude $a$ must
 be of order $a\Delta$ to dissipate $a^3/12$ (the value $a\Delta/12$ is exact for the unsampled filtered
-shock), and writing it as $\Cwl\Delta^{4/3}$ makes the coefficient proportional to $a\Delta^{-1/3}$
+shock). Writing it as $\Cwl\Delta^{4/3}$ makes the coefficient proportional to $a\Delta^{-1/3}$
 (Section~\ref{sec:wl-shock}).
 
 \label{sec:apriori-summary}In summary, the term to be modelled is concentrated at the shocks, where
 the transfer is one-signed and the exact stress has the Smagorinsky form with a coefficient several
-times the customary $\Cs^2=0.0256$; a single filtered shock reproduces its dependence on the
-difference formula, on the evaluation of the transfer and on the test filter, to within about $10\,\%$
+times the customary $\Cs^2=0.0256$. A single filtered shock reproduces the dependence of this
+coefficient on the difference formula, on the evaluation of the transfer and on the test filter, to within about $10\,\%$
 for the dynamic and $25\,\%$ for the matched coefficients.

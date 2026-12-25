@@ -7,17 +7,19 @@
                       {I_0(R)+2\sum_{n\ge1} I_n(R)\,\ee^{-\nu n^2t}\cos nx}, \qquad R=\frac{A}{2\nu},
   \label{eq:colehopf}
 \end{equation}
-with $I_n$ the modified Bessel functions. For $A=10$ and $\nu=1$ the sine wave steepens into a thin
-viscous layer at $x=\pi$ at $t\approx0.2$ and then decays; this is Example~6.8 of \citet{Moin2010},
+with $I_n$ the modified Bessel functions. For $A=10$ and $\nu=1$, the sine wave steepens into a thin
+viscous layer at $x=\pi$ at $t\approx0.2$ and then decays. This is Example~6.8 of \citet{Moin2010},
 with $N=32$ and $\Delta t=0.005$ (Figure~\ref{fig:verif-moin}). The layer is resolved by two to three
-points, and the maximum error over the five instants shown is $\val{ver.moin.fd2_ab2}$ for FC2 with
-AB2 ($\val{ver.moin.fd2_rk2}$ with RK2, so that it is a spatial error), $\val{ver.moin.fd4_rk4}$ for
+points. The maximum error over the five instants shown is $\val{ver.moin.fd2_ab2}$ for FC2 with
+AB2, $\val{ver.moin.fd4_rk4}$ for
 FC4 with RK4, $\val{ver.moin.fd6_rk4}$ for FC6 and $\val{ver.moin.spec_rk4}$ for the Fourier method, to
-be compared with the amplitude $10$. The observed orders of the FC schemes between $N=128$ and $256$
-are $\val{ver.space.fd2}$, $\val{ver.space.fd4}$ and $\val{ver.space.fd6}$, the Fourier method
-converges exponentially down to round-off, and the observed temporal orders are
+be compared with the amplitude $10$. With RK2 in place of AB2, the error of FC2 is $\val{ver.moin.fd2_rk2}$,
+so that it is a spatial error. The observed orders of the FC schemes between $N=128$ and $256$
+are $\val{ver.space.fd2}$, $\val{ver.space.fd4}$ and $\val{ver.space.fd6}$, and the Fourier method
+converges exponentially down to machine precision (Figure~\ref{fig:verif-convergence}a). The observed
+temporal orders are
 $\val{ver.time.euler}$ (Euler), $\val{ver.time.ab2}$ (AB2), $\val{ver.time.rk2}$ (RK2),
-$\val{ver.time.rk3}$ (RK3) and $\val{ver.time.rk4}$ (RK4) (Figure~\ref{fig:verif-convergence}).
+$\val{ver.time.rk3}$ (RK3) and $\val{ver.time.rk4}$ (RK4) (Figure~\ref{fig:verif-convergence}b).
 
 \begin{figure}[t]
 \centering
@@ -32,25 +34,25 @@ shown at alternate grid points, and the exact solution \eqref{eq:colehopf}.}
 \includegraphics[width=\textwidth]{verif_convergence}
 \caption{Convergence for the test case of Figure~\ref{fig:verif-moin}: (a)~error at $t=0.2$ (RK4,
 $\Delta t=2\times10^{-5}$); (b)~error at $t=0.1$ against a solution of the same semi-discrete system
-($N=64$, FC6) with a very small time step; (c)~largest relative change of the energy in the inviscid
+($N=64$, FC6) with a small time step; (c)~largest relative change of the energy in the inviscid
 test of Figure~\ref{fig:verif-conservation} with FC4.}
 \label{fig:verif-convergence}
 \end{figure}
 
 \label{sec:verif-conservation}Conservation is tested on the inviscid, unforced equation with
 $u_0=\sin x$ on $64$ points, integrated with RK4 and $\Delta t=10^{-3}$ to $t=10$, ten times the time at
-which the exact solution forms a shock (Figure~\ref{fig:verif-conservation}). Nothing dissipates
-energy, so that the solutions of the FC schemes fill with grid-scale oscillations, but their energy at
-$t=10$ differs from the initial value by only $\val{ver.cons.skew2}$, $\val{ver.cons.skew4}$ and
+which the exact solution forms a shock (Figure~\ref{fig:verif-conservation}). No term dissipates
+energy in this test, so that the solutions of the FC schemes develop grid-scale oscillations.
+However, their energy at $t=10$ differs from the initial value by only $\val{ver.cons.skew2}$, $\val{ver.cons.skew4}$ and
 $\val{ver.cons.skew6}$ in relative terms for orders two, four and six. This error is due to the time
-integration; its order changes from five at the largest steps to four at the smallest (observed
+integration. Its order changes from five at the largest steps to four at the smallest (observed
 $\val{ver.drift.rate}$ and $\val{ver.drift.ratelast}$, Figure~\ref{fig:verif-convergence}c), because
 the fifth-order contribution, the leading one for a linear system, has the larger coefficient here.
-With the same stencils the divergence and advective forms blow up between
+With the same stencils, the divergence and advective forms blow up between
 $t=\val{ver.blowup.adv2}$ and $t=\val{ver.blowup.div2}$ for all three orders. The energy of the WENO
 solution follows that of the entropy solution, which tends to the sawtooth $u=x/(1+t)$, $|x|<\pi$, with
-energy $\pi^2/[6(1+t)^2]$, and lies $\val{ver.weno.deficit}\,\%$ below it, a difference proportional to
-the grid spacing.
+energy $\pi^2/[6(1+t)^2]$. It lies $\val{ver.weno.deficit}\,\%$ below the energy of the entropy solution, a
+difference proportional to the grid spacing.
 
 \begin{figure}[t]
 \centering
@@ -61,12 +63,12 @@ in three forms and the WENO scheme; (b)~conservative schemes of order two, four 
 \end{figure}
 
 \label{sec:verif-forcing}The sample variance of the Fourier coefficients of the force over $20000$
-steps agrees with \eqref{eq:forcing} (Figure~\ref{fig:verif-forcing}a): the ratio, averaged over the
+steps agrees with \eqref{eq:forcing} (Figure~\ref{fig:verif-forcing}a). The ratio, averaged over the
 forced wavenumbers, is $\val{ver.forcing.mean}$ with a mode-to-mode scatter of $\val{ver.forcing.std}$,
-the expected sampling error. The force generated on $512$ points equals that generated on
+which is the expected sampling error. The force generated on $512$ points equals that generated on
 $8192$ points and truncated to the coarse grid to within $\val{ver.forcing.trunc}$
 in relative terms (Figure~\ref{fig:verif-forcing}b). The test suite also verifies the adjointness of
-the compact gradient and divergence, the energy bookkeeping of every closure to round-off, and the
+the compact gradient and divergence, the energy budget of every closure to machine precision, and the
 dynamic coefficients against an independent implementation.
 
 \begin{figure}[t]

@@ -4,7 +4,7 @@
 \subsection{Equation, energy budget and expected scaling}
 \label{sec:equation}
 
-We consider the velocity $u(x,t)$ on the periodic domain $0\le x<L=2\pi$, governed by
+The velocity $u(x,t)$ on the periodic domain $0\le x<L=2\pi$ is governed by
 \begin{equation}
   \pd{u}{t} + \pd{}{x}\!\left(\frac{u^2}{2}\right) = \nu\,\pd{^2u}{x^2} + \eta(x,t), \qquad u(x,0)=0 .
   \label{eq:burgers}
@@ -15,22 +15,23 @@ zero mean and
   \avg{\hat\eta_k(t)\,\hat\eta_{k'}(t')} = 2D\,|k|^{\beta}\,\delta_{k+k',0}\,\delta(t-t'), \qquad 1\le |k|\le k_f ,
   \label{eq:forcing}
 \end{equation}
-white in time and with a power-law variance spectrum up to the wavenumber $k_f$. In a simulation the
+white in time and with a power-law variance spectrum up to the wavenumber $k_f$. In a simulation, the
 force is constant during a time step $\Delta t$, and $\delta(t-t')$ becomes $\delta_{tt'}/\Delta t$
-\citep{Basu2009,Gibbs_pyBurgers}. Throughout, $\nu=10^{-5}$, $D=10^{-6}$ and $\beta=-3/4$, and the
-simulations run to $t=200$ with $\Delta t=10^{-4}$, unless stated otherwise.
+\citep{Basu2009,Gibbs_pyBurgers}. Unless stated otherwise, $\nu=10^{-5}$, $D=10^{-6}$ and
+$\beta=-3/4$, and the simulations run to $t=200$ with $\Delta t=10^{-4}$.
 
 With the spectrum $E(k)=\tfrac12\avg{|\hat u_k|^2}$ for $k\ge0$, the energy is
-$K=\tfrac12\avg{u^2}=2\sum_{k\ge1}E(k)$; angular brackets denote an average over
+$K=\tfrac12\avg{u^2}=2\sum_{k\ge1}E(k)$. Angular brackets denote an average over
 realisations in \eqref{eq:forcing}, over time in $E(k)$, and otherwise over $x$ and, where indicated,
-time. Because the force is white in time, its injection rate does not depend on the solution:
+time. Because the force is white in time, its injection rate does not depend on the solution, and the
+energy budget reads
 \begin{equation}
   \frac{\dd K}{\dd t} = \epsin - \varepsilon, \qquad
   \varepsilon = \nu\avg{(\partial_x u)^2}, \qquad
   \epsin = 2D\sum_{k=1}^{k_f} k^{\beta} .
   \label{eq:budget}
 \end{equation}
-In a steady state the energy flux through wavenumber $k$ equals the injection minus the dissipation
+In a steady state, the energy flux through wavenumber $k$ equals the injection minus the dissipation
 below $k$,
 \begin{equation}
   \Pi(k) = 2D\sum_{k'=1}^{k} k'^{\beta} \;-\; 4\nu\sum_{k'=1}^{k} k'^2E(k') .
@@ -38,10 +39,10 @@ below $k$,
 \end{equation}
 Two features distinguish the problem from turbulence forced at large scales. First, for $\beta>-1$
 the injection is dominated by the \emph{small} forced scales. Every resolved mode except the Nyquist
-mode is forced, $k_f=N/2-1$ for $N$ grid points, so that the injection rate depends on the resolution:
-$\epsin=\val{dns_fd4.epsin5}\times10^{-5}$ for $N=8192$ and $\val{dnsflux.512.epsin5}\times10^{-5}$ for
-$N=512$. An LES is driven by the filtered force only; the rest of the energy that the DNS receives is
-injected directly into the subgrid range. Second, there is no range of constant flux: each octave
+mode is forced, $k_f=N/2-1$ for $N$ grid points, so that the injection rate depends on the resolution.
+It is $\epsin=\val{dns_fd4.epsin5}\times10^{-5}$ for $N=8192$ and $\val{dnsflux.512.epsin5}\times10^{-5}$ for
+$N=512$. An LES is driven by the filtered force only, and the rest of the energy that the DNS receives is injected directly into the subgrid range, where it
+is dissipated. Second, there is no range of constant flux. Each octave
 receives an injection $\varepsilon(k)\sim D\,k^{1+\beta}$, and where viscosity is negligible
 $\Pi(k)\propto k^{1+\beta}$. The Kolmogorov estimate $E(k)\sim\varepsilon(k)^{2/3}k^{-5/3}$ then gives
 \begin{equation}
@@ -50,7 +51,7 @@ $\Pi(k)\propto k^{1+\beta}$. The Kolmogorov estimate $E(k)\sim\varepsilon(k)^{2/
 \end{equation}
 the spectrum of \citet{Hayot2000}, $k^{-3/2}$ for $\beta=-3/4$, and the bifractal exponents of the
 structure functions $S_p(r)=\avg{|\delta u|^p}$, $\delta u=u(x+r)-u(x)$. For $\beta<-1$ the flux is
-dominated by the largest scales, but the estimate can be expected to hold while it gives a spectrum
+dominated by the largest scales. However, the estimate can be expected to hold while it gives a spectrum
 less steep than the $k^{-2}$ of a field of shocks, i.e.\ for $\beta>-3/2$ (Section~\ref{sec:beta}).
 
 For $S_3^{\pm}(r)=\avg{(\delta u)^3}$ the equation for the two-point correlation gives the exact
@@ -62,10 +63,10 @@ relation \citep{Hayot1997b,Mitra2005}
   \label{eq:khm}
 \end{equation}
 where the expansion holds for $-1<\beta<0$ and $k_f^{-1}\ll r\ll1$, and $\zeta$ is the Riemann zeta
-function. The leading term gives $\zeta_3=-\beta$. The second term, a consequence of the discrete
-wavenumbers of a periodic domain, has the opposite sign ($\Gamma(\beta)\sin(\pi\beta/2)=4.47$ and
+function. The leading term gives $\zeta_3=-\beta$. The second term is a consequence of the discrete
+wavenumbers of a periodic domain. It has the opposite sign ($\Gamma(\beta)\sin(\pi\beta/2)=4.47$ and
 $\zeta(-\beta)=-3.44$ for $\beta=-3/4$) and decays only slightly faster, so that the local exponent of
-$-S_3^{\pm}$ approaches $-\beta$ very slowly as $r$ decreases.
+$-S_3^{\pm}$ approaches $-\beta$ slowly as $r$ decreases.
 
 \subsection{The filtered equation}
 \label{sec:filtered}
@@ -83,19 +84,19 @@ with the SGS stress $\tau$, and the resolved energy $K^R=\tfrac12\avg{\ub^{\,2}}
   S=\pd{\ub}{x}, \qquad \Pi_\Delta = -\tfrac12\,\tau\,S ,
   \label{eq:resolved-budget}
 \end{equation}
-where $\epsin^R$ is the injection by the filtered force and $\Pi_\Delta$ the local transfer to the
-subgrid scales; negative values are backscatter. In one dimension $\tau$ is twice the SGS kinetic
+where $\epsin^R$ is the injection by the filtered force and $\Pi_\Delta$ is the local transfer to the
+subgrid scales. Negative values of $\Pi_\Delta$ are backscatter. In one dimension, $\tau$ is twice the SGS kinetic
 energy $k_s$, and it is non-negative for any filter with a non-negative kernel \citep{Vreman1994Realizability}.
-$\Pi_\Delta$ then has the sign of $-S$: the exact SGS term drains energy in compressions, i.e.\ in
-shocks, and returns it in expansions. This does not hold for the sharp spectral cut-off, whose kernel
-changes sign. In the simulations the filter is implicit and $\Delta=h=L/N$. The LES is compared with
+The transfer $\Pi_\Delta$ then has the sign of $-S$. Thus, the exact SGS term removes energy in compressions,
+i.e.\ in shocks, and returns it in expansions. This does not hold for the sharp spectral cut-off, whose kernel
+changes sign. In the simulations, the filter is implicit and $\Delta=h=L/N$. The LES is compared with
 DNS fields that are filtered, with the sharp cut-off at the LES Nyquist wavenumber or the box filter
 of width $h$, and sampled on the LES grid (Section~\ref{sec:diagnostics}).
 
 \subsection{Subgrid-scale closures}
 \label{sec:closures}
 
-From here on the overbar is dropped, and $S=\partial_xu$ is the resolved gradient. Without a closure,
+Hereafter, the overbar is dropped, and $S=\partial_xu$ is the resolved gradient. Without a closure,
 $\tau=0$ and the LES is an under-resolved DNS. The \emph{Smagorinsky} model is
 \begin{equation}
   \tau = -2\,\nu_t\,S, \qquad \nu_t = (\Cs\Delta)^2\,|S| ,
@@ -111,8 +112,8 @@ $\mathcal L=C\,M$, and least squares with averaging over $x$ gives
   M = 2\Delta^2\left(\tf{|S|S} - \alpha^2\,|\tf S|\,\tf S\right) ,
   \label{eq:dyn}
 \end{equation}
-one number per evaluation of the right-hand side, clipped at zero, as are the coefficients of the two
-dynamic models below. The baseline test filter is the three-point trapezoidal
+i.e.\ one number per evaluation of the right-hand side. The coefficient is clipped at zero,
+as are the coefficients of the two dynamic models below. The baseline test filter is the three-point trapezoidal
 filter with $\alpha=2$. The \emph{dynamic Wong--Lilly} model \citep{Wong1994} uses the Kolmogorov
 scaling $\nu_t\propto\varepsilon^{1/3}\Delta^{4/3}$ and absorbs the dissipation rate in the coefficient,
 \begin{equation}
@@ -120,7 +121,8 @@ scaling $\nu_t\propto\varepsilon^{1/3}\Delta^{4/3}$ and absorbs the dissipation 
   \qquad \mathcal N=2\Delta^{4/3}(1-\alpha^{4/3})\,\tf S,
   \label{eq:wl}
 \end{equation}
-so that the eddy viscosity is uniform in space; $\Cwl$ has the dimension of $\varepsilon^{1/3}$. The
+so that the eddy viscosity is uniform in space. The coefficient $\Cwl$ has the dimension of
+$\varepsilon^{1/3}$. The
 \emph{Deardorff} model \citep{Deardorff1980,Moeng1984} takes the eddy viscosity from a transport
 equation for $k_s$,
 \begin{equation}
@@ -130,30 +132,31 @@ equation for $k_s$,
   \label{eq:tke}
 \end{equation}
 with the constants $C_k=0.1$ and $C_\varepsilon=0.7$ of \citet{Deardorff1980}. The production $\nu_tS^2=-\tfrac12\tau S$ is exactly the energy removed from
-the resolved scales; $k_s$ starts from $10^{-8}$ and is kept above $10^{-14}$
+the resolved scales. The SGS energy $k_s$ starts from $10^{-8}$ and is kept above $10^{-14}$
 (Appendix~\ref{app:deardorff}). The \emph{gradient} model is the leading term of the expansion of
-$\tau$ in the filter width \citep{Leonard1975,Clark1979}, and the \emph{dynamic mixed} model adds to it
-a Smagorinsky term with a dynamic coefficient, the one-dimensional form of the dynamic Clark model of
-\citet{Vreman1996Clark}:
+$\tau$ in the filter width \citep{Leonard1975,Clark1979}. The \emph{dynamic mixed} model adds to it
+a Smagorinsky term with a dynamic coefficient and is the one-dimensional form of the dynamic Clark
+model of \citet{Vreman1996Clark}. The two models read
 \begin{equation}
   \tau_{\rm grad} = c_g\,\Delta^2\,S^2, \quad c_g=\tfrac1{12}; \qquad
   \tau_{\rm mixed} = c_g\,\Delta^2\,S^2 - 2\,C\,\Delta^2\,|S|\,S, \quad
   C=\frac{\avg{(\mathcal L-H)M}}{\avg{MM}}, \quad H=c_g\Delta^2(\alpha^2\tf S^{\,2}-\tf{S^2}) .
   \label{eq:mixed}
 \end{equation}
-The gradient model is realisable and has the sign structure of the exact transfer,
+The gradient model is realisable, i.e.\ its stress is non-negative, and has the sign structure of the
+exact transfer,
 $\Pi_\Delta=-\tfrac12c_g\Delta^2S^3$.
 
 Three elementary relations connect these closures in one dimension. \label{sec:exact}\emph{(i)}~Where
 $S<0$, $S^2=-|S|S$ and the gradient model is the Smagorinsky model with $\Cs^2=c_g/2=1/24$, i.e.\
-$\Cs=0.204$; where $S>0$ it is the same model with a negative eddy viscosity. \emph{(ii)}~Where $S<0$
+$\Cs=0.204$. Where $S>0$, it is the same model with a negative eddy viscosity. \emph{(ii)}~Where $S<0$
 at all points of the test-filter stencil, $H=(c_g/2)\,M$ identically. If such regions dominate the
 averages of the dynamic procedure, the mixed model returns
 \begin{equation}
     C = \Cs^2\big|_{\rm dyn} - \frac1{24},
   \label{eq:mixed-identity}
 \end{equation}
-and by (i) its total stress in compression is that of the dynamic Smagorinsky model; the two models
+and by (i) its total stress in compression is that of the dynamic Smagorinsky model. The two models
 then differ only where the flow expands. \emph{(iii)}~If production balances dissipation in
 \eqref{eq:tke}, $k_s=(C_k/C_\varepsilon)\Delta^2S^2$ and the Deardorff model is a Smagorinsky model with
 \begin{equation}
